@@ -21,3 +21,8 @@ export { Separator } from './separator';
 export { Alert, AlertTitle, AlertDescription } from './alert';
 export { ErrorState } from './ErrorState';
 export { Drawer } from './drawer';
+export { StatTile } from './StatTile';
+export { QuantityStepper } from './QuantityStepper';
+export { PriceBlock, formatINR } from './PriceBlock';
+export { StockPill } from './StockPill';
+export { Timeline } from './Timeline';
