@@ -22,6 +22,7 @@ import { Link } from 'react-router-dom';
 export function Dashboard() {
   const [_stats, setStats] = useState<DashboardStats | null>(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [alertVisible, setAlertVisible] = useState(true);
 
   useEffect(() => {
@@ -31,11 +32,14 @@ export function Dashboard() {
   const fetchDashboardStats = async () => {
     try {
       setLoading(true);
+      setError(null);
       const response = await dashboardService.getStats();
       setStats(response);
     } catch (error: any) {
       console.error('Error fetching dashboard stats:', error);
-      toast.error(error.message || 'Failed to load dashboard data');
+      const errorMsg = error.message || 'Failed to load dashboard data';
+      setError(errorMsg);
+      toast.error(errorMsg);
     } finally {
       setLoading(false);
     }
@@ -59,48 +63,62 @@ export function Dashboard() {
     );
   }
 
-  const products = [
-    {
-      name: 'Firm Fruits (Nature Mix 1Gal)',
-      sku: 'FMCG-0012-0031',
-      category: 'Snacks & Pantry',
-      qty: 6,
-      trigger: 25,
-      location: 'D-23 Local Ambient',
-      status: 'Critical',
-      statusVariant: 'danger' as const,
-    },
-    {
-      name: 'Sago Gems (Large Sr)',
-      sku: 'GMOC-2022-HI',
-      category: 'Snacks & Pantry',
-      qty: 0,
-      trigger: 20,
-      location: 'Keep 4C Bakery',
-      status: 'Out Of Stock',
-      statusVariant: 'danger' as const,
-    },
-    {
-      name: 'Refined Sunflower Oil 5L',
-      sku: 'COOKING-L',
-      category: 'Cooking & Oils',
-      qty: 4,
-      trigger: 25,
-      location: 'Row 8c (General)',
-      status: 'Low Stock',
-      statusVariant: 'warning' as const,
-    },
-    {
-      name: 'Basmati Rice Premium 5kg',
-      sku: '1H-RICE-2001',
-      category: 'Grain & Variety',
-      qty: 191,
-      trigger: 200,
-      location: 'Area C2 (Central)',
-      status: 'In Stock',
-      statusVariant: 'success' as const,
-    },
-  ];
+  if (error && !_stats) {
+    return (
+      <DashboardLayout title="OPS HUB" subtitle="Dashboard">
+        <div className="flex flex-col items-center justify-center h-96 gap-4">
+          <div className="w-16 h-16 rounded-full bg-red-50 flex items-center justify-center">
+            <AlertTriangle className="w-8 h-8 text-red-600" />
+          </div>
+          <div className="text-center">
+            <h3 className="text-lg font-semibold text-slate-800 mb-1">Failed to Load Dashboard</h3>
+            <p className="text-sm text-slate-500">{error}</p>
+          </div>
+          <button
+            onClick={fetchDashboardStats}
+            className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-lg transition-colors flex items-center gap-2"
+          >
+            <Clock className="w-4 h-4" />
+            Retry
+          </button>
+        </div>
+      </DashboardLayout>
+    );
+  }
+
+  // Use real critical products from API
+  const products = (_stats?.criticalProducts || []).map((product) => {
+    const pct = product.stock_percentage || 0;
+    const qty = product.quantity;
+    
+    let status: string;
+    let statusVariant: 'danger' | 'warning' | 'success';
+    
+    if (qty === 0) {
+      status = 'Out Of Stock';
+      statusVariant = 'danger';
+    } else if (pct < 25) {
+      status = 'Critical';
+      statusVariant = 'danger';
+    } else {
+      status = 'Low Stock';
+      statusVariant = 'warning';
+    }
+    
+    return {
+      name: product.name,
+      sku: product.sku,
+      category: product.category || 'General',
+      qty: qty,
+      trigger: product.min_stock,
+      location: product.location || 'N/A',
+      status,
+      statusVariant,
+      pct,
+    };
+  });
+
+  const criticalCount = products.filter(p => p.qty === 0 || p.pct < 25).length;
 
   const topMetrics: any[] = [
     {
@@ -130,6 +148,14 @@ export function Dashboard() {
       highlight: _stats ? _stats.lowStockItems > 0 : false,
     },
     {
+      label: 'Out of Stock',
+      value: _stats ? _stats.outOfStockItems.toString() : '0',
+      icon: Package,
+      iconBg: 'bg-amber-50',
+      iconColor: 'text-amber-600',
+      highlight: _stats ? _stats.outOfStockItems > 0 : false,
+    },
+    {
       label: 'Deliveries',
       value: _stats ? _stats.activeDeliveries.toString() : '0',
       icon: Package,
@@ -138,7 +164,7 @@ export function Dashboard() {
     },
     {
       label: 'Pending Debts',
-      value: _stats ? _stats.pendingDebts.toString() : '0',
+      value: _stats ? formatCurrency(_stats.pendingDebts) : '₹0',
       icon: TrendingDown,
       iconBg: 'bg-amber-50',
       iconColor: 'text-amber-600',
@@ -150,30 +176,30 @@ export function Dashboard() {
     <DashboardLayout title="OPS HUB" subtitle="Dashboard">
       <div className="flex flex-col gap-6">
         {/* Alert Banner */}
-        {alertVisible && (
-          <div className="flex items-start gap-3 bg-red-50 border border-red-200 rounded-xl px-4 py-3.5">
+        {alertVisible && criticalCount > 0 && (
+          <div className="flex flex-col sm:flex-row items-start gap-3 bg-red-50 border border-red-200 rounded-xl px-4 py-3.5">
             <div className="w-8 h-8 rounded-lg bg-red-100 flex items-center justify-center shrink-0 mt-0.5">
               <AlertTriangle className="w-4 h-4 text-red-600" />
             </div>
             <div className="flex-1 min-w-0">
               <p className="text-sm font-semibold text-red-800">Store Critical Restock Alert</p>
               <p className="text-sm text-red-700 mt-0.5">
-                3 products are critically low — Fmcg Usd, Green Sago, Semi Dead Dash.{' '}
+                {criticalCount} products are critically low or out of stock.{' '}
                 <Link to="/admin/stock" className="font-semibold underline underline-offset-2">
                   Prioritize Action →
                 </Link>
               </p>
             </div>
-            <div className="flex items-center gap-2 shrink-0">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 shrink-0 w-full sm:w-auto">
               <Link
                 to="/admin/stock"
-                className="px-3 py-1.5 bg-red-600 hover:bg-red-700 text-white text-xs font-semibold rounded-lg transition-colors"
+                className="px-3 py-1.5 bg-red-600 hover:bg-red-700 text-white text-xs font-semibold rounded-lg transition-colors text-center"
               >
                 Review Now
               </Link>
               <button
                 onClick={() => setAlertVisible(false)}
-                className="p-1 text-red-400 hover:text-red-600 rounded-lg hover:bg-red-100 transition-colors"
+                className="p-1 text-red-400 hover:text-red-600 rounded-lg hover:bg-red-100 transition-colors self-center sm:self-auto"
                 type="button"
               >
                 <X className="w-4 h-4" />
@@ -284,48 +310,81 @@ export function Dashboard() {
             {/* Product Rows */}
             <div className="overflow-x-auto">
             <div className="min-w-[700px] divide-y divide-slate-50">
-              {products.map((product, i) => {
-                const pct = Math.round((product.qty / product.trigger) * 100);
-                return (
+              {loading ? (
+                // Skeleton loader
+                [...Array(4)].map((_, i) => (
                   <div
                     key={i}
-                    className="grid grid-cols-[2fr_1fr_1.2fr_1fr_auto_auto] gap-3 px-5 py-3.5 items-center hover:bg-slate-50/70 transition-colors"
+                    className="grid grid-cols-[2fr_1fr_1.2fr_1fr_auto_auto] gap-3 px-5 py-3.5 items-center animate-pulse"
                   >
                     <div>
-                      <p className="text-sm font-semibold text-slate-700 truncate">{product.name}</p>
-                      <p className="text-xs text-slate-400 font-mono mt-0.5">{product.sku}</p>
+                      <div className="h-4 bg-slate-200 rounded w-3/4 mb-2"></div>
+                      <div className="h-3 bg-slate-100 rounded w-1/2"></div>
                     </div>
                     <div>
-                      <span className="text-xs text-slate-600 bg-slate-100 px-2 py-0.5 rounded-full font-medium">
-                        {product.category}
-                      </span>
+                      <div className="h-6 bg-slate-200 rounded-full w-20"></div>
                     </div>
                     <div>
-                      <p className={`text-sm font-mono font-bold tabular-nums ${
-                        product.qty === 0 ? 'text-red-600' : product.qty < 10 ? 'text-amber-600' : 'text-slate-700'
-                      }`}>
-                        {product.qty} / {product.trigger}
-                      </p>
-                      {/* Mini stock bar */}
-                      <div className="w-full h-1 bg-slate-100 rounded-full mt-1.5 overflow-hidden">
-                        <div
-                          className={`h-full rounded-full transition-all ${
-                            pct === 0 ? 'bg-red-500' : pct < 25 ? 'bg-amber-400' : 'bg-emerald-400'
-                          }`}
-                          style={{ width: `${Math.min(pct, 100)}%` }}
-                        />
-                      </div>
+                      <div className="h-4 bg-slate-200 rounded w-16 mb-2"></div>
+                      <div className="h-1 bg-slate-100 rounded w-full"></div>
                     </div>
                     <div>
-                      <p className="text-xs text-slate-500 leading-tight">{product.location}</p>
+                      <div className="h-3 bg-slate-200 rounded w-24"></div>
                     </div>
-                    <StatusBadge status={product.status} variant={product.statusVariant} dot size="sm" />
-                    <button className="px-2.5 py-1 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-lg transition-colors shrink-0 shadow-sm shadow-blue-200">
-                      Restock
-                    </button>
+                    <div className="h-6 bg-slate-200 rounded-full w-16"></div>
+                    <div className="h-8 bg-slate-200 rounded w-20"></div>
                   </div>
-                );
-              })}
+                ))
+              ) : products.length === 0 ? (
+                <div className="px-5 py-8 text-center">
+                  <CheckCircle className="w-12 h-12 text-emerald-500 mx-auto mb-3" />
+                  <p className="text-sm font-medium text-slate-700">All products are adequately stocked</p>
+                  <p className="text-xs text-slate-400 mt-1">No critical inventory alerts at this time</p>
+                </div>
+              ) : (
+                products.map((product, i) => {
+                  const pct = product.pct;
+                  return (
+                    <div
+                      key={i}
+                      className="grid grid-cols-[2fr_1fr_1.2fr_1fr_auto_auto] gap-3 px-5 py-3.5 items-center hover:bg-slate-50/70 transition-colors"
+                    >
+                      <div>
+                        <p className="text-sm font-semibold text-slate-700 truncate">{product.name}</p>
+                        <p className="text-xs text-slate-400 font-mono mt-0.5">{product.sku}</p>
+                      </div>
+                      <div>
+                        <span className="text-xs text-slate-600 bg-slate-100 px-2 py-0.5 rounded-full font-medium">
+                          {product.category}
+                        </span>
+                      </div>
+                      <div>
+                        <p className={`text-sm font-mono font-bold tabular-nums ${
+                          product.qty === 0 ? 'text-red-600' : product.qty < 10 ? 'text-amber-600' : 'text-slate-700'
+                        }`}>
+                          {product.qty} / {product.trigger}
+                        </p>
+                        {/* Mini stock bar */}
+                        <div className="w-full h-1 bg-slate-100 rounded-full mt-1.5 overflow-hidden">
+                          <div
+                            className={`h-full rounded-full transition-all ${
+                              pct === 0 ? 'bg-red-500' : pct < 25 ? 'bg-amber-400' : 'bg-emerald-400'
+                            }`}
+                            style={{ width: `${Math.min(pct, 100)}%` }}
+                          />
+                        </div>
+                      </div>
+                      <div>
+                        <p className="text-xs text-slate-500 leading-tight">{product.location}</p>
+                      </div>
+                      <StatusBadge status={product.status} variant={product.statusVariant} dot size="sm" />
+                      <button className="px-2.5 py-1 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-lg transition-colors shrink-0 shadow-sm shadow-blue-200">
+                        Restock
+                      </button>
+                    </div>
+                  );
+                })
+              )}
             </div>
 
             <div className="px-5 py-3 border-t border-slate-100 flex items-center justify-end">

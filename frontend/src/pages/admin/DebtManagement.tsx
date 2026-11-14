@@ -96,7 +96,7 @@ export function DebtManagement() {
   const validateCreateForm = (): boolean => {
     const errors: Record<string, string> = {};
 
-    if (!createData.creditorName) {
+    if (!createData.creditorName || !createData.creditorName.trim()) {
       errors.creditorName = activeTab === 'payable' ? 'Creditor name is required' : 'Debtor name is required';
     }
     if (!createData.amount || Number(createData.amount) <= 0) {
@@ -149,7 +149,7 @@ export function DebtManagement() {
     try {
       setSubmitting(true);
       const newDebt = await debtService.createDebt({
-        creditorName: createData.creditorName!,
+        creditorName: createData.creditorName!.trim(),
         description: createData.description,
         invoiceNumber: createData.invoiceNumber,
         referenceNumber: createData.referenceNumber,
@@ -672,6 +672,7 @@ export function DebtManagement() {
               </label>
               <input
                 type="text"
+                required
                 value={createData.creditorName}
                 onChange={(e) => {
                   setCreateData({ ...createData, creditorName: e.target.value });

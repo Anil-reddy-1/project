@@ -115,6 +115,38 @@ async function getDashboardStats(req, res, next) {
     const debtsResult = await client.query(debtsQuery);
     const pendingDebts = parseFloat(debtsResult.rows[0].total) || 0;
 
+    // Get critical products (low stock and out of stock)
+    const criticalProductsQuery = `
+      SELECT 
+        p.id,
+        p.name,
+        p.sku,
+        p.quantity,
+        p.min_stock,
+        p.unit,
+        COALESCE(
+          (SELECT jsonb_array_elements_text(p.category_tags) LIMIT 1),
+          'General'
+        ) as category,
+        CASE 
+          WHEN p.quantity = 0 THEN 0
+          ELSE ROUND((p.quantity::numeric / NULLIF(p.min_stock, 0)) * 100)
+        END as stock_percentage
+      FROM products p
+      WHERE p.status = 'active'
+        AND (p.quantity = 0 OR p.quantity <= p.min_stock)
+      ORDER BY 
+        CASE WHEN p.quantity = 0 THEN 0 ELSE p.quantity::float / NULLIF(p.min_stock, 1) END ASC
+      LIMIT 10;
+    `;
+    const criticalProductsResult = await client.query(criticalProductsQuery);
+    
+    // Add location as 'N/A' since the column doesn't exist in the schema
+    const criticalProducts = criticalProductsResult.rows.map(row => ({
+      ...row,
+      location: 'N/A'
+    }));
+
     // Get additional insights for analytics
     const insightsQuery = `
       SELECT 
@@ -140,6 +172,7 @@ async function getDashboardStats(req, res, next) {
         outOfStockItems,
         activeDeliveries,
         pendingDebts,
+        criticalProducts,
         insights,
       },
       message: 'Dashboard statistics retrieved successfully',
@@ -152,6 +185,65 @@ async function getDashboardStats(req, res, next) {
   }
 }
 
+/**
+ * Get 5-day trend data for orders and deliveries
+ */
+async function getTrendData(req, res, next) {
+  const client = await pool.connect();
+  
+  try {
+    // Get last 5 days of data
+    const trendQuery = `
+      WITH date_series AS (
+        SELECT 
+          (CURRENT_DATE - n)::date AS date
+        FROM generate_series(0, 4) AS n
+      ),
+      daily_orders AS (
+        SELECT 
+          DATE(created_at) as order_date,
+          COUNT(*) as orders,
+          COALESCE(SUM(total_amount), 0) as revenue
+        FROM orders
+        WHERE created_at >= CURRENT_DATE - INTERVAL '4 days'
+          AND order_status NOT IN ('cancelled', 'failed')
+        GROUP BY DATE(created_at)
+      ),
+      daily_deliveries AS (
+        SELECT 
+          DATE(delivered_at) as delivery_date,
+          COUNT(*) as successful_deliveries
+        FROM deliveries
+        WHERE delivered_at >= CURRENT_DATE - INTERVAL '4 days'
+          AND status = 'delivered'
+        GROUP BY DATE(delivered_at)
+      )
+      SELECT 
+        ds.date,
+        COALESCE(ord.orders, 0) as orders,
+        COALESCE(ord.revenue, 0) as revenue,
+        COALESCE(del.successful_deliveries, 0) as successful_deliveries
+      FROM date_series ds
+      LEFT JOIN daily_orders ord ON ds.date = ord.order_date
+      LEFT JOIN daily_deliveries del ON ds.date = del.delivery_date
+      ORDER BY ds.date ASC;
+    `;
+    
+    const trendResult = await client.query(trendQuery);
+    
+    return success(res, {
+      data: trendResult.rows,
+      message: '5-day trend data retrieved successfully',
+    });
+  } catch (error) {
+    logger.error('Trend data error:', error);
+    next(error);
+  } finally {
+    client.release();
+  }
+}
+
 module.exports = {
   getDashboardStats,
+  getTrendData,
 };

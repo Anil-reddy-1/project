@@ -17,4 +17,12 @@ router.get(
   dashboardController.getDashboardStats
 );
 
+// GET /dashboard/trend - Get 5-day trend data
+router.get(
+  '/trend',
+  authenticate,
+  requirePermission('dashboard', 'view'),
+  dashboardController.getTrendData
+);
+
 module.exports = router;

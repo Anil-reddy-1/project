@@ -29,7 +29,7 @@ export interface DebtsResponse {
 
 export interface CreateDebtPayload {
   description?: string;
-  creditorName: string;
+  creditorName: string; // Required, not optional
   invoiceNumber?: string;
   referenceNumber?: string;
   priority?: 'high' | 'medium' | 'low';

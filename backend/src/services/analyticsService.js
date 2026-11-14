@@ -106,17 +106,18 @@ async function calculateSalesAnalytics(startDate, endDate, filters = {}) {
     // Category Analysis (from product category_tags JSONB)
     const categoryQuery = `
       SELECT 
-        jsonb_array_elements_text(p.category_tags) as category,
+        cat.category as category,
         COUNT(DISTINCT oi.order_id) as orders,
         SUM(oi.quantity) as units_sold,
         COALESCE(SUM(oi.total_price), 0) as revenue
       FROM order_items oi
       JOIN orders o ON oi.order_id = o.id
       JOIN products p ON oi.product_id = p.id
+      CROSS JOIN LATERAL jsonb_array_elements_text(p.category_tags) AS cat(category)
       WHERE o.created_at >= $1 AND o.created_at <= $2
         AND o.order_status NOT IN ('cancelled', 'failed')
-        AND jsonb_array_length(p.category_tags) > 0
-      GROUP BY category
+        AND jsonb_typeof(p.category_tags) = 'array'
+      GROUP BY cat.category
       ORDER BY revenue DESC
       LIMIT 10
     `;
@@ -203,13 +204,14 @@ async function calculateStockAnalytics(startDate, endDate, filters = {}) {
     // Stock by Category
     const categoryQuery = `
       SELECT 
-        jsonb_array_elements_text(category_tags) as category,
+        cat.category as category,
         COUNT(*) as product_count,
-        COALESCE(SUM(quantity), 0) as total_units,
-        COALESCE(SUM(quantity * COALESCE(cost_price, price, 0)), 0) as category_value
-      FROM products
-      WHERE jsonb_array_length(category_tags) > 0
-      GROUP BY category
+        COALESCE(SUM(p.quantity), 0) as total_units,
+        COALESCE(SUM(p.quantity * COALESCE(p.cost_price, p.price, 0)), 0) as category_value
+      FROM products p
+      CROSS JOIN LATERAL jsonb_array_elements_text(p.category_tags) AS cat(category)
+      WHERE jsonb_typeof(p.category_tags) = 'array'
+      GROUP BY cat.category
       ORDER BY category_value DESC
     `;
     

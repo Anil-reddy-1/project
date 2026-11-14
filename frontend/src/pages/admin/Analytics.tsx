@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { DashboardLayout } from '../../components/layout';
 import { LoadingSpinner } from '../../components/ui';
+import { TrendChart } from '../../components/charts';
 import {
   TrendingUp,
   TrendingDown,
@@ -22,8 +23,11 @@ import {
   dashboardService,
   type SalesAnalytics, 
   type StockAnalytics,
-  type DeliveryAnalytics 
+  type DeliveryAnalytics
 } from '../../services';
+
+// Import from dashboard service
+import type { TrendDataPoint } from '../../services/dashboard.service';
 
 interface AnalyticsMetric {
   label: string;
@@ -61,20 +65,24 @@ interface AnalyticsData {
     activeDeliveries: number;
     pendingDebts: number;
   } | null;
+  trendData: TrendDataPoint[] | null;
 }
 
 export function Analytics() {
   const [loading, setLoading] = useState(true);
+  const [loadingTrend, setLoadingTrend] = useState(true);
   const [dateRange, setDateRange] = useState<'7d' | '30d' | '90d'>('30d');
   const [analyticsData, setAnalyticsData] = useState<AnalyticsData>({
     sales: null,
     stock: null,
     delivery: null,
     dashboardStats: null,
+    trendData: null,
   });
 
   useEffect(() => {
     fetchAnalytics();
+    fetchTrendData();
   }, [dateRange]);
 
   const getDateRange = () => {
@@ -97,6 +105,20 @@ export function Analytics() {
       startDate: startDate.toISOString().split('T')[0],
       endDate: endDate.toISOString().split('T')[0],
     };
+  };
+
+  const fetchTrendData = async () => {
+    try {
+      setLoadingTrend(true);
+      const trendData = await dashboardService.getTrendData();
+      setAnalyticsData(prev => ({ ...prev, trendData }));
+    } catch (error: any) {
+      console.error('Error fetching trend data:', error);
+      // Don't show error toast, just log - we'll show empty state in UI
+      setAnalyticsData(prev => ({ ...prev, trendData: [] }));
+    } finally {
+      setLoadingTrend(false);
+    }
   };
 
   const fetchAnalytics = async () => {
@@ -129,6 +151,7 @@ export function Analytics() {
         stock: stockData,
         delivery: deliveryData,
         dashboardStats: dashStats,
+        trendData: null,
       });
     } catch (error: any) {
       console.error('Error fetching analytics:', error);
@@ -294,6 +317,46 @@ export function Analytics() {
               </div>
             );
           })}
+        </div>
+
+        {/* 5-Day Performance Trend */}
+        <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+          <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 bg-gradient-to-r from-blue-50/50 to-white">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-blue-50 flex items-center justify-center">
+                <Activity className="w-5 h-5 text-blue-600" />
+              </div>
+              <div>
+                <h3 className="text-base font-semibold text-slate-800">5-Day Performance Trend</h3>
+                <p className="text-xs text-slate-500">Orders and successful deliveries over the past 5 days</p>
+              </div>
+            </div>
+          </div>
+
+          <div className="p-6">
+            {loadingTrend ? (
+              <div className="flex items-center justify-center h-[300px]">
+                <LoadingSpinner size="md" text="Loading trend data…" />
+              </div>
+            ) : analyticsData.trendData && analyticsData.trendData.length > 0 ? (
+              <TrendChart
+                data={analyticsData.trendData}
+                dataKeyLeft="orders"
+                dataKeyRight="successful_deliveries"
+                leftLabel="Orders"
+                rightLabel="Successful Deliveries"
+                leftColor="#3b82f6"
+                rightColor="#10b981"
+                height={300}
+              />
+            ) : (
+              <div className="flex flex-col items-center justify-center h-[300px] text-center">
+                <BarChart3 className="w-16 h-16 text-slate-300 mb-3" />
+                <p className="text-sm font-medium text-slate-600">No trend data available</p>
+                <p className="text-xs text-slate-400 mt-1">Data will appear once orders and deliveries are recorded</p>
+              </div>
+            )}
+          </div>
         </div>
 
         {/* Main Analytics Sections */}
