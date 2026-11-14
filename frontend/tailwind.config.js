@@ -15,7 +15,7 @@ export default {
         background: "hsl(var(--background))",
         foreground: "hsl(var(--foreground))",
         primary: {
-          DEFAULT: "#2563eb",
+          DEFAULT: "#1F3D36",
           50: "#eff6ff",
           100: "#dbe1ff",
           200: "#b4c5ff",
@@ -85,7 +85,9 @@ export default {
           300: "#ddd2bf",
         },
         ink: {
-          DEFAULT: "#14213d",
+          DEFAULT: "#1B2A26",
+          2: "#4A5A55",
+          3: "#5A6762",
           50: "#f1f3f8",
           100: "#dfe4ee",
           300: "#8d98b3",
@@ -103,6 +105,16 @@ export default {
           600: "#946f36",
           700: "#7a5a2b",
         },
+        paper: "#FAF8F4",
+        surface: "#FFFFFF",
+        sunk: "#F3EFE7",
+        line: "#E7E1D5",
+        forest: { DEFAULT: "#1F3D36", 2: "#2B5248", tint: "#E6EEEA" },
+        gold: { DEFAULT: "#B8893B", ink: "#7E5A1C", btn: "#8F6A25", tint: "#F6ECD6" },
+        ok: "#23694A",
+        low: "#935F10",
+        bad: "#A3382A",
+        info: "#3E6A8A",
         muted: {
           DEFAULT: "hsl(var(--muted))",
           foreground: "hsl(var(--muted-foreground))",
@@ -125,10 +137,9 @@ export default {
         },
       },
       fontFamily: {
-        sans: ['Inter', 'system-ui', 'sans-serif'],
-        mono: ['JetBrains Mono', 'monospace'],
-        // Buyer storefront display face (classic serif headings)
-        display: ['Fraunces', 'Georgia', 'Cambria', 'serif'],
+        sans: ['"Hanken Grotesk Variable"', '"Hanken Grotesk"', 'system-ui', 'sans-serif'],
+        mono: ['"JetBrains Mono Variable"', '"JetBrains Mono"', 'ui-monospace', 'monospace'],
+        display: ['"Newsreader Variable"', 'Newsreader', 'Georgia', 'Cambria', 'serif'],
       },
       fontSize: {
         'headline-xl': ['28px', { lineHeight: '36px', fontWeight: '600' }],
@@ -147,6 +158,11 @@ export default {
         lg: "var(--radius)",
         md: "calc(var(--radius) - 2px)",
         sm: "calc(var(--radius) - 4px)",
+        card: "12px",
+        ctl: "10px",
+      },
+      boxShadow: {
+        soft: "0 1px 2px rgba(27,42,38,.05), 0 6px 20px rgba(27,42,38,.06)",
       },
       keyframes: {
         "accordion-down": {

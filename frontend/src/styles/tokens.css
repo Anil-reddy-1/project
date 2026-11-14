@@ -1,0 +1,50 @@
+/* Heritage Ledger design tokens */
+:root {
+  --paper: #FAF8F4; --surface: #FFFFFF; --sunk: #F3EFE7; --line: #E7E1D5;
+  --ink: #1B2A26; --ink-2: #4A5A55; --ink-3: #5A6762;
+  --forest: #1F3D36; --forest-2: #2B5248; --forest-tint: #E6EEEA;
+  --gold: #B8893B; --gold-ink: #7E5A1C; --gold-btn: #8F6A25; --gold-tint: #F6ECD6;
+  --ok: #23694A; --low: #935F10; --bad: #A3382A; --info: #3E6A8A;
+  --shadow-soft: 0 1px 2px rgba(27,42,38,.05), 0 6px 20px rgba(27,42,38,.06);
+
+  /* shadcn names (HSL triplets) mapped onto the tokens above */
+  --background: 40 37% 97%;
+  --foreground: 164 22% 14%;
+  --card: 0 0% 100%;
+  --card-foreground: 164 22% 14%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 164 22% 14%;
+  --primary: 166 33% 18%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 40 33% 93%;
+  --secondary-foreground: 164 22% 14%;
+  --muted: 40 33% 93%;
+  --muted-foreground: 157 7% 38%;
+  --accent: 150 19% 92%;
+  --accent-foreground: 166 33% 18%;
+  --destructive: 7 59% 40%;
+  --destructive-foreground: 0 0% 100%;
+  --border: 40 27% 87%;
+  --input: 40 27% 87%;
+  --ring: 166 33% 18%;
+  --radius: 0.75rem;
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: 'Hanken Grotesk Variable', 'Hanken Grotesk', system-ui, -apple-system, sans-serif;
+  font-size: 15px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--forest);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+  }
+}
