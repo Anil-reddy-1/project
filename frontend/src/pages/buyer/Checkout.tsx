@@ -560,6 +560,24 @@ export function Checkout() {
           </div>
         </div>
       </motion.div>
+      {/* Sticky place-order bar (phones) — above the bottom tab bar */}
+      <div className="h-20 lg:hidden" aria-hidden="true" />
+      <div className="fixed inset-x-0 bottom-[calc(56px+env(safe-area-inset-bottom))] z-30 border-t border-line bg-surface/95 px-4 py-3 backdrop-blur lg:hidden">
+        <div className="mx-auto flex max-w-2xl items-center justify-between gap-3">
+          <div>
+            <p className="text-xs text-ink-2">Total</p>
+            <p className="font-mono text-lg font-medium tabular-nums text-ink">₹{subtotal.toFixed(2)}</p>
+          </div>
+          <button
+            type="button"
+            onClick={handlePlaceOrder}
+            disabled={checkoutLoading || validating || hasStockIssues || !selectedAddressId}
+            className="shop-btn-primary px-8"
+          >
+            {checkoutLoading ? 'Placing order…' : 'Place order'}
+          </button>
+        </div>
+      </div>
     </DashboardLayout>
   );
 }

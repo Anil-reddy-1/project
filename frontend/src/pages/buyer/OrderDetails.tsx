@@ -22,6 +22,9 @@ import { addressService } from '../../services/address.service';
 import { orderService, type Order } from '../../services/order.service';
 import type { Notification } from '../../services/notification.service';
 import { useSocketEvent } from '../../context/SocketContext';
+import { usePageMeta } from '../../hooks/usePageMeta';
+import { Timeline } from '../../components/ui/Timeline';
+import { TIMELINE_STEPS, getOrderStatus } from '../../lib/status';
 import { formatCoordinatesWithLabels } from '../../utils/geolocation';
 
 // Soft semantic pills for the storefront ("classic & modern")
@@ -57,14 +60,7 @@ const PAYMENT_STATUS_CONFIG: Record<string, { label: string; tone: string }> = {
 const PILL = 'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold whitespace-nowrap';
 const META_LABEL = 'text-[11px] uppercase font-semibold tracking-[0.16em] text-ink-3';
 
-const BUYER_STEPS = [
-  { key: 'placed', label: 'Placed' },
-  { key: 'confirmed', label: 'Confirmed' },
-  { key: 'assigned', label: 'Partner assigned' },
-  { key: 'in_transit', label: 'Out for delivery' },
-  { key: 'delivered', label: 'Delivered' },
-];
-
+/** Detailed activity-log level (0-4); the headline tracker uses lib/status. */
 function getBuyerStepIndex(status: string): number {
   if (['delivered', 'completed'].includes(status)) return 4;
   if (['in_transit', 'out_for_delivery'].includes(status)) return 3;
@@ -87,6 +83,11 @@ export function OrderDetails() {
   const { getOrderById } = useOrders({ autoLoad: false });
 
   const [order, setOrder] = useState<Order | null>(null);
+  usePageMeta({
+    title: order ? `Order #${order.orderNumber}` : 'Order details',
+    description: 'Track the status, delivery and payment of your Ganga Jamuna Wholesale order.',
+    noindex: true,
+  });
   const [loading, setLoading] = useState(true);
   const [regenerating, setRegenerating] = useState(false);
   // Re-render periodically so an OTP that expires while the page is open shows as expired
@@ -247,41 +248,13 @@ export function OrderDetails() {
         {/* Progress */}
         {order.orderStatus !== 'cancelled' && (
           <section className="shop-card px-5 py-6 sm:px-8" aria-label="Order progress">
-            <ol className="grid grid-cols-5 gap-1">
-              {BUYER_STEPS.map((step, idx) => {
-                const done = idx < currentStep;
-                const current = idx === currentStep;
-                return (
-                  <li key={step.key} className="relative flex flex-col items-center text-center">
-                    {idx > 0 && (
-                      <span
-                        aria-hidden
-                        className={`absolute top-[11px] right-1/2 w-full h-px ${idx <= currentStep ? 'bg-gold-btn' : 'bg-line'}`}
-                      />
-                    )}
-                    <span
-                      className={`relative z-10 w-6 h-6 rounded-full flex items-center justify-center ring-4 ring-white ${
-                        current
-                          ? 'bg-forest text-white'
-                          : done
-                            ? 'bg-gold-btn text-white'
-                            : 'bg-surface border border-line text-ink-3'
-                      }`}
-                    >
-                      {done ? <CheckCircle className="w-3.5 h-3.5" /> : <span className="w-1.5 h-1.5 rounded-full bg-current" />}
-                    </span>
-                    <span
-                      className={`mt-2 text-[11px] sm:text-xs leading-tight ${
-                        current ? 'font-semibold text-ink' : done ? 'text-ink-2' : 'text-ink-3'
-                      }`}
-                      aria-current={current ? 'step' : undefined}
-                    >
-                      {step.label}
-                    </span>
-                  </li>
-                );
-              })}
-            </ol>
+            <h2 className="mb-4 font-display text-lg font-semibold text-ink">Order tracking</h2>
+            <Timeline steps={TIMELINE_STEPS} current={getOrderStatus(order.orderStatus).step} />
+            {order.deliveryPartnerName && ['assigned', 'in_transit'].includes(order.orderStatus) && (
+              <p className="mt-5 rounded-ctl bg-sunk px-3 py-2 text-sm text-ink-2">
+                Delivery partner: <span className="font-semibold text-ink">{order.deliveryPartnerName}</span>
+              </p>
+            )}
           </section>
         )}
 
