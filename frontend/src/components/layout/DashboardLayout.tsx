@@ -1,8 +1,9 @@
-import { type ReactNode, useState } from 'react';
-import { Sidebar } from './Sidebar';
-import { Header } from './Header';
-import { BuyerLayout } from './BuyerLayout';
+import type { ReactNode } from 'react';
 import { useAuth } from '../../context/AuthContext';
+import { AdminShell } from './shells/AdminShell';
+import { BuyerShell } from './shells/BuyerShell';
+import { SupervisorShell } from './shells/SupervisorShell';
+import { DeliveryShell } from './shells/DeliveryShell';
 
 interface DashboardLayoutProps {
   children: ReactNode;
@@ -10,23 +11,21 @@ interface DashboardLayoutProps {
   subtitle?: string;
 }
 
+/**
+ * Chooses the shell by the signed-in user's role (unchanged behaviour): an admin
+ * visiting buyer/supervisor/delivery routes keeps the admin shell.
+ */
 export function DashboardLayout({ children, title, subtitle }: DashboardLayoutProps) {
   const { user } = useAuth();
-  const [sidebarOpen, setSidebarOpen] = useState(false);
 
-  if (user?.role === 'buyer') {
-    return <BuyerLayout>{children}</BuyerLayout>;
+  switch (user?.role) {
+    case 'buyer':
+      return <BuyerShell>{children}</BuyerShell>;
+    case 'supervisor':
+      return <SupervisorShell title={title} subtitle={subtitle}>{children}</SupervisorShell>;
+    case 'delivery':
+      return <DeliveryShell title={title} subtitle={subtitle}>{children}</DeliveryShell>;
+    default:
+      return <AdminShell title={title} subtitle={subtitle}>{children}</AdminShell>;
   }
-
-  return (
-    <div className="min-h-screen bg-slate-50">
-      <Sidebar open={sidebarOpen} onClose={() => setSidebarOpen(false)} />
-      <div className="lg:pl-64 flex flex-col min-h-screen">
-        <Header title={title} subtitle={subtitle} onMenuClick={() => setSidebarOpen(true)} />
-        <main className="flex-1 pt-14 px-3 sm:px-5 lg:px-6 pb-6 sm:pb-8">
-          <div className="admin-page-enter py-6">{children}</div>
-        </main>
-      </div>
-    </div>
-  );
 }
