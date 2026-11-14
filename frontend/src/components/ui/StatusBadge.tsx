@@ -1,4 +1,6 @@
 
+import { getOrderStatus, isOrderStatus, statusToneClasses, type Tone } from '../../lib/status';
+
 interface StatusBadgeProps {
   status: string;
   // New API: explicit variant + status as display text
@@ -9,25 +11,16 @@ interface StatusBadgeProps {
   label?: string;
 }
 
-const variantStyles = {
-  default:  'bg-slate-100 text-slate-600 border border-slate-200',
-  success:  'bg-emerald-50 text-emerald-700 border border-emerald-100',
-  warning:  'bg-amber-50 text-amber-700 border border-amber-100',
-  danger:   'bg-red-50 text-red-600 border border-red-100',
-  info:     'bg-blue-50 text-blue-700 border border-blue-100',
-  neutral:  'bg-slate-50 text-slate-500 border border-slate-100',
+const VARIANT_TONE: Record<NonNullable<StatusBadgeProps['variant']>, Tone> = {
+  default: 'neutral',
+  success: 'success',
+  warning: 'pending',
+  danger: 'danger',
+  info: 'progress',
+  neutral: 'neutral',
 };
 
-const dotColors = {
-  default:  'bg-slate-400',
-  success:  'bg-emerald-500',
-  warning:  'bg-amber-500',
-  danger:   'bg-red-500',
-  info:     'bg-blue-500',
-  neutral:  'bg-slate-400',
-};
-
-// Map old status strings → variants for backwards compat
+// Map free-form status strings -> variants (non-order statuses, kept for existing callers)
 function resolveVariant(
   status: string,
   explicitVariant?: StatusBadgeProps['variant']
@@ -35,11 +28,19 @@ function resolveVariant(
   if (explicitVariant) return explicitVariant;
   const s = status.toLowerCase();
   if (s === 'success' || s === 'active' || s === 'in stock' || s === 'available') return 'success';
-  if (s === 'warning' || s === 'low stock' || s === 'on task' || s === 'pending') return 'warning';
+  if (s === 'warning' || s === 'low stock' || s === 'on task') return 'warning';
   if (s === 'danger' || s === 'inactive' || s === 'out of stock' || s === 'critical' || s === 'critical delivery' || s === 'overdue') return 'danger';
   if (s === 'info') return 'info';
   if (s === 'neutral') return 'neutral';
   return 'default';
+}
+
+function resolveTone(status: string, variant?: StatusBadgeProps['variant']): { tone: Tone; orderLabel?: string } {
+  if (!variant && isOrderStatus(status)) {
+    const info = getOrderStatus(status);
+    return { tone: info.tone, orderLabel: info.label };
+  }
+  return { tone: VARIANT_TONE[resolveVariant(status, variant)] };
 }
 
 export function StatusBadge({
@@ -49,15 +50,16 @@ export function StatusBadge({
   size = 'md',
   label,
 }: StatusBadgeProps) {
-  const resolvedVariant = resolveVariant(status, variant);
-  const sizeClass = size === 'sm' ? 'px-2 py-0.5 text-[10px]' : 'px-2.5 py-1 text-[11px]';
-  const displayText = label ?? status;
+  const { tone, orderLabel } = resolveTone(status, variant);
+  const c = statusToneClasses[tone];
+  const sizeClass = size === 'sm' ? 'px-2 py-0.5 text-[11px]' : 'px-2.5 py-1 text-xs';
+  const displayText = label ?? orderLabel ?? status;
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full font-semibold tracking-wide ${sizeClass} ${variantStyles[resolvedVariant]}`}
+      className={`inline-flex items-center gap-1.5 rounded-full font-semibold tracking-wide ${sizeClass} ${c.bg} ${c.text}`}
     >
-      {dot && <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${dotColors[resolvedVariant]}`} />}
+      {dot && <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${c.dot}`} />}
       {displayText}
     </span>
   );
