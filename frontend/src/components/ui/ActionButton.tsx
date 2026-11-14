@@ -26,19 +26,19 @@ export function ActionButton({
   title,
 }: ActionButtonProps) {
   const sizeStyles = {
-    sm: 'h-8 px-3 text-xs gap-1.5',
-    md: 'h-9 px-4 text-sm gap-2',
+    sm: 'h-9 px-3 text-xs gap-1.5',
+    md: 'h-10 px-4 text-sm gap-2',
   };
 
   const variantStyles = {
     primary:
-      'bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white shadow-sm shadow-blue-200 hover:shadow-md hover:shadow-blue-200',
+      'bg-forest hover:bg-forest-2 active:bg-forest-2 text-white',
     secondary:
-      'bg-white border border-slate-200 hover:border-slate-300 hover:bg-slate-50 text-slate-700 shadow-sm',
+      'bg-surface border border-line hover:bg-sunk text-ink',
     ghost:
-      'bg-transparent hover:bg-slate-100 text-slate-600 hover:text-slate-800',
+      'bg-transparent hover:bg-sunk text-ink-2 hover:text-ink',
     danger:
-      'bg-red-50 border border-red-200 hover:bg-red-100 hover:border-red-300 text-red-700',
+      'bg-[#F6E1DC] border border-transparent hover:bg-[#F0D2CB] text-[#8F2F22]',
   };
 
   const iconSize = size === 'sm' ? 'w-3.5 h-3.5' : 'w-4 h-4';

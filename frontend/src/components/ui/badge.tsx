@@ -3,20 +3,20 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "../../lib/utils"
 
 const badgeVariants = cva(
-  "inline-flex items-center gap-1.5 rounded-md border px-2.5 py-0.5 text-xs font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2",
+  "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2",
   {
     variants: {
       variant: {
         default:
-          "border-transparent bg-primary text-primary-foreground hover:bg-primary/80",
+          "border-transparent bg-forest text-white",
         secondary:
-          "border-transparent bg-secondary-100 text-secondary-900 hover:bg-secondary-200",
+          "border-transparent bg-sunk text-ink-2",
         success:
-          "border-success-200 bg-success-50 text-success-800",
+          "border-transparent bg-[#E3F1EA] text-[#1B5A3F]",
         warning:
-          "border-warning-200 bg-warning-50 text-warning-800",
+          "border-transparent bg-[#FBEFD5] text-[#7A4E0C]",
         danger:
-          "border-danger-200 bg-danger-50 text-danger-800",
+          "border-transparent bg-[#F6E1DC] text-[#8F2F22]",
         outline: "text-foreground border-border",
       },
     },
@@ -43,13 +43,13 @@ interface StatusBadgeProps extends BadgeProps {
 
 function StatusBadge({ status, className, ...props }: StatusBadgeProps) {
   const statusConfig = {
-    active: { variant: 'success' as const, label: 'Active', dotColor: 'bg-success-500' },
-    inactive: { variant: 'secondary' as const, label: 'Inactive', dotColor: 'bg-secondary-400' },
-    pending: { variant: 'warning' as const, label: 'Pending', dotColor: 'bg-warning-500' },
-    completed: { variant: 'success' as const, label: 'Completed', dotColor: 'bg-success-500' },
-    failed: { variant: 'danger' as const, label: 'Failed', dotColor: 'bg-danger-500' },
-    'low-stock': { variant: 'warning' as const, label: 'Low Stock', dotColor: 'bg-warning-500' },
-    'out-of-stock': { variant: 'danger' as const, label: 'Out of Stock', dotColor: 'bg-danger-500' },
+    active: { variant: 'success' as const, label: 'Active', dotColor: 'bg-ok' },
+    inactive: { variant: 'secondary' as const, label: 'Inactive', dotColor: 'bg-ink-3' },
+    pending: { variant: 'warning' as const, label: 'Pending', dotColor: 'bg-low' },
+    completed: { variant: 'success' as const, label: 'Completed', dotColor: 'bg-ok' },
+    failed: { variant: 'danger' as const, label: 'Failed', dotColor: 'bg-bad' },
+    'low-stock': { variant: 'warning' as const, label: 'Low Stock', dotColor: 'bg-low' },
+    'out-of-stock': { variant: 'danger' as const, label: 'Out of Stock', dotColor: 'bg-bad' },
   }
 
   const config = statusConfig[status]

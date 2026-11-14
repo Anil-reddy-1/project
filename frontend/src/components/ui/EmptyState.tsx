@@ -22,13 +22,13 @@ export function EmptyState({ icon: Icon, title, description, action, actionLabel
   return (
     <div className="flex flex-col items-center justify-center py-16 px-4">
       {Icon && (
-        <div className="w-16 h-16 rounded-2xl bg-slate-100 flex items-center justify-center mb-5">
-          <Icon className="w-8 h-8 text-slate-400" />
+        <div className="w-16 h-16 rounded-card bg-sunk flex items-center justify-center mb-5">
+          <Icon className="w-8 h-8 text-ink-3" />
         </div>
       )}
-      <h3 className="text-[17px] font-semibold text-slate-700 mb-1.5">{title}</h3>
+      <h3 className="text-[17px] font-semibold font-display text-ink mb-1.5">{title}</h3>
       {description && (
-        <p className="text-sm text-slate-400 text-center max-w-sm mb-5 leading-relaxed">
+        <p className="text-sm text-ink-2 text-center max-w-sm mb-5 leading-relaxed">
           {description}
         </p>
       )}

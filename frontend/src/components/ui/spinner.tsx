@@ -56,9 +56,9 @@ export const LoadingOverlay: React.FC<LoadingOverlayProps> = ({
       `}
     >
       <div className="flex flex-col items-center gap-3">
-        <Spinner size="lg" className="text-blue-600" />
+        <Spinner size="lg" className="text-forest" />
         {message && (
-          <p className="text-sm text-slate-600 font-medium">{message}</p>
+          <p className="text-sm text-ink-2 font-medium">{message}</p>
         )}
       </div>
     </motion.div>

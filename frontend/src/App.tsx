@@ -79,7 +79,22 @@ function App() {
         <AuthProvider>
           <SocketProvider>
           <CartProvider>
-            <Toaster />
+            <Toaster
+              position="top-center"
+              toastOptions={{
+                duration: 3500,
+                style: {
+                  background: "#FFFFFF",
+                  color: "#1B2A26",
+                  border: "1px solid #E7E1D5",
+                  borderRadius: "12px",
+                  boxShadow: "0 1px 2px rgba(27,42,38,.05), 0 6px 20px rgba(27,42,38,.08)",
+                  fontSize: "14px",
+                },
+                success: { iconTheme: { primary: "#23694A", secondary: "#FFFFFF" } },
+                error: { iconTheme: { primary: "#A3382A", secondary: "#FFFFFF" } },
+              }}
+            />
             <Routes>
           {/* Public auth routes */}
           <Route

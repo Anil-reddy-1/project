@@ -1,6 +1,5 @@
-import { useEffect, useRef } from 'react';
 import type { ReactNode } from 'react';
-import { createPortal } from 'react-dom';
+import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { X } from 'lucide-react';
 
 interface ModalProps {
@@ -23,6 +22,10 @@ const sizeClasses = {
   xl: 'max-w-4xl',
 };
 
+/**
+ * Modal built on Radix Dialog: focus is trapped and restored to the trigger,
+ * Escape closes, and the page behind is inert. Props are unchanged.
+ */
 export function Modal({
   isOpen,
   onClose,
@@ -32,77 +35,40 @@ export function Modal({
   footer,
   size = 'md',
 }: ModalProps) {
-  const panelRef = useRef<HTMLDivElement>(null);
-
-  // Close on Escape key
-  useEffect(() => {
-    const handleEscape = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-
-    if (isOpen) {
-      document.addEventListener('keydown', handleEscape);
-      document.body.style.overflow = 'hidden';
-    }
-
-    return () => {
-      document.removeEventListener('keydown', handleEscape);
-      document.body.style.overflow = 'unset';
-    };
-  }, [isOpen, onClose]);
-
-  if (!isOpen) return null;
-
-  const modalContent = (
-    <>
-      {/* Backdrop */}
-      <div
-        className="fixed inset-0 z-[60] bg-slate-900/60 backdrop-blur-sm"
-        onClick={onClose}
-      />
-
-      {/* Modal panel */}
-      <div className="fixed inset-0 z-[70] flex items-center justify-center p-4 pointer-events-none">
-        <div
-          ref={panelRef}
-          className={`relative bg-white rounded-2xl shadow-2xl border border-slate-100 w-full mx-4 ${(sizeClasses as any)[size] ?? sizeClasses.md} max-h-[90vh] flex flex-col pointer-events-auto`}
-          style={{
-            isolation: 'isolate',
-            animation: 'modalEnter 0.2s cubic-bezier(0.16, 1, 0.3, 1) both',
-          }}
-          onClick={(e) => e.stopPropagation()}
-        >
-          {/* Header */}
-          <div className="flex items-start justify-between px-6 py-5 border-b border-slate-100 shrink-0">
-            <div>
-              <h2 className="text-[17px] font-semibold text-slate-800 leading-tight">{title}</h2>
-              {subtitle && (
-                <p className="text-sm text-slate-400 mt-0.5">{subtitle}</p>
-              )}
+  return (
+    <DialogPrimitive.Root open={isOpen} onOpenChange={(open) => !open && onClose()}>
+      <DialogPrimitive.Portal>
+        <DialogPrimitive.Overlay className="fixed inset-0 z-[60] bg-ink/50 data-[state=open]:animate-fade-in" />
+        <div className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center sm:p-4 pointer-events-none">
+          <DialogPrimitive.Content
+            aria-describedby={undefined}
+            className={`pointer-events-auto relative flex flex-col bg-surface rounded-t-card sm:rounded-card shadow-soft border border-line w-full ${
+              (sizeClasses as Record<string, string>)[size] ?? sizeClasses.md
+            } max-h-[92vh] sm:max-h-[90vh] data-[state=open]:animate-slide-up focus:outline-none`}
+          >
+            <div className="flex items-start justify-between px-5 sm:px-6 py-4 sm:py-5 border-b border-line shrink-0">
+              <div className="min-w-0">
+                <DialogPrimitive.Title className="font-display text-xl font-semibold text-ink leading-tight">
+                  {title}
+                </DialogPrimitive.Title>
+                {subtitle && <p className="text-sm text-ink-2 mt-0.5">{subtitle}</p>}
+              </div>
+              <DialogPrimitive.Close
+                aria-label="Close dialog"
+                className="p-2 hover:bg-sunk rounded-ctl text-ink-2 hover:text-ink transition-colors shrink-0 ml-4 -mt-1 -mr-2"
+              >
+                <X className="w-5 h-5" />
+              </DialogPrimitive.Close>
             </div>
-            <button
-              onClick={onClose}
-              className="p-1.5 hover:bg-slate-100 rounded-lg text-slate-400 hover:text-slate-600 transition-colors shrink-0 ml-4 mt-0.5"
-              type="button"
-              aria-label="Close modal"
-            >
-              <X className="w-4.5 h-4.5" />
-            </button>
-          </div>
-
-          {/* Content */}
-          <div className="flex-1 overflow-y-auto px-6 py-5 scrollbar-light">{children}</div>
-
-          {/* Footer */}
-          {footer && (
-            <div className="flex items-center justify-end gap-2.5 px-6 py-4 border-t border-slate-100 bg-slate-50/80 rounded-b-2xl shrink-0">
-              {footer}
-            </div>
-          )}
+            <div className="px-5 sm:px-6 py-4 sm:py-5 overflow-y-auto flex-1 min-h-0">{children}</div>
+            {footer && (
+              <div className="flex items-center justify-end gap-2.5 px-5 sm:px-6 py-4 border-t border-line bg-sunk/60 rounded-b-card shrink-0">
+                {footer}
+              </div>
+            )}
+          </DialogPrimitive.Content>
         </div>
-      </div>
-    </>
+      </DialogPrimitive.Portal>
+    </DialogPrimitive.Root>
   );
-
-  return createPortal(modalContent, document.body);
 }

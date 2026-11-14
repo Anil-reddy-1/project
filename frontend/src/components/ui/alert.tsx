@@ -12,9 +12,9 @@ const alertVariants = cva(
         destructive:
           "border-destructive/50 text-destructive dark:border-destructive [&>svg]:text-destructive",
         warning:
-          "border-amber-500/50 text-amber-900 bg-amber-50 dark:border-amber-500 dark:text-amber-100 [&>svg]:text-amber-600",
+          "border-low/40 text-[#7A4E0C] bg-[#FBEFD5] [&>svg]:text-low",
         success:
-          "border-green-500/50 text-green-900 bg-green-50 dark:border-green-500 dark:text-green-100 [&>svg]:text-green-600",
+          "border-ok/40 text-[#1B5A3F] bg-[#E3F1EA] [&>svg]:text-ok",
       },
     },
     defaultVariants: {

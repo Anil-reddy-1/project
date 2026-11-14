@@ -19,3 +19,5 @@ export { Select } from './select';
 export { Skeleton } from './skeleton';
 export { Separator } from './separator';
 export { Alert, AlertTitle, AlertDescription } from './alert';
+export { ErrorState } from './ErrorState';
+export { Drawer } from './drawer';
