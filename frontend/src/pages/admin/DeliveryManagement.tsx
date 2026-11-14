@@ -25,6 +25,7 @@ export function DeliveryManagement() {
   const [deliveries, setDeliveries] = useState<Delivery[]>([]);
   const [availablePartners, setAvailablePartners] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [deliveryTypeFilter, setDeliveryTypeFilter] = useState<string>('all');
@@ -41,6 +42,7 @@ export function DeliveryManagement() {
   const loadData = async () => {
     try {
       setLoading(true);
+      setLoadFailed(false);
       const [deliveriesData, partnersData] = await Promise.all([
         deliveryService.getAllDeliveries(),
         deliveryService.getAvailablePartners(),
@@ -48,6 +50,7 @@ export function DeliveryManagement() {
       setDeliveries(Array.isArray(deliveriesData) ? deliveriesData : []);
       setAvailablePartners(Array.isArray(partnersData) ? partnersData : []);
     } catch (error) {
+      setLoadFailed(true);
       console.error('Failed to load deliveries:', error);
       setDeliveries([]);
       setAvailablePartners([]);
@@ -362,7 +365,7 @@ export function DeliveryManagement() {
             }
           />
         ) : (
-          <DataTable columns={columns} data={filteredDeliveries} />
+          <DataTable columns={columns} data={filteredDeliveries} error={loadFailed && filteredDeliveries.length === 0 ? 'We could not load this list.' : undefined} onRetry={loadData} />
         )}
 
         {/* Assign Partner Modal */}

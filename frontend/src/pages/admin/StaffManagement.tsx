@@ -24,6 +24,7 @@ export function StaffManagement() {
   });
   const [staff, setStaff] = useState<Staff[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [roleFilter, setRoleFilter] = useState<string>('all');
   const [statusFilter, setStatusFilter] = useState<string>('all');
@@ -55,9 +56,11 @@ export function StaffManagement() {
   const loadStaff = async () => {
     try {
       setLoading(true);
+      setLoadFailed(false);
       const data = await staffService.getAllStaff();
       setStaff(data);
     } catch (error) {
+      setLoadFailed(true);
       console.error('Failed to load staff:', error);
     } finally {
       setLoading(false);
@@ -429,7 +432,7 @@ export function StaffManagement() {
             onAction={!searchQuery && roleFilter === 'all' && statusFilter === 'all' ? openCreateModal : undefined}
           />
         ) : (
-          <DataTable columns={columns} data={filteredStaff} />
+          <DataTable columns={columns} data={filteredStaff} error={loadFailed && filteredStaff.length === 0 ? 'We could not load this list.' : undefined} onRetry={loadStaff} />
         )}
 
         {/* Create Staff Modal */}

@@ -19,6 +19,7 @@ import {
 import { fadeVariants, listContainerVariants, listItemVariants } from '../../utils/animations';
 import { formatDate } from '../../utils/date';
 import { isCashPendingReturn, type Delivery } from '../../services/delivery.service';
+import { filterByTab, type DeliveryTab } from '../../lib/deliveryTabs';
 import { usePageMeta } from "../../hooks/usePageMeta";
 import { colorClasses, statusBadgeVariant } from '../../lib/status';
 import { ErrorState } from '../../components/ui/ErrorState';
@@ -45,20 +46,31 @@ export function Deliveries() {
   });
   const navigate = useNavigate();
   const [statusFilter, setStatusFilter] = useState<string>('all');
+  const [tab, setTab] = useState<DeliveryTab>('today');
   
   const { deliveries, loading, error, loadDeliveries } = useDeliveries({
     autoLoad: true,
   });
 
   // Filter deliveries based on status
+  const tabbed = useMemo(() => filterByTab(deliveries, tab, isCashPendingReturn), [deliveries, tab]);
+  const tabCounts = useMemo(
+    () => ({
+      today: filterByTab(deliveries, 'today', isCashPendingReturn).length,
+      completed: filterByTab(deliveries, 'completed', isCashPendingReturn).length,
+      history: deliveries.length,
+    }),
+    [deliveries],
+  );
+
   const filteredDeliveries = useMemo(() => {
-    if (statusFilter === 'all') return deliveries;
-    if (statusFilter === 'cash_pending') return deliveries.filter(isCashPendingReturn);
+    if (statusFilter === 'all') return tabbed;
+    if (statusFilter === 'cash_pending') return tabbed.filter(isCashPendingReturn);
     if (statusFilter === 'delivered') {
-      return deliveries.filter(d => d.status === 'delivered' && !isCashPendingReturn(d));
+      return tabbed.filter(d => d.status === 'delivered' && !isCashPendingReturn(d));
     }
-    return deliveries.filter(delivery => delivery.status === statusFilter);
-  }, [deliveries, statusFilter]);
+    return tabbed.filter(delivery => delivery.status === statusFilter);
+  }, [tabbed, statusFilter]);
 
   // Calculate delivery statistics
   const stats = useMemo(() => {
@@ -235,6 +247,29 @@ export function Deliveries() {
           </Card>
         </div>
 
+        {/* Tabs: Today / Completed / History */}
+        <div role="tablist" aria-label="Delivery lists" className="grid grid-cols-3 gap-1 rounded-card border border-line bg-sunk p-1">
+          {([
+            ['today', 'Today'],
+            ['completed', 'Completed'],
+            ['history', 'History'],
+          ] as const).map(([key, label]) => (
+            <button
+              key={key}
+              type="button"
+              role="tab"
+              aria-selected={tab === key}
+              onClick={() => setTab(key)}
+              className={`flex min-h-11 items-center justify-center gap-2 rounded-ctl px-2 text-sm font-semibold transition-colors ${
+                tab === key ? 'bg-surface text-forest shadow-soft' : 'text-ink-2 hover:text-ink'
+              }`}
+            >
+              {label}
+              <span className="font-mono text-xs tabular-nums text-ink-3">{tabCounts[key]}</span>
+            </button>
+          ))}
+        </div>
+
         {/* Filter */}
         <Card className="p-4">
           <div className="flex items-center gap-4">
@@ -367,7 +402,7 @@ export function Deliveries() {
         {/* Results Count */}
         {filteredDeliveries.length > 0 && (
           <p className="text-sm text-ink-2 text-center">
-            Showing {filteredDeliveries.length} of {deliveries.length} deliveries
+            Showing {filteredDeliveries.length} of {tabbed.length} deliveries
           </p>
         )}
       </motion.div>

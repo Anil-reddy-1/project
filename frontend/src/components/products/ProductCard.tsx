@@ -43,6 +43,7 @@ export function ProductCard({
 }: ProductCardProps) {
   const [isWishlistLoading, setIsWishlistLoading] = useState(false);
   const [isCartLoading, setIsCartLoading] = useState(false);
+  const [isQtyPending, setIsQtyPending] = useState(false);
 
   const handleWishlistClick = async (e: React.MouseEvent) => {
     stop(e);
@@ -50,6 +51,8 @@ export function ProductCard({
     setIsWishlistLoading(true);
     try {
       await onWishlistToggle(product.id, isInWishlist);
+    } catch {
+      /* the wishlist hook reports the failure */
     } finally {
       setIsWishlistLoading(false);
     }
@@ -62,8 +65,22 @@ export function ProductCard({
     try {
       // Add with MOQ as default quantity
       await onAddToCart(product.id, product.minOrderQuantity || 1);
+    } catch {
+      /* the cart hook reports the failure */
     } finally {
       setIsCartLoading(false);
+    }
+  };
+
+  const handleSetQuantity = async (n: number) => {
+    if (!onSetQuantity || isQtyPending) return;
+    setIsQtyPending(true);
+    try {
+      await onSetQuantity(product.id, n);
+    } catch {
+      /* the cart hook reports the failure */
+    } finally {
+      setIsQtyPending(false);
     }
   };
 
@@ -74,10 +91,7 @@ export function ProductCard({
   const showStepper = isInCart && cartQuantity > 0 && !showRemoveButton && !!onSetQuantity;
 
   return (
-    <Link
-      to={`/buyer/products/${product.id}`}
-      className="group flex h-full flex-col overflow-hidden rounded-card border border-line bg-surface transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:shadow-soft focus:outline-none focus-visible:ring-2 focus-visible:ring-forest/40"
-    >
+    <div className="group relative flex h-full flex-col overflow-hidden rounded-card border border-line bg-surface transition-[box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:shadow-soft">
       {/* Image */}
       <div className="relative aspect-[4/3] overflow-hidden bg-sunk">
         <img
@@ -100,7 +114,7 @@ export function ProductCard({
             type="button"
             onClick={handleWishlistClick}
             disabled={isWishlistLoading}
-            className="absolute right-3 top-3 z-10 grid h-11 w-11 place-items-center rounded-full border border-line bg-surface/95 transition-colors hover:bg-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-forest/40 disabled:opacity-60"
+            className="absolute right-3 top-3 z-20 grid h-11 w-11 place-items-center rounded-full border border-line bg-surface/95 transition-colors hover:bg-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-forest/40 disabled:opacity-60"
             aria-label={isInWishlist ? 'Remove from wishlist' : 'Add to wishlist'}
             aria-pressed={isInWishlist}
           >
@@ -122,7 +136,14 @@ export function ProductCard({
           )}
         </div>
 
-        <h3 className="line-clamp-2 font-display text-[17px] font-medium leading-snug text-ink">{product.name}</h3>
+        <h3 className="line-clamp-2 font-display text-[17px] font-medium leading-snug text-ink">
+          <Link
+            to={`/buyer/products/${product.id}`}
+            className="after:absolute after:inset-0 after:rounded-card after:content-[''] focus:outline-none focus-visible:after:ring-2 focus-visible:after:ring-forest/40"
+          >
+            {product.name}
+          </Link>
+        </h3>
         <p className="mt-1 text-xs text-ink-2">SKU {product.sku}</p>
 
         <div className="mt-3">
@@ -147,19 +168,20 @@ export function ProductCard({
               type="button"
               onClick={handleWishlistClick}
               disabled={isWishlistLoading}
-              className="h-11 flex-1 rounded-ctl border border-line bg-surface px-3 text-sm font-semibold text-ink transition-colors hover:border-bad/40 hover:text-bad focus:outline-none focus-visible:ring-2 focus-visible:ring-forest/40 disabled:cursor-not-allowed disabled:opacity-50"
+              className="relative z-20 h-11 flex-1 rounded-ctl border border-line bg-surface px-3 text-sm font-semibold text-ink transition-colors hover:border-bad/40 hover:text-bad focus:outline-none focus-visible:ring-2 focus-visible:ring-forest/40 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {isWishlistLoading ? '…' : 'Remove'}
             </button>
           )}
 
           {showStepper ? (
-            <div className="w-full space-y-1.5" onClick={stop}>
+            <div className="relative z-20 w-full space-y-1.5">
               <QuantityStepper
                 value={cartQuantity}
                 min={0}
                 max={maxQty}
-                onChange={(n) => onSetQuantity?.(product.id, n)}
+                onChange={handleSetQuantity}
+                disabled={isQtyPending}
                 unit={product.unit}
               />
               {onViewCart && (
@@ -169,7 +191,7 @@ export function ProductCard({
                     stop(e);
                     onViewCart();
                   }}
-                  className="flex w-full items-center justify-center gap-1.5 text-xs font-semibold text-forest underline-offset-4 hover:underline"
+                  className="relative z-20 flex w-full items-center justify-center gap-1.5 text-xs font-semibold text-forest underline-offset-4 hover:underline"
                 >
                   <Check className="h-3.5 w-3.5 text-ok" aria-hidden="true" />
                   In cart · View cart
@@ -183,7 +205,7 @@ export function ProductCard({
                 stop(e);
                 onViewCart?.();
               }}
-              className="flex h-11 w-full items-center justify-center gap-1.5 rounded-ctl border border-forest/30 bg-surface px-4 text-sm font-semibold text-forest transition-colors hover:border-forest hover:bg-paper focus:outline-none focus-visible:ring-2 focus-visible:ring-forest/40"
+              className="relative z-20 flex h-11 w-full items-center justify-center gap-1.5 rounded-ctl border border-forest/30 bg-surface px-4 text-sm font-semibold text-forest transition-colors hover:border-forest hover:bg-paper focus:outline-none focus-visible:ring-2 focus-visible:ring-forest/40"
             >
               <Check className="h-4 w-4 text-ok" aria-hidden="true" />
               View cart ({cartQuantity})
@@ -193,7 +215,7 @@ export function ProductCard({
               type="button"
               onClick={handleAddToCart}
               disabled={isOutOfStock || isCartLoading || !onAddToCart}
-              className={`${showRemoveButton ? 'flex-1' : 'w-full'} flex h-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-ctl px-2 text-sm font-semibold transition-colors sm:px-4 focus:outline-none focus-visible:ring-2 focus-visible:ring-forest/40 ${
+              className={`${showRemoveButton ? 'flex-1' : 'w-full'} relative z-20 flex h-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-ctl px-2 text-sm font-semibold transition-colors sm:px-4 focus:outline-none focus-visible:ring-2 focus-visible:ring-forest/40 ${
                 isOutOfStock || isCartLoading || !onAddToCart
                   ? 'cursor-not-allowed bg-sunk text-ink-3'
                   : 'bg-forest text-white hover:bg-forest-2'
@@ -211,6 +233,6 @@ export function ProductCard({
           )}
         </div>
       </div>
-    </Link>
+    </div>
   );
 }

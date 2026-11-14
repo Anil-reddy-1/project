@@ -550,6 +550,8 @@ export function ProductManagement() {
               columns={columns} 
               data={products} 
               keyExtractor={(product) => product.id}
+              error={products.length === 0 && error ? error : undefined}
+              onRetry={refetch}
             />
             
             {/* Pagination */}

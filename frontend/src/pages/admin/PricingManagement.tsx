@@ -48,6 +48,7 @@ export function PricingManagement() {
   const [prices, setPrices] = useState<PriceData[]>([]);
   const [stats, setStats] = useState<PricingStats | null>(null);
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [marginFilter, setMarginFilter] = useState<string>('all');
   const [discountFilter, setDiscountFilter] = useState<string>('all');
@@ -105,6 +106,7 @@ export function PricingManagement() {
   const loadData = useCallback(async () => {
     try {
       setLoading(true);
+      setLoadFailed(false);
       const [pricesData, statsData] = await Promise.all([
         pricingService.getAllPrices(),
         pricingService.getStats(),
@@ -112,6 +114,7 @@ export function PricingManagement() {
       setPrices(pricesData);
       setStats(statsData);
     } catch {
+      setLoadFailed(true);
       showMsg('error', 'Failed to load pricing data');
     } finally {
       setLoading(false);
@@ -586,7 +589,7 @@ export function PricingManagement() {
               : 'Add products and configure their prices in the pricing editor'}
           />
         ) : (
-          <DataTable columns={columns} data={filtered} />
+          <DataTable columns={columns} data={filtered} error={loadFailed && filtered.length === 0 ? 'We could not load this list.' : undefined} onRetry={loadData} />
         )}
 
         {/* ── Edit Price Modal ── */}

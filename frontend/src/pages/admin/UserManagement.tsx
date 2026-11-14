@@ -57,6 +57,7 @@ export function UserManagement() {
   });
   const [users, setUsers] = useState<User[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [roleFilter, setRoleFilter] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
@@ -89,6 +90,7 @@ export function UserManagement() {
   const fetchUsers = async () => {
     try {
       setLoading(true);
+      setLoadFailed(false);
       const response: any = await userService.getUsers({
         page: currentPage,
         limit: 20,
@@ -121,6 +123,7 @@ export function UserManagement() {
       setTotalPages(pages);
       setTotalUsers(total);
     } catch (error: any) {
+      setLoadFailed(true);
       console.error('Error fetching users:', error);
       toast.error(error.message || 'Failed to load users');
     } finally {
@@ -472,6 +475,8 @@ export function UserManagement() {
             <DataTable
               columns={columns}
               data={users}
+              error={loadFailed && users.length === 0 ? 'We could not load this list.' : undefined}
+              onRetry={fetchUsers}
               keyExtractor={(user) => user.id}
               selectable
               selectedRows={selectedRows}

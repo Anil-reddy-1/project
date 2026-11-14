@@ -69,6 +69,7 @@ export function RoleManagement() {
   const [roles, setRoles] = useState<Role[]>([]);
   const [permissions, setPermissions] = useState<Permission[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
@@ -92,6 +93,7 @@ export function RoleManagement() {
   const loadData = async () => {
     try {
       setLoading(true);
+      setLoadFailed(false);
       const [rolesData, permissionsData] = await Promise.all([
         roleService.getAllRoles(),
         roleService.getAllPermissions(),
@@ -99,6 +101,7 @@ export function RoleManagement() {
       setRoles(rolesData);
       setPermissions(permissionsData);
     } catch (error) {
+      setLoadFailed(true);
       console.error('Failed to load roles and permissions:', error);
     } finally {
       setLoading(false);
@@ -396,7 +399,7 @@ export function RoleManagement() {
             onAction={!searchQuery ? openCreateModal : undefined}
           />
         ) : (
-          <DataTable columns={columns} data={filteredRoles} />
+          <DataTable columns={columns} data={filteredRoles} error={loadFailed && filteredRoles.length === 0 ? 'We could not load this list.' : undefined} onRetry={loadData} />
         )}
 
         {/* Create Role Modal */}

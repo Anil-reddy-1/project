@@ -174,8 +174,20 @@ export function SupervisorDashboard() {
                             <p className="font-mono text-sm font-medium text-ink">
                               {order.orderNumber ? `#${order.orderNumber}` : `#${order.id.slice(0, 8)}`}
                             </p>
-                            <p className="mt-1 text-sm text-ink-2">
+                            {(order.customerName || order.deliveryAddress?.name) && (
+                              <p className="mt-1 truncate text-sm font-medium text-ink">
+                                {order.customerName || order.deliveryAddress?.name}
+                              </p>
+                            )}
+                            <p className="mt-0.5 text-sm text-ink-2">
                               ₹{order.totalAmount?.toFixed?.(2) || order.totalAmount}
+                              {(order.items?.length ?? order.itemCount) ? (
+                                <span className="text-ink-3">
+                                  {" "}
+                                  · {order.items?.length ?? order.itemCount} item
+                                  {(order.items?.length ?? order.itemCount) === 1 ? "" : "s"}
+                                </span>
+                              ) : null}
                             </p>
                             <p className="mt-0.5 text-xs text-ink-3">
                               {new Date(order.createdAt).toLocaleString("en-IN", {

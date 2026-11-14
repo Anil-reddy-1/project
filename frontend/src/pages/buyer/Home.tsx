@@ -4,6 +4,7 @@ import { Search, ArrowRight, Package } from 'lucide-react';
 import { DashboardLayout } from '../../components/layout';
 import { ProductCard } from '../../components/products';
 import { ReorderStrip } from '../../components/products/ReorderStrip';
+import { useMostOrdered } from '../../components/products/useMostOrdered';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { ErrorState } from '../../components/ui/ErrorState';
 import { useAuth } from '../../context/AuthContext';
@@ -38,6 +39,7 @@ export function BuyerHome() {
   const { isInWishlist, toggleWishlist } = useWishlist();
   const { cartItems, addToCart, updateQuantity, removeFromCart, isInCart } = useCart();
 
+  const { products: mostOrdered } = useMostOrdered(4);
   const firstName = user?.name?.split(' ')[0] ?? 'there';
 
   useEffect(() => {
@@ -55,6 +57,20 @@ export function BuyerHome() {
     if (quantity <= 0) await removeFromCart(productId);
     else await updateQuantity(productId, quantity);
   };
+
+  const renderCard = (product: (typeof products)[number]) => (
+    <ProductCard
+      key={product.id}
+      product={product}
+      isInWishlist={isInWishlist(product.id)}
+      isInCart={isInCart(product.id)}
+      cartQuantity={cartQuantity(product.id)}
+      onWishlistToggle={(id, inList) => toggleWishlist(id, inList)}
+      onAddToCart={(id, qty) => addToCart(id, qty)}
+      onSetQuantity={setQuantity}
+      onViewCart={() => navigate('/buyer/cart')}
+    />
+  );
 
   return (
     <DashboardLayout title="Store" subtitle="Home">
@@ -90,6 +106,19 @@ export function BuyerHome() {
         </section>
 
         <ReorderStrip />
+
+        {mostOrdered.length > 0 && (
+          <section aria-labelledby="most-ordered-title">
+            <div className="mb-5">
+              <p className="shop-eyebrow">Fast movers for you</p>
+              <h2 id="most-ordered-title" className="mt-1 font-display text-2xl font-semibold text-ink sm:text-3xl">
+                Your most ordered
+              </h2>
+              <p className="mt-1 text-sm text-ink-2">The products you buy most often, ready to reorder.</p>
+            </div>
+            <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">{mostOrdered.map(renderCard)}</div>
+          </section>
+        )}
 
         {/* Category chips + latest arrivals */}
         <section aria-labelledby="latest-title">
@@ -147,19 +176,7 @@ export function BuyerHome() {
             />
           ) : (
             <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
-              {products.slice(0, 8).map((product) => (
-                <ProductCard
-                  key={product.id}
-                  product={product}
-                  isInWishlist={isInWishlist(product.id)}
-                  isInCart={isInCart(product.id)}
-                  cartQuantity={cartQuantity(product.id)}
-                  onWishlistToggle={(id, inList) => toggleWishlist(id, inList)}
-                  onAddToCart={(id, qty) => addToCart(id, qty)}
-                  onSetQuantity={setQuantity}
-                  onViewCart={() => navigate('/buyer/cart')}
-                />
-              ))}
+              {products.slice(0, 8).map(renderCard)}
             </div>
           )}
 

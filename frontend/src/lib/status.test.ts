@@ -3,10 +3,10 @@ import { colorClasses, getOrderStatus, isOrderStatus, statusBadgeVariant, TIMELI
 
 describe('getOrderStatus', () => {
   const cases: [string, string, string, number | null][] = [
-    ['pending', 'Pending', 'pending', 0],
-    ['confirmed', 'Confirmed', 'progress', 0],
-    ['preparing', 'Preparing', 'progress', 0],
-    ['packed', 'Packed', 'progress', 1],
+    ['pending', 'Pending', 'pending', 1],
+    ['confirmed', 'Confirmed', 'progress', 1],
+    ['preparing', 'Preparing', 'progress', 1],
+    ['packed', 'Packed', 'progress', 2],
     ['assigned', 'Assigned', 'transit', 2],
     ['in_transit', 'Out for delivery', 'transit', 2],
     ['delivered', 'Delivered', 'success', 3],

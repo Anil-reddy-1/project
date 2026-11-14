@@ -11,7 +11,11 @@ export interface OrderStatusInfo {
   key: string;
   label: string;
   tone: Tone;
-  /** Index into TIMELINE_STEPS, or null when no timeline position applies. */
+  /**
+   * Index into TIMELINE_STEPS of the step now in progress (earlier steps are done), or null when no
+   * timeline position applies. Pending/confirmed/preparing -> Packed in progress; packed/assigned/
+   * in_transit -> Out for delivery in progress; delivered/completed -> all done.
+   */
   step: 0 | 1 | 2 | 3 | null;
 }
 
@@ -26,10 +30,10 @@ export const statusToneClasses: Record<Tone, { bg: string; text: string; dot: st
 };
 
 const ORDER_STATUSES: Record<string, Omit<OrderStatusInfo, 'key'>> = {
-  pending: { label: 'Pending', tone: 'pending', step: 0 },
-  confirmed: { label: 'Confirmed', tone: 'progress', step: 0 },
-  preparing: { label: 'Preparing', tone: 'progress', step: 0 },
-  packed: { label: 'Packed', tone: 'progress', step: 1 },
+  pending: { label: 'Pending', tone: 'pending', step: 1 },
+  confirmed: { label: 'Confirmed', tone: 'progress', step: 1 },
+  preparing: { label: 'Preparing', tone: 'progress', step: 1 },
+  packed: { label: 'Packed', tone: 'progress', step: 2 },
   assigned: { label: 'Assigned', tone: 'transit', step: 2 },
   in_transit: { label: 'Out for delivery', tone: 'transit', step: 2 },
   delivered: { label: 'Delivered', tone: 'success', step: 3 },

@@ -27,6 +27,7 @@ export function DebtManagement() {
   const [activeTab, setActiveTab] = useState<DebtTab>('payable');
   const [debts, setDebts] = useState<Debt[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [priorityFilter, setPriorityFilter] = useState<string>('all');
@@ -63,9 +64,11 @@ export function DebtManagement() {
   const loadDebts = async () => {
     try {
       setLoading(true);
+      setLoadFailed(false);
       const data = await debtService.getAllDebts(activeTab);
       setDebts(data || []);
     } catch (error) {
+      setLoadFailed(true);
       console.error('Failed to load debts:', error);
     } finally {
       setLoading(false);
@@ -549,7 +552,7 @@ export function DebtManagement() {
             }
           />
         ) : (
-          <DataTable columns={columns} data={filteredDebts} />
+          <DataTable columns={columns} data={filteredDebts} error={loadFailed && filteredDebts.length === 0 ? 'We could not load this list.' : undefined} onRetry={loadDebts} />
         )}
 
         {/* Record Payment Modal */}
