@@ -10,8 +10,14 @@ import { useWishlist } from '../../hooks/useWishlist';
 import { useCart } from '../../context/CartContext';
 import { Heart } from 'lucide-react';
 import { showSuccessToast, showErrorToast } from '../../utils/toast';
+import { usePageMeta } from '../../hooks/usePageMeta';
 
 export function Wishlist() {
+  usePageMeta({
+    title: 'Wishlist',
+    description: 'Products you have saved for later at Ganga Jamuna Wholesale.',
+    noindex: true,
+  });
   const {
     wishlistItems,
     wishlistCount,

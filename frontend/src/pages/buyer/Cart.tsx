@@ -8,7 +8,7 @@ import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ShoppingCart, Trash2, AlertCircle } from 'lucide-react';
 import { DashboardLayout } from '../../components/layout';
-import { useCart } from '../../hooks/useCart';
+import { useCart } from '../../context/CartContext';
 import {
   CartItemCard,
   InvoiceSidebar,
@@ -20,8 +20,14 @@ import { CartStockSummary, calculateStockStats } from '../../components/cart/Sto
 import { Alert } from '../../components/ui';
 import { showSuccessToast, showErrorToast } from '../../utils/toast';
 import { listContainerVariants, fadeVariants, transitions } from '../../utils/animations';
+import { usePageMeta } from '../../hooks/usePageMeta';
 
 export function Cart() {
+  usePageMeta({
+    title: 'Your cart',
+    description: 'Review the items in your cart, quantities and totals.',
+    noindex: true,
+  });
   const navigate = useNavigate();
   const {
     cartItems,

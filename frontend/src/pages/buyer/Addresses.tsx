@@ -10,8 +10,14 @@ import { AddressCard, AddressForm } from "../../components/address";
 import { addressService } from "../../services/address.service";
 import { showToast } from "../../utils/toast";
 import type { Address, AddressFormData } from "../../types/address.types";
+import { usePageMeta } from '../../hooks/usePageMeta';
 
 export function Addresses() {
+  usePageMeta({
+    title: 'Addresses',
+    description: 'Manage your saved delivery addresses.',
+    noindex: true,
+  });
   const [addresses, setAddresses] = useState<Address[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [showAddForm, setShowAddForm] = useState(false);

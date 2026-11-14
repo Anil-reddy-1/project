@@ -11,7 +11,7 @@ import {
   CheckCircle, ArrowRight, ArrowLeft, Loader2, Plus 
 } from 'lucide-react';
 import { DashboardLayout } from '../../components/layout';
-import { useCart } from '../../hooks/useCart';
+import { useCart } from '../../context/CartContext';
 import { useCheckout } from '../../hooks/useCheckout';
 import { addressService } from '../../services/address.service';
 import { AddressForm } from '../../components/address';
@@ -19,8 +19,14 @@ import { Alert, Skeleton } from '../../components/ui';
 import { showErrorToast, showToast } from '../../utils/toast';
 import { fadeVariants } from '../../utils/animations';
 import type { Address, AddressFormData } from '../../types/address.types';
+import { usePageMeta } from '../../hooks/usePageMeta';
 
 export function Checkout() {
+  usePageMeta({
+    title: 'Checkout',
+    description: 'Confirm your delivery address and payment to place your order.',
+    noindex: true,
+  });
   const navigate = useNavigate();
   const { cartItems, loading: cartLoading } = useCart();
   const { placeOrder, validateOrder, loading: checkoutLoading, validating, validationErrors } = useCheckout();

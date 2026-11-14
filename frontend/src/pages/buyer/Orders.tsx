@@ -16,6 +16,7 @@ import { useOrders } from '../../hooks/useOrders';
 import { Skeleton } from '../../components/ui';
 import { fadeVariants, listContainerVariants, listItemVariants } from '../../utils/animations';
 import { formatDate } from '../../utils/date';
+import { usePageMeta } from '../../hooks/usePageMeta';
 
 // Soft semantic pills for the storefront ("classic & modern")
 const TONE = {
@@ -63,6 +64,11 @@ function OrdersHeader() {
 }
 
 export function Orders() {
+  usePageMeta({
+    title: 'Your orders',
+    description: 'Track and review your Ganga Jamuna Wholesale orders.',
+    noindex: true,
+  });
   const navigate = useNavigate();
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState('');

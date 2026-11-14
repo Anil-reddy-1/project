@@ -1,7 +1,7 @@
 import { type ReactNode, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ShoppingCart, Search } from 'lucide-react';
-import { useCart } from '../../../hooks/useCart';
+import { useCart } from '../../../context/CartContext';
 import { NotificationBell } from '../../NotificationBell';
 import { BrandMark, BottomTabBar, UserMenu } from './ShellParts';
 import { BUYER_ACCOUNT_LINKS, BUYER_LINKS, BUYER_TABS, isNavActive } from './nav-config';

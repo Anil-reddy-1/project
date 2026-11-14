@@ -1,8 +1,14 @@
 import { User, Mail, Phone, ShieldCheck, Edit } from 'lucide-react';
 import { DashboardLayout } from '../../components/layout';
 import { useAuth } from '../../context/AuthContext';
+import { usePageMeta } from '../../hooks/usePageMeta';
 
 export function Profile() {
+  usePageMeta({
+    title: 'Profile',
+    description: 'View and update your account details.',
+    noindex: true,
+  });
   const { user } = useAuth();
 
   const getInitials = (name: string) =>

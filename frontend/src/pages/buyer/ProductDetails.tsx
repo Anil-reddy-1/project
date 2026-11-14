@@ -11,7 +11,7 @@ import { ImageGallery } from '../../components/products';
 import { LoadingSpinner } from '../../components/ui';
 import { productService } from '../../services';
 import { useWishlistStatus } from '../../hooks/useWishlist';
-import { useCart } from '../../hooks/useCart';
+import { useCart } from '../../context/CartContext';
 import type { Product } from '../../types';
 import {
   formatPrice,

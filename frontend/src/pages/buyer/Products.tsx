@@ -4,26 +4,41 @@
  */
 
 import { useState, useEffect, useMemo } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { Grid, List, Search, X, ChevronLeft, ChevronRight, PackageSearch } from 'lucide-react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Grid, List, Search, X, ChevronLeft, ChevronRight, PackageSearch, SlidersHorizontal } from 'lucide-react';
 import { DashboardLayout } from '../../components/layout';
 import { ProductCard } from '../../components/products';
-import { LoadingSpinner } from '../../components/ui';
+import { LoadingSpinner, Drawer, ErrorState } from '../../components/ui';
 import { useProducts } from '../../hooks/useProducts';
 import { useWishlist } from '../../hooks/useWishlist';
-import { useCart } from '../../hooks/useCart';
+import { useCart } from '../../context/CartContext';
 import type { ProductFilters } from '../../types';
+import { usePageMeta } from '../../hooks/usePageMeta';
 
 export function Products() {
+  usePageMeta({
+    title: 'Products',
+    description: 'Search and filter the full Ganga Jamuna Wholesale catalogue by category, price and stock.',
+    noindex: true,
+  });
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const urlSearch = searchParams.get('search') ?? '';
+  const urlCategory = searchParams.get('category');
   const [filters, setFilters] = useState<ProductFilters>({
     page: 1,
     limit: 12,
     sortBy: 'created_at',
     sortOrder: 'DESC',
+    categoryTags: urlCategory ? [urlCategory] : undefined,
   });
-  const [searchQuery, setSearchQuery] = useState('');
+  const [searchQuery, setSearchQuery] = useState(urlSearch);
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
+  const [filterOpen, setFilterOpen] = useState(false);
+  const [priceMinInput, setPriceMinInput] = useState('');
+  const [priceMaxInput, setPriceMaxInput] = useState('');
+  // The buyer endpoint has no stock filter, so this hides sold-out items on the loaded page.
+  const [hideOutOfStock, setHideOutOfStock] = useState(false);
 
   const selectedCategory = filters.categoryTags?.[0] || null;
 
@@ -41,7 +56,7 @@ export function Products() {
     false // Buyer view - active products only
   );
   const { isInWishlist, toggleWishlist } = useWishlist();
-  const { cartItems, addToCart, isInCart } = useCart();
+  const { cartItems, addToCart, updateQuantity, removeFromCart, isInCart } = useCart();
 
   // Derive available categories from products
   const availableCategories = useMemo(() => {
@@ -52,6 +67,11 @@ export function Products() {
     });
     return Array.from(categories).sort();
   }, [products]);
+
+  // Keep the search box in sync when the header search navigates here (?search=)
+  useEffect(() => {
+    setSearchQuery(urlSearch);
+  }, [urlSearch]);
 
   // Apply search with debounce
   useEffect(() => {
@@ -82,6 +102,12 @@ export function Products() {
     await addToCart(productId, quantity);
   };
 
+  // Stepper: set quantity, 0 removes the line
+  const handleSetQuantity = async (productId: string, quantity: number) => {
+    if (quantity <= 0) await removeFromCart(productId);
+    else await updateQuantity(productId, quantity);
+  };
+
   // Handle view cart
   const handleViewCart = () => {
     navigate('/buyer/cart');
@@ -92,6 +118,44 @@ export function Products() {
     const cartItem = cartItems.find(item => item.product.id === productId);
     return cartItem?.quantity || 0;
   };
+
+  const SORTS: Record<string, { label: string; sortBy: ProductFilters['sortBy']; sortOrder: 'ASC' | 'DESC' }> = {
+    new: { label: 'Newest first', sortBy: 'created_at', sortOrder: 'DESC' },
+    price_asc: { label: 'Price: low to high', sortBy: 'price', sortOrder: 'ASC' },
+    price_desc: { label: 'Price: high to low', sortBy: 'price', sortOrder: 'DESC' },
+    name: { label: 'Name: A to Z', sortBy: 'name', sortOrder: 'ASC' },
+  };
+  const currentSort =
+    Object.entries(SORTS).find(([, v]) => v.sortBy === filters.sortBy && v.sortOrder === filters.sortOrder)?.[0] ?? 'new';
+
+  const handleSortChange = (key: string) => {
+    const v = SORTS[key];
+    setFilters((prev) => ({ ...prev, sortBy: v.sortBy, sortOrder: v.sortOrder, page: 1 }));
+  };
+
+  const applyPriceFilter = () => {
+    const min = parseFloat(priceMinInput);
+    const max = parseFloat(priceMaxInput);
+    setFilters((prev) => ({
+      ...prev,
+      priceMin: Number.isFinite(min) && min >= 0 ? min : undefined,
+      priceMax: Number.isFinite(max) && max >= 0 ? max : undefined,
+      page: 1,
+    }));
+    setFilterOpen(false);
+  };
+
+  const clearFilters = () => {
+    setPriceMinInput('');
+    setPriceMaxInput('');
+    setHideOutOfStock(false);
+    setFilters((prev) => ({ ...prev, priceMin: undefined, priceMax: undefined, page: 1 }));
+    setFilterOpen(false);
+  };
+
+  const activeFilterCount =
+    (filters.priceMin !== undefined || filters.priceMax !== undefined ? 1 : 0) + (hideOutOfStock ? 1 : 0);
+  const visibleProducts = hideOutOfStock ? products.filter((p) => p.quantity > 0) : products;
 
   // Handle page change
   const handlePageChange = (page: number) => {
@@ -222,15 +286,42 @@ export function Products() {
           )}
         </div>
 
+        {/* Toolbar: filters + sort */}
+        <div className="flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            onClick={() => setFilterOpen(true)}
+            className="inline-flex h-11 items-center gap-2 rounded-ctl border border-line bg-surface px-4 text-sm font-semibold text-ink transition-colors hover:bg-sunk"
+          >
+            <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
+            Filters
+            {activeFilterCount > 0 && (
+              <span className="grid h-5 min-w-5 place-items-center rounded-full bg-forest px-1 text-xs text-white">
+                {activeFilterCount}
+              </span>
+            )}
+          </button>
+          <label className="inline-flex items-center gap-2 text-sm text-ink-2">
+            <span>Sort</span>
+            <select
+              value={currentSort}
+              onChange={(e) => handleSortChange(e.target.value)}
+              className="h-11 rounded-ctl border border-line bg-surface px-3 text-sm font-medium text-ink focus:border-forest focus:outline-none focus:ring-2 focus:ring-forest/20"
+            >
+              {Object.entries(SORTS).map(([key, v]) => (
+                <option key={key} value={key}>
+                  {v.label}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+
         {/* Error State */}
-        {error && (
-          <div className="px-5 py-4 bg-[#F6E1DC] border border-bad/30 rounded-card" role="alert">
-            <p className="text-sm text-bad">Error: {error}</p>
-          </div>
-        )}
+        {error && <ErrorState message={error} onRetry={() => fetchProducts(filters)} />}
 
         {/* Products Grid/List */}
-        {products.length === 0 && !loading ? (
+        {visibleProducts.length === 0 && !loading ? (
           <div className="shop-card px-6 py-16 sm:py-20 text-center">
             <div className="w-14 h-14 mx-auto rounded-full border border-line bg-paper flex items-center justify-center mb-5">
               <PackageSearch className="w-6 h-6 text-ink-3" />
@@ -251,7 +342,7 @@ export function Products() {
                   : 'grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6'
               }
             >
-              {products.map((product) => (
+              {visibleProducts.map((product) => (
                 <ProductCard
                   key={product.id}
                   product={product}
@@ -260,6 +351,7 @@ export function Products() {
                   cartQuantity={getCartQuantity(product.id)}
                   onWishlistToggle={handleWishlistToggle}
                   onAddToCart={handleAddToCart}
+                  onSetQuantity={handleSetQuantity}
                   onViewCart={handleViewCart}
                 />
               ))}
@@ -336,6 +428,53 @@ export function Products() {
           </p>
         )}
       </div>
+      <Drawer open={filterOpen} onOpenChange={setFilterOpen} title="Filters" side="bottom">
+        <div className="space-y-6">
+          <fieldset>
+            <legend className="mb-2 text-sm font-semibold text-ink">Price per unit (₹)</legend>
+            <div className="flex items-center gap-3">
+              <input
+                type="number"
+                inputMode="decimal"
+                min={0}
+                value={priceMinInput}
+                onChange={(e) => setPriceMinInput(e.target.value)}
+                placeholder="Min"
+                aria-label="Minimum price"
+                className="shop-input"
+              />
+              <span className="text-ink-3" aria-hidden="true">–</span>
+              <input
+                type="number"
+                inputMode="decimal"
+                min={0}
+                value={priceMaxInput}
+                onChange={(e) => setPriceMaxInput(e.target.value)}
+                placeholder="Max"
+                aria-label="Maximum price"
+                className="shop-input"
+              />
+            </div>
+          </fieldset>
+          <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm text-ink">
+            <input
+              type="checkbox"
+              checked={hideOutOfStock}
+              onChange={(e) => setHideOutOfStock(e.target.checked)}
+              className="h-5 w-5 accent-forest"
+            />
+            Hide out-of-stock items
+          </label>
+          <div className="flex gap-3 pt-2">
+            <button type="button" onClick={clearFilters} className="shop-btn-outline flex-1">
+              Clear
+            </button>
+            <button type="button" onClick={applyPriceFilter} className="shop-btn-primary flex-1">
+              Apply
+            </button>
+          </div>
+        </div>
+      </Drawer>
     </DashboardLayout>
   );
 }
