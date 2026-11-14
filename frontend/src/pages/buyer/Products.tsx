@@ -110,7 +110,7 @@ export function Products() {
   }
 
   const pageButtonBase =
-    'h-10 min-w-10 px-3 rounded-full text-sm font-semibold tabular-nums transition-colors flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-brass-300';
+    'h-10 min-w-10 px-3 rounded-full text-sm font-semibold tabular-nums transition-colors flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/40';
 
   return (
     <DashboardLayout>
@@ -126,7 +126,7 @@ export function Products() {
           </div>
 
           {/* View Mode Toggle */}
-          <div className="inline-flex self-start sm:self-auto items-center gap-1 p-1 bg-white rounded-full border border-ivory-300" role="group" aria-label="Layout">
+          <div className="inline-flex self-start sm:self-auto items-center gap-1 p-1 bg-surface rounded-full border border-line" role="group" aria-label="Layout">
             <button
               type="button"
               onClick={() => setViewMode('grid')}
@@ -134,8 +134,8 @@ export function Products() {
               aria-pressed={viewMode === 'grid'}
               className={`w-9 h-9 rounded-full flex items-center justify-center transition-colors ${
                 viewMode === 'grid'
-                  ? 'bg-ink text-white'
-                  : 'text-ink-500 hover:text-ink hover:bg-ivory-100'
+                  ? 'bg-forest text-white'
+                  : 'text-ink-2 hover:text-ink hover:bg-sunk'
               }`}
               title="Grid view"
             >
@@ -148,8 +148,8 @@ export function Products() {
               aria-pressed={viewMode === 'list'}
               className={`w-9 h-9 rounded-full flex items-center justify-center transition-colors ${
                 viewMode === 'list'
-                  ? 'bg-ink text-white'
-                  : 'text-ink-500 hover:text-ink hover:bg-ivory-100'
+                  ? 'bg-forest text-white'
+                  : 'text-ink-2 hover:text-ink hover:bg-sunk'
               }`}
               title="List view"
             >
@@ -163,7 +163,7 @@ export function Products() {
         {/* Search + Category Filter */}
         <div className="space-y-5">
           <div className="relative max-w-2xl">
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-stone-400 pointer-events-none" />
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-ink-3 pointer-events-none" />
             <input
               type="text"
               value={searchQuery}
@@ -177,7 +177,7 @@ export function Products() {
                 type="button"
                 onClick={() => setSearchQuery('')}
                 aria-label="Clear search"
-                className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full flex items-center justify-center text-stone-400 hover:text-ink hover:bg-ivory-100 transition-colors"
+                className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full flex items-center justify-center text-ink-3 hover:text-ink hover:bg-sunk transition-colors"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -186,7 +186,7 @@ export function Products() {
 
           {availableCategories.length > 0 && (
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-stone-500 mb-3">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-ink-2 mb-3">
                 Shop by department
               </p>
               <div className="flex flex-wrap gap-2">
@@ -196,8 +196,8 @@ export function Products() {
                   aria-pressed={selectedCategory === null}
                   className={`h-9 px-4 rounded-full text-[13px] font-medium border transition-colors ${
                     selectedCategory === null
-                      ? 'bg-ink text-white border-ink'
-                      : 'bg-white text-ink-700 border-ivory-300 hover:border-ink-300 hover:text-ink'
+                      ? 'bg-forest text-white border-forest'
+                      : 'bg-surface text-ink border-line hover:border-line hover:text-ink'
                   }`}
                 >
                   All departments
@@ -210,8 +210,8 @@ export function Products() {
                     aria-pressed={selectedCategory === category}
                     className={`h-9 px-4 rounded-full text-[13px] font-medium border transition-colors ${
                       selectedCategory === category
-                        ? 'bg-ink text-white border-ink'
-                        : 'bg-white text-ink-700 border-ivory-300 hover:border-ink-300 hover:text-ink'
+                        ? 'bg-forest text-white border-forest'
+                        : 'bg-surface text-ink border-line hover:border-line hover:text-ink'
                     }`}
                   >
                     {category}
@@ -224,16 +224,16 @@ export function Products() {
 
         {/* Error State */}
         {error && (
-          <div className="px-5 py-4 bg-red-50 border border-red-100 rounded-2xl" role="alert">
-            <p className="text-sm text-red-700">Error: {error}</p>
+          <div className="px-5 py-4 bg-[#F6E1DC] border border-bad/30 rounded-card" role="alert">
+            <p className="text-sm text-bad">Error: {error}</p>
           </div>
         )}
 
         {/* Products Grid/List */}
         {products.length === 0 && !loading ? (
           <div className="shop-card px-6 py-16 sm:py-20 text-center">
-            <div className="w-14 h-14 mx-auto rounded-full border border-ivory-300 bg-ivory-50 flex items-center justify-center mb-5">
-              <PackageSearch className="w-6 h-6 text-ink-300" />
+            <div className="w-14 h-14 mx-auto rounded-full border border-line bg-paper flex items-center justify-center mb-5">
+              <PackageSearch className="w-6 h-6 text-ink-3" />
             </div>
             <h3 className="shop-heading">No products found</h3>
             <p className="shop-subtitle mt-2 max-w-sm mx-auto">
@@ -293,7 +293,7 @@ export function Products() {
                       <div key={page} className="flex items-center gap-1.5">
                         {/* Add ellipsis */}
                         {idx > 0 && arr[idx - 1] !== page - 1 && (
-                          <span className="px-1 text-stone-400">…</span>
+                          <span className="px-1 text-ink-3">…</span>
                         )}
                         <button
                           type="button"
@@ -302,8 +302,8 @@ export function Products() {
                           aria-label={`Page ${page}`}
                           className={`${pageButtonBase} ${
                             filters.page === page
-                              ? 'bg-ink text-white'
-                              : 'bg-white border border-ivory-300 text-ink-700 hover:border-ink-300 hover:text-ink'
+                              ? 'bg-forest text-white'
+                              : 'bg-surface border border-line text-ink hover:border-line hover:text-ink'
                           }`}
                         >
                           {page}
@@ -329,7 +329,7 @@ export function Products() {
 
         {/* Results Info */}
         {pagination && products.length > 0 && (
-          <p className="text-center text-xs tracking-wide text-stone-500 tabular-nums">
+          <p className="text-center text-xs tracking-wide text-ink-2 tabular-nums">
             Showing {(filters.page! - 1) * filters.limit! + 1} to{' '}
             {Math.min(filters.page! * filters.limit!, pagination.total)} of{' '}
             {pagination.total} products

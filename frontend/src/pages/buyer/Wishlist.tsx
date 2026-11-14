@@ -75,7 +75,7 @@ export function Wishlist() {
     <DashboardLayout>
       <div className="space-y-8">
         {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 pb-6 border-b border-ivory-200">
+        <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 pb-6 border-b border-line">
           <div>
             <p className="shop-eyebrow">Saved for you</p>
             <h1 className="shop-title mt-2">Wishlist</h1>
@@ -108,7 +108,7 @@ export function Wishlist() {
               </button>
               <button
                 onClick={handleClearAll}
-                className="inline-flex items-center justify-center gap-2 h-10 px-5 rounded-full border border-red-200 bg-white text-sm font-semibold text-red-600 hover:bg-red-50 transition-colors"
+                className="inline-flex items-center justify-center gap-2 h-10 px-5 rounded-full border border-bad/30 bg-surface text-sm font-semibold text-bad hover:bg-[#F6E1DC] transition-colors"
               >
                 Clear all
               </button>
@@ -118,15 +118,15 @@ export function Wishlist() {
 
         {/* Error State */}
         {error && (
-          <div className="px-4 py-3.5 bg-red-50 border border-red-200 rounded-2xl">
-            <p className="text-sm text-red-700">Error: {error}</p>
+          <div className="px-4 py-3.5 bg-[#F6E1DC] border border-bad/30 rounded-card">
+            <p className="text-sm text-bad">Error: {error}</p>
           </div>
         )}
 
         {/* Empty State */}
         {wishlistCount === 0 && !loading ? (
           <div className="shop-card px-6 py-14 sm:py-20 text-center">
-            <div className="mx-auto mb-6 w-16 h-16 rounded-full bg-ivory-50 border border-ivory-300 flex items-center justify-center ring-1 ring-brass-100 ring-offset-4">
+            <div className="mx-auto mb-6 w-16 h-16 rounded-full bg-paper border border-line flex items-center justify-center ring-1 ring-gold-tint ring-offset-4">
               <Heart className="w-7 h-7 text-ink" strokeWidth={1.25} />
             </div>
             <h2 className="shop-heading text-2xl">Your wishlist is empty</h2>
@@ -159,7 +159,7 @@ export function Wishlist() {
             {/* Loading State */}
             {loading && wishlistItems.length > 0 && (
               <div className="text-center py-4" role="status" aria-label="Loading">
-                <div className="inline-block animate-spin rounded-full h-7 w-7 border-2 border-ivory-300 border-t-ink"></div>
+                <div className="inline-block animate-spin rounded-full h-7 w-7 border-2 border-line border-t-ink"></div>
               </div>
             )}
           </>
@@ -167,26 +167,26 @@ export function Wishlist() {
 
         {/* Info Card */}
         {wishlistCount > 0 && (
-          <div className="rounded-2xl border border-ivory-200 bg-ivory-50 p-6 sm:p-8">
+          <div className="rounded-card border border-line bg-paper p-6 sm:p-8">
             <p className="shop-eyebrow">Good to know</p>
             <h3 className="shop-heading mt-1.5 mb-4">
               Wishlist tips
             </h3>
-            <ul className="grid gap-4 sm:grid-cols-3 text-sm text-ink-700">
+            <ul className="grid gap-4 sm:grid-cols-3 text-sm text-ink">
               <li className="flex items-start gap-3">
-                <span className="font-display text-brass-600 tabular-nums">01</span>
+                <span className="font-display text-gold-ink tabular-nums">01</span>
                 <span className="leading-relaxed">
                   Your wishlist is saved and synced across all your devices
                 </span>
               </li>
               <li className="flex items-start gap-3">
-                <span className="font-display text-brass-600 tabular-nums">02</span>
+                <span className="font-display text-gold-ink tabular-nums">02</span>
                 <span className="leading-relaxed">
                   Click the heart icon on any product to add it to your wishlist
                 </span>
               </li>
               <li className="flex items-start gap-3">
-                <span className="font-display text-brass-600 tabular-nums">03</span>
+                <span className="font-display text-gold-ink tabular-nums">03</span>
                 <span className="leading-relaxed">
                   Quickly add wishlist items to cart when you're ready to purchase
                 </span>

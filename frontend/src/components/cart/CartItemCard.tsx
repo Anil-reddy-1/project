@@ -136,10 +136,10 @@ export function CartItemCard({
       exit="exit"
       variants={fadeVariants}
       transition={transitions.normal}
-      className={`rounded-2xl border transition-colors duration-200 ${
+      className={`rounded-card border transition-colors duration-200 ${
         hasStockIssue
-          ? 'border-red-200 bg-red-50/40'
-          : 'border-ivory-200 bg-white hover:border-ivory-300'
+          ? 'border-bad/30 bg-[#F6E1DC]/40'
+          : 'border-line bg-surface hover:border-line'
       }`}
     >
       <div className="p-4 sm:p-5">
@@ -147,7 +147,7 @@ export function CartItemCard({
           {/* Product Image */}
           <Link
             to={`/buyer/products/${product.id}`}
-            className="flex-shrink-0 w-20 h-20 sm:w-24 sm:h-24 rounded-xl overflow-hidden bg-ivory-100 border border-ivory-200 hover:opacity-90 transition-opacity"
+            className="flex-shrink-0 w-20 h-20 sm:w-24 sm:h-24 rounded-card overflow-hidden bg-sunk border border-line hover:opacity-90 transition-opacity"
           >
             <img
               src={getPrimaryImageUrl(product, '/placeholder-product.png')}
@@ -163,11 +163,11 @@ export function CartItemCard({
               <div className="flex-1 min-w-0">
                 <Link
                   to={`/buyer/products/${product.id}`}
-                  className="font-display text-[17px] font-medium leading-snug text-ink hover:text-brass-700 transition-colors line-clamp-2 sm:line-clamp-1"
+                  className="font-display text-[17px] font-medium leading-snug text-ink hover:text-gold-ink transition-colors line-clamp-2 sm:line-clamp-1"
                 >
                   {product.name}
                 </Link>
-                <p className="text-[11px] uppercase tracking-[0.14em] text-stone-400 mt-1">SKU {product.sku}</p>
+                <p className="text-[11px] uppercase tracking-[0.14em] text-ink-3 mt-1">SKU {product.sku}</p>
               </div>
 
               {/* Item Total - Desktop */}
@@ -175,10 +175,10 @@ export function CartItemCard({
                 <p className="shop-price text-lg">
                   {formatPrice(itemTotal)}
                 </p>
-                <p className="text-xs text-stone-500 tabular-nums mt-0.5">
+                <p className="text-xs text-ink-2 tabular-nums mt-0.5">
                   {formatPrice(unitPrice)}
                   {product.displayPrice && product.displayPrice > unitPrice && (
-                    <span className="ml-1 line-through text-stone-400">
+                    <span className="ml-1 line-through text-ink-3">
                       {formatPrice(product.displayPrice)}
                     </span>
                   )}
@@ -192,8 +192,8 @@ export function CartItemCard({
               {getStockBadge()}
 
               {isBelowMOQ && (
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-[11px] font-semibold text-amber-800">
-                  <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-low/30 bg-[#FBEFD5] px-2.5 py-0.5 text-[11px] font-semibold text-[#7A4E0C]">
+                  <span className="w-1.5 h-1.5 rounded-full bg-low" />
                   Below MOQ ({product.minOrderQuantity})
                 </span>
               )}
@@ -207,8 +207,8 @@ export function CartItemCard({
 
             {/* Stock Issue Message */}
             {hasStockIssue && (
-              <div className="mb-3 rounded-xl border border-red-200 bg-white/70 px-3 py-2">
-                <p className="text-xs text-red-700 font-medium">
+              <div className="mb-3 rounded-card border border-bad/30 bg-surface/70 px-3 py-2">
+                <p className="text-xs text-bad font-medium">
                   Stock issue detected
                 </p>
               </div>
@@ -245,13 +245,13 @@ export function CartItemCard({
             <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
               {/* Quantity Controls */}
               <div className="flex items-center gap-2">
-                <span className="text-[11px] uppercase tracking-[0.14em] text-stone-500 font-semibold">Qty</span>
-                <div className="flex items-center h-9 rounded-full border border-ivory-300 bg-white overflow-hidden">
+                <span className="text-[11px] uppercase tracking-[0.14em] text-ink-2 font-semibold">Qty</span>
+                <div className="flex items-center h-9 rounded-full border border-line bg-surface overflow-hidden">
                   <motion.button
                     whileTap={{ scale: 0.95 }}
                     onClick={handleDecrement}
                     disabled={quantity <= 1 || anyActionPending}
-                    className="h-full px-3 text-ink-500 hover:bg-ivory-100 hover:text-ink disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                    className="h-full px-3 text-ink-2 hover:bg-sunk hover:text-ink disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                     title="Decrease quantity"
                     aria-label="Decrease quantity"
                   >
@@ -265,14 +265,14 @@ export function CartItemCard({
                     onChange={handleQuantityInput}
                     disabled={anyActionPending}
                     aria-label={`Quantity for ${product.name}`}
-                    className="w-12 h-full bg-transparent text-center text-sm font-semibold text-ink tabular-nums focus:outline-none focus:bg-ivory-50 disabled:opacity-40 disabled:cursor-not-allowed"
+                    className="w-12 h-full bg-transparent text-center text-sm font-semibold text-ink tabular-nums focus:outline-none focus:bg-paper disabled:opacity-40 disabled:cursor-not-allowed"
                   />
 
                   <motion.button
                     whileTap={{ scale: 0.95 }}
                     onClick={handleIncrement}
                     disabled={isOutOfStock || anyActionPending}
-                    className="h-full px-3 text-ink-500 hover:bg-ivory-100 hover:text-ink disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                    className="h-full px-3 text-ink-2 hover:bg-sunk hover:text-ink disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                     title="Increase quantity"
                     aria-label="Increase quantity"
                   >
@@ -282,7 +282,7 @@ export function CartItemCard({
               </div>
 
               {/* Divider - Desktop */}
-              <div className="hidden sm:block w-px h-5 bg-ivory-300" />
+              <div className="hidden sm:block w-px h-5 bg-line" />
 
               {/* Action Buttons */}
               <div className="flex flex-wrap items-center gap-1 -ml-2.5 sm:ml-0">
@@ -312,7 +312,7 @@ export function CartItemCard({
                   whileTap={{ scale: 0.97 }}
                   onClick={handleRemove}
                   disabled={anyActionPending}
-                  className="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-full text-xs font-medium text-red-600 hover:bg-red-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                  className="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-full text-xs font-medium text-bad hover:bg-[#F6E1DC] disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                   title="Remove from cart"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
@@ -322,17 +322,17 @@ export function CartItemCard({
             </div>
 
             {/* Item Total - Mobile */}
-            <div className="sm:hidden mt-3 pt-3 border-t border-ivory-200">
+            <div className="sm:hidden mt-3 pt-3 border-t border-line">
               <div className="flex items-center justify-between">
-                <span className="text-[11px] uppercase tracking-[0.14em] text-stone-500 font-semibold">Item total</span>
+                <span className="text-[11px] uppercase tracking-[0.14em] text-ink-2 font-semibold">Item total</span>
                 <div className="text-right">
                   <p className="shop-price text-base">
                     {formatPrice(itemTotal)}
                   </p>
-                  <p className="text-xs text-stone-500 tabular-nums">
+                  <p className="text-xs text-ink-2 tabular-nums">
                     {formatPrice(unitPrice)}
                     {product.displayPrice && product.displayPrice > unitPrice && (
-                      <span className="ml-1 line-through text-stone-400">
+                      <span className="ml-1 line-through text-ink-3">
                         {formatPrice(product.displayPrice)}
                       </span>
                     )}

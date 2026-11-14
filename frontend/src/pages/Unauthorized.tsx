@@ -1,22 +1,31 @@
-import { Navbar } from "../components/Navbar";
+import { Link } from "react-router-dom";
+import { ShieldAlert } from "lucide-react";
+import { DashboardLayout } from "../components/layout";
+import { Button } from "../components/ui/button";
+import { usePageMeta } from "../hooks/usePageMeta";
 
 export function Unauthorized() {
+  usePageMeta({
+    title: "Access denied",
+    description: "You do not have permission to view this page.",
+    noindex: true,
+  });
+
   return (
-    <div className="dashboard">
-      <Navbar />
-      <div className="dashboard-content">
-        <div className="auth-page" style={{ minHeight: "auto", padding: "60px 20px" }}>
-          <div className="card" style={{ textAlign: "center", maxWidth: 420 }}>
-            <div style={{ fontSize: 48, marginBottom: 16 }}>🚫</div>
-            <h2 style={{ fontSize: 20, fontWeight: 600, marginBottom: 8 }}>Access Denied</h2>
-            <p style={{ color: "var(--text-secondary)", fontSize: 14, marginBottom: 20 }}>
-              You do not have the required permissions to access this page.
-              Contact your administrator if you believe this is an error.
-            </p>
-            <a href="/" className="btn btn-primary">Go to Dashboard</a>
-          </div>
+    <DashboardLayout title="Access denied">
+      <div className="mx-auto flex max-w-md flex-col items-center py-16 text-center">
+        <div className="mb-5 grid h-16 w-16 place-items-center rounded-card bg-[#F6E1DC]">
+          <ShieldAlert className="h-8 w-8 text-bad" aria-hidden="true" />
         </div>
+        <h1 className="font-display text-2xl font-semibold text-ink">Access denied</h1>
+        <p className="mt-2 text-sm text-ink-2">
+          You do not have the required permissions to access this page. Contact your administrator if you believe this
+          is an error.
+        </p>
+        <Button asChild className="mt-6">
+          <Link to="/">Go to home</Link>
+        </Button>
       </div>
-    </div>
+    </DashboardLayout>
   );
 }

@@ -36,13 +36,13 @@ export function InvoiceSidebar({
     <div className={`${sticky ? 'lg:sticky lg:top-28' : ''}`}>
       <div className="shop-card overflow-hidden">
         {/* Header */}
-        <div className="px-6 pt-6 pb-5 border-b border-dashed border-ivory-300">
+        <div className="px-6 pt-6 pb-5 border-b border-dashed border-line">
           <div className="flex items-start justify-between gap-3">
             <div>
               <p className="shop-eyebrow">Receipt</p>
               <h2 className="shop-heading mt-1.5">Order summary</h2>
             </div>
-            <div className="w-9 h-9 rounded-full border border-ivory-300 bg-ivory-50 flex items-center justify-center text-brass-600">
+            <div className="w-9 h-9 rounded-full border border-line bg-paper flex items-center justify-center text-gold-ink">
               <ShoppingCart className="w-4 h-4" />
             </div>
           </div>
@@ -53,11 +53,11 @@ export function InvoiceSidebar({
           {/* Cart Stats */}
           <dl className="space-y-2 text-sm">
             <div className="flex items-center justify-between">
-              <dt className="text-stone-500">Items in cart</dt>
+              <dt className="text-ink-2">Items in cart</dt>
               <dd className="font-medium text-ink tabular-nums">{invoice.itemCount}</dd>
             </div>
             <div className="flex items-center justify-between">
-              <dt className="text-stone-500">Total quantity</dt>
+              <dt className="text-ink-2">Total quantity</dt>
               <dd className="font-medium text-ink tabular-nums">{invoice.totalQuantity}</dd>
             </div>
           </dl>
@@ -68,7 +68,7 @@ export function InvoiceSidebar({
           <div className="space-y-3">
             {/* Subtotal */}
             <div className="flex items-center justify-between">
-              <span className="text-sm text-stone-500">Subtotal</span>
+              <span className="text-sm text-ink-2">Subtotal</span>
               <span className="text-[15px] font-medium text-ink tabular-nums">
                 {formatCurrency(invoice.subtotal)}
               </span>
@@ -78,23 +78,23 @@ export function InvoiceSidebar({
             {invoice.hasExtraCharge && (
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-1.5">
-                  <span className="text-sm text-stone-500">Extra charge</span>
+                  <span className="text-sm text-ink-2">Extra charge</span>
                   <div className="group relative">
-                    <Info className="w-3.5 h-3.5 text-stone-400 cursor-help" aria-label="About the extra charge" />
-                    <div className="absolute left-0 bottom-full mb-2 w-60 p-3 bg-ink text-ivory-100 text-xs leading-relaxed rounded-xl shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-10">
+                    <Info className="w-3.5 h-3.5 text-ink-3 cursor-help" aria-label="About the extra charge" />
+                    <div className="absolute left-0 bottom-full mb-2 w-60 p-3 bg-forest text-gold-tint text-xs leading-relaxed rounded-card shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-10">
                       {getChargeExplanation()}
-                      <div className="absolute left-3 top-full w-2 h-2 bg-ink transform rotate-45 -mt-1" />
+                      <div className="absolute left-3 top-full w-2 h-2 bg-forest transform rotate-45 -mt-1" />
                     </div>
                   </div>
                 </div>
-                <span className="text-[15px] font-medium text-red-600 tabular-nums">
+                <span className="text-[15px] font-medium text-bad tabular-nums">
                   +{formatCurrency(invoice.extraCharge)}
                 </span>
               </div>
             )}
             {/* Total Savings from MRP */}
             {invoice.totalSavings > 0 && (
-              <div className="flex items-center justify-between text-emerald-700">
+              <div className="flex items-center justify-between text-[#1B5A3F]">
                 <span className="text-sm">Discount savings</span>
                 <span className="text-[15px] font-medium tabular-nums">
                   -{formatCurrency(invoice.totalSavings)}
@@ -107,16 +107,16 @@ export function InvoiceSidebar({
 
           {/* Total */}
           <div className="flex items-end justify-between gap-3 mb-1">
-            <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-ink-500 pb-1">Total</span>
+            <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-ink-2 pb-1">Total</span>
             <span className="shop-price text-3xl font-medium">
               {formatCurrency(invoice.total)}
             </span>
           </div>
-          <p className="text-[11px] text-stone-400 text-right mb-5">Inclusive of all taxes</p>
+          <p className="text-[11px] text-ink-3 text-right mb-5">Inclusive of all taxes</p>
 
           {/* Total Savings Banner */}
           {invoice.totalSavings > 0 && (
-            <div className="mb-4 px-3.5 py-2.5 rounded-xl bg-emerald-50 border border-emerald-100 flex items-center justify-between text-xs text-emerald-800 font-semibold">
+            <div className="mb-4 px-3.5 py-2.5 rounded-card bg-[#E3F1EA] border border-ok/30 flex items-center justify-between text-xs text-[#1B5A3F] font-semibold">
               <span>You save on this order</span>
               <span className="tabular-nums">{formatCurrency(invoice.totalSavings)}</span>
             </div>
@@ -124,14 +124,14 @@ export function InvoiceSidebar({
 
           {/* MOQ Violations Warning */}
           {invoice.hasMOQViolations && (
-            <div className="mb-4 p-3.5 rounded-xl bg-amber-50 border border-amber-200">
+            <div className="mb-4 p-3.5 rounded-card bg-[#FBEFD5] border border-low/30">
               <div className="flex gap-2.5">
-                <AlertCircle className="w-4 h-4 text-amber-600 flex-shrink-0 mt-0.5" />
+                <AlertCircle className="w-4 h-4 text-low flex-shrink-0 mt-0.5" />
                 <div>
-                  <p className="text-sm font-semibold text-amber-900 mb-0.5">
+                  <p className="text-sm font-semibold text-[#7A4E0C] mb-0.5">
                     Minimum order not met
                   </p>
-                  <p className="text-xs text-amber-800 leading-relaxed">
+                  <p className="text-xs text-[#7A4E0C] leading-relaxed">
                     {invoice.warningMessage}
                   </p>
                 </div>
@@ -141,14 +141,14 @@ export function InvoiceSidebar({
 
           {/* Extra Charge Warning with Hint */}
           {invoice.hasExtraCharge && invoice.hintMessage && (
-            <div className="mb-4 p-3.5 rounded-xl bg-ivory-50 border border-brass-100">
+            <div className="mb-4 p-3.5 rounded-card bg-paper border border-gold-tint">
               <div className="flex gap-2.5">
-                <Info className="w-4 h-4 text-brass-600 flex-shrink-0 mt-0.5" />
+                <Info className="w-4 h-4 text-gold-ink flex-shrink-0 mt-0.5" />
                 <div>
                   <p className="text-sm font-semibold text-ink mb-0.5">
                     Save ₹{invoice.extraCharge}
                   </p>
-                  <p className="text-xs text-ink-500 leading-relaxed">
+                  <p className="text-xs text-ink-2 leading-relaxed">
                     {invoice.hintMessage}
                   </p>
                 </div>
@@ -158,14 +158,14 @@ export function InvoiceSidebar({
 
           {/* Stock Issues Warning */}
           {isBlocked && blockReason && (
-            <div className="mb-4 p-3.5 rounded-xl bg-red-50 border border-red-200">
+            <div className="mb-4 p-3.5 rounded-card bg-[#F6E1DC] border border-bad/30">
               <div className="flex gap-2.5">
-                <AlertCircle className="w-4 h-4 text-red-600 flex-shrink-0 mt-0.5" />
+                <AlertCircle className="w-4 h-4 text-bad flex-shrink-0 mt-0.5" />
                 <div>
-                  <p className="text-sm font-semibold text-red-900 mb-0.5">
+                  <p className="text-sm font-semibold text-[#8F2F22] mb-0.5">
                     Cannot checkout
                   </p>
-                  <p className="text-xs text-red-700 leading-relaxed">
+                  <p className="text-xs text-bad leading-relaxed">
                     {blockReason}
                   </p>
                 </div>
@@ -175,10 +175,10 @@ export function InvoiceSidebar({
 
           {/* Success Message (No Issues) */}
           {!invoice.hasMOQViolations && !invoice.hasExtraCharge && !isBlocked && cartItems.length > 0 && (
-            <div className="mb-4 px-3.5 py-2.5 rounded-xl bg-emerald-50 border border-emerald-100">
+            <div className="mb-4 px-3.5 py-2.5 rounded-card bg-[#E3F1EA] border border-ok/30">
               <div className="flex items-center gap-2">
-                <CheckCircle className="w-4 h-4 text-emerald-600 flex-shrink-0" />
-                <p className="text-sm font-medium text-emerald-800">
+                <CheckCircle className="w-4 h-4 text-ok flex-shrink-0" />
+                <p className="text-sm font-medium text-[#1B5A3F]">
                   Ready to checkout
                 </p>
               </div>
@@ -190,10 +190,10 @@ export function InvoiceSidebar({
             onClick={onCheckout}
             disabled={!canCheckout}
             whileTap={canCheckout ? { scale: 0.98 } : {}}
-            className={`w-full h-12 px-6 rounded-full text-sm font-semibold tracking-wide transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-brass-300 ${
+            className={`w-full h-12 px-6 rounded-full text-sm font-semibold tracking-wide transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/40 ${
               canCheckout
-                ? 'bg-ink text-white hover:bg-ink-700'
-                : 'bg-ivory-200 text-stone-400 cursor-not-allowed'
+                ? 'bg-forest text-white hover:bg-forest-2'
+                : 'bg-line text-ink-3 cursor-not-allowed'
             }`}
           >
             {cartItems.length === 0
@@ -205,17 +205,17 @@ export function InvoiceSidebar({
 
           {/* Info Text */}
           {canCheckout && (
-            <p className="text-xs text-stone-500 text-center mt-3">
+            <p className="text-xs text-ink-2 text-center mt-3">
               You'll review your order before final confirmation
             </p>
           )}
         </div>
 
         {/* Footer Info */}
-        <div className="px-6 py-4 bg-ivory-50 border-t border-ivory-200">
+        <div className="px-6 py-4 bg-paper border-t border-line">
           <div className="flex items-start gap-2">
-            <Info className="w-3.5 h-3.5 text-stone-400 flex-shrink-0 mt-0.5" />
-            <p className="text-xs text-stone-500 leading-relaxed">
+            <Info className="w-3.5 h-3.5 text-ink-3 flex-shrink-0 mt-0.5" />
+            <p className="text-xs text-ink-2 leading-relaxed">
               Prices are inclusive of all taxes. Shipping charges will be calculated at checkout based on your location.
             </p>
           </div>
@@ -225,26 +225,26 @@ export function InvoiceSidebar({
       {/* MOQ Details (if violations exist) */}
       {invoice.hasMOQViolations && invoice.moqViolations.length > 0 && (
         <div className="mt-4 shop-card overflow-hidden">
-          <div className="px-5 py-3.5 border-b border-ivory-200 flex items-center gap-2">
-            <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
+          <div className="px-5 py-3.5 border-b border-line flex items-center gap-2">
+            <span className="w-1.5 h-1.5 rounded-full bg-low" />
             <h3 className="font-display text-[15px] font-medium text-ink">
               Products below MOQ
             </h3>
           </div>
-          <div className="divide-y divide-ivory-200">
+          <div className="divide-y divide-line">
             {invoice.moqViolations.map((violation) => (
               <div key={violation.productId} className="px-5 py-3 text-sm">
                 <p className="font-medium text-ink mb-1 line-clamp-1">
                   {violation.productName}
                 </p>
                 <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs tabular-nums">
-                  <span className="text-stone-500">
+                  <span className="text-ink-2">
                     Current: {violation.currentQuantity}
                   </span>
-                  <span className="text-amber-700 font-medium">
+                  <span className="text-[#7A4E0C] font-medium">
                     Required: {violation.minOrderQuantity}
                   </span>
-                  <span className="text-red-600 font-semibold">
+                  <span className="text-bad font-semibold">
                     Short: {violation.shortage}
                   </span>
                 </div>
@@ -255,15 +255,15 @@ export function InvoiceSidebar({
       )}
 
       {/* Help Section */}
-      <div className="mt-4 p-5 rounded-2xl border border-ivory-200 bg-ivory-50">
+      <div className="mt-4 p-5 rounded-card border border-line bg-paper">
         <p className="shop-eyebrow">Concierge</p>
         <h3 className="font-display text-base font-medium text-ink mt-1.5 mb-1">
           Need wholesale assistance?
         </h3>
-        <p className="text-xs text-stone-500 leading-relaxed mb-3">
+        <p className="text-xs text-ink-2 leading-relaxed mb-3">
           Have questions about bulk orders, payment terms, or freight? Our operations team is ready to help.
         </p>
-        <button className="inline-flex items-center gap-1 text-xs font-semibold text-ink underline decoration-brass-300 underline-offset-4 hover:decoration-brass-600 transition-colors">
+        <button className="inline-flex items-center gap-1 text-xs font-semibold text-ink underline decoration-gold underline-offset-4 hover:decoration-gold-ink transition-colors">
           Contact support <span aria-hidden="true">→</span>
         </button>
       </div>

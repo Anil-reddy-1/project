@@ -79,10 +79,10 @@ export function ProductFilters({ filters, onChange }: ProductFiltersProps) {
     selectedCategories.length > 0 || priceMin || priceMax || productStatus !== 'all';
 
   return (
-    <div className="bg-white border border-gray-200 rounded-lg p-6 space-y-6">
+    <div className="bg-surface border border-line rounded-lg p-6 space-y-6">
       {/* Category Tags Filter */}
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-3">
+        <label className="block text-sm font-medium text-ink mb-3">
           Categories
         </label>
         <div className="flex flex-wrap gap-2">
@@ -94,8 +94,8 @@ export function ProductFilters({ filters, onChange }: ProductFiltersProps) {
                 onClick={() => handleCategoryToggle(category)}
                 className={`px-3 py-1.5 rounded-full text-sm font-medium transition-colors ${
                   selectedCategories.includes(category)
-                    ? 'bg-blue-500 text-white'
-                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                    ? 'bg-forest text-white'
+                    : 'bg-sunk text-ink hover:bg-line'
                 }`}
               >
                 {category}
@@ -105,19 +105,19 @@ export function ProductFilters({ filters, onChange }: ProductFiltersProps) {
               </button>
             ))
           ) : (
-            <p className="text-sm text-gray-500">No categories available</p>
+            <p className="text-sm text-ink-2">No categories available</p>
           )}
         </div>
       </div>
 
       {/* Price Range Filter */}
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-3">
+        <label className="block text-sm font-medium text-ink mb-3">
           Price Range
         </label>
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs text-gray-600 mb-1">Min Price</label>
+            <label className="block text-xs text-ink-2 mb-1">Min Price</label>
             <input
               type="number"
               min="0"
@@ -125,11 +125,11 @@ export function ProductFilters({ filters, onChange }: ProductFiltersProps) {
               placeholder="0.00"
               value={priceMin}
               onChange={(e) => setPriceMin(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="w-full px-3 py-2 border border-line rounded-lg focus:outline-none focus:ring-2 focus:ring-forest/30 focus:border-transparent"
             />
           </div>
           <div>
-            <label className="block text-xs text-gray-600 mb-1">Max Price</label>
+            <label className="block text-xs text-ink-2 mb-1">Max Price</label>
             <input
               type="number"
               min="0"
@@ -137,7 +137,7 @@ export function ProductFilters({ filters, onChange }: ProductFiltersProps) {
               placeholder="9999.99"
               value={priceMax}
               onChange={(e) => setPriceMax(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="w-full px-3 py-2 border border-line rounded-lg focus:outline-none focus:ring-2 focus:ring-forest/30 focus:border-transparent"
             />
           </div>
         </div>
@@ -145,7 +145,7 @@ export function ProductFilters({ filters, onChange }: ProductFiltersProps) {
 
       {/* Product Status Filter */}
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-3">
+        <label className="block text-sm font-medium text-ink mb-3">
           Product Status
         </label>
         <div className="flex gap-2">
@@ -154,8 +154,8 @@ export function ProductFilters({ filters, onChange }: ProductFiltersProps) {
             onClick={() => setProductStatus('all')}
             className={`flex-1 px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
               productStatus === 'all'
-                ? 'bg-blue-500 text-white'
-                : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                ? 'bg-forest text-white'
+                : 'bg-sunk text-ink hover:bg-line'
             }`}
           >
             All
@@ -165,8 +165,8 @@ export function ProductFilters({ filters, onChange }: ProductFiltersProps) {
             onClick={() => setProductStatus('active')}
             className={`flex-1 px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
               productStatus === 'active'
-                ? 'bg-green-500 text-white'
-                : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                ? 'bg-ok text-white'
+                : 'bg-sunk text-ink hover:bg-line'
             }`}
           >
             Active
@@ -176,8 +176,8 @@ export function ProductFilters({ filters, onChange }: ProductFiltersProps) {
             onClick={() => setProductStatus('inactive')}
             className={`flex-1 px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
               productStatus === 'inactive'
-                ? 'bg-red-500 text-white'
-                : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                ? 'bg-bad text-white'
+                : 'bg-sunk text-ink hover:bg-line'
             }`}
           >
             Inactive
@@ -186,7 +186,7 @@ export function ProductFilters({ filters, onChange }: ProductFiltersProps) {
       </div>
 
       {/* Action Buttons */}
-      <div className="flex gap-3 pt-4 border-t border-gray-200">
+      <div className="flex gap-3 pt-4 border-t border-line">
         <ActionButton
           variant="primary"
           onClick={handleApplyFilters}
@@ -207,13 +207,13 @@ export function ProductFilters({ filters, onChange }: ProductFiltersProps) {
 
       {/* Active Filters Summary */}
       {hasActiveFilters && (
-        <div className="pt-4 border-t border-gray-200">
-          <p className="text-xs font-medium text-gray-600 mb-2">Active Filters:</p>
+        <div className="pt-4 border-t border-line">
+          <p className="text-xs font-medium text-ink-2 mb-2">Active Filters:</p>
           <div className="flex flex-wrap gap-2">
             {selectedCategories.map((category) => (
               <span
                 key={category}
-                className="inline-flex items-center px-2 py-1 bg-blue-50 text-blue-700 text-xs rounded-full"
+                className="inline-flex items-center px-2 py-1 bg-forest-tint text-forest-2 text-xs rounded-full"
               >
                 {category}
               </span>
@@ -224,7 +224,7 @@ export function ProductFilters({ filters, onChange }: ProductFiltersProps) {
               </span>
             )}
             {productStatus !== 'all' && (
-              <span className="inline-flex items-center px-2 py-1 bg-green-50 text-green-700 text-xs rounded-full capitalize">
+              <span className="inline-flex items-center px-2 py-1 bg-[#E3F1EA] text-[#1B5A3F] text-xs rounded-full capitalize">
                 {productStatus}
               </span>
             )}

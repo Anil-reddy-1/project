@@ -156,8 +156,8 @@ export function Addresses() {
       <DashboardLayout title="Store" subtitle="Addresses">
         <div className="max-w-4xl mx-auto py-2">
           <div className="flex flex-col items-center justify-center gap-3 py-24">
-            <Loader2 className="w-7 h-7 text-brass-600 animate-spin" aria-hidden="true" />
-            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-stone-400">Loading addresses</p>
+            <Loader2 className="w-7 h-7 text-gold-ink animate-spin" aria-hidden="true" />
+            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-ink-3">Loading addresses</p>
           </div>
         </div>
       </DashboardLayout>
@@ -205,8 +205,8 @@ export function Addresses() {
         {/* Empty State */}
         {addresses.length === 0 && !showAddForm && (
           <div className="shop-card px-6 py-16 sm:py-20 flex flex-col items-center text-center">
-            <div className="w-16 h-16 rounded-full bg-ivory-100 border border-ivory-200 flex items-center justify-center">
-              <MapPin className="w-7 h-7 text-brass-600" strokeWidth={1.5} aria-hidden="true" />
+            <div className="w-16 h-16 rounded-full bg-sunk border border-line flex items-center justify-center">
+              <MapPin className="w-7 h-7 text-gold-ink" strokeWidth={1.5} aria-hidden="true" />
             </div>
             <h2 className="shop-heading text-2xl mt-6">No addresses saved</h2>
             <p className="shop-subtitle mt-2 max-w-sm">
@@ -239,28 +239,28 @@ export function Addresses() {
 
         {/* Info Card */}
         {addresses.length > 0 && (
-          <div className="rounded-2xl border border-ivory-200 bg-ivory-50 p-5 sm:p-6">
+          <div className="rounded-card border border-line bg-paper p-5 sm:p-6">
             <p className="shop-eyebrow">
               Address tips
             </p>
-            <ul className="mt-4 grid gap-3 sm:grid-cols-2 text-sm text-ink-500">
+            <ul className="mt-4 grid gap-3 sm:grid-cols-2 text-sm text-ink-2">
               <li className="flex items-start gap-3">
-                <span className="mt-2 h-1 w-1 rounded-full bg-brass shrink-0" aria-hidden="true" />
+                <span className="mt-2 h-1 w-1 rounded-full bg-gold-btn shrink-0" aria-hidden="true" />
                 <span>
                   Add shop/location image for easy identification by delivery
                   partners
                 </span>
               </li>
               <li className="flex items-start gap-3">
-                <span className="mt-2 h-1 w-1 rounded-full bg-brass shrink-0" aria-hidden="true" />
+                <span className="mt-2 h-1 w-1 rounded-full bg-gold-btn shrink-0" aria-hidden="true" />
                 <span>Capture location coordinates for accurate delivery</span>
               </li>
               <li className="flex items-start gap-3">
-                <span className="mt-2 h-1 w-1 rounded-full bg-brass shrink-0" aria-hidden="true" />
+                <span className="mt-2 h-1 w-1 rounded-full bg-gold-btn shrink-0" aria-hidden="true" />
                 <span>Set a default address for faster checkout</span>
               </li>
               <li className="flex items-start gap-3">
-                <span className="mt-2 h-1 w-1 rounded-full bg-brass shrink-0" aria-hidden="true" />
+                <span className="mt-2 h-1 w-1 rounded-full bg-gold-btn shrink-0" aria-hidden="true" />
                 <span>
                   You can edit or delete addresses anytime (except default
                   address)

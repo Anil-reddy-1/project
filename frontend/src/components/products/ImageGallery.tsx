@@ -17,8 +17,8 @@ export function ImageGallery({ images, productName }: ImageGalleryProps) {
 
   if (!images || images.length === 0) {
     return (
-      <div className="aspect-square bg-ivory-100 border border-ivory-200 rounded-2xl flex items-center justify-center">
-        <div className="text-center text-stone-400">
+      <div className="aspect-square bg-sunk border border-line rounded-card flex items-center justify-center">
+        <div className="text-center text-ink-3">
           <svg
             className="w-16 h-16 mx-auto mb-3"
             fill="none"
@@ -52,7 +52,7 @@ export function ImageGallery({ images, productName }: ImageGalleryProps) {
   return (
     <div className="space-y-4">
       {/* Main Image Display */}
-      <div className="relative aspect-square bg-white border border-ivory-200 rounded-2xl overflow-hidden group">
+      <div className="relative aspect-square bg-surface border border-line rounded-card overflow-hidden group">
         <img
           src={currentImage.url}
           alt={`${productName} - Image ${selectedIndex + 1}`}
@@ -64,14 +64,14 @@ export function ImageGallery({ images, productName }: ImageGalleryProps) {
           <>
             <button
               onClick={handlePrevious}
-              className="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center bg-white border border-ivory-300 hover:border-ink rounded-full text-ink transition-[opacity,border-color] sm:opacity-0 sm:group-hover:opacity-100 focus-visible:opacity-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-brass-300"
+              className="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center bg-surface border border-line hover:border-forest rounded-full text-ink transition-[opacity,border-color] sm:opacity-0 sm:group-hover:opacity-100 focus-visible:opacity-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/40"
               aria-label="Previous image"
             >
               <ChevronLeft className="w-5 h-5" />
             </button>
             <button
               onClick={handleNext}
-              className="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center bg-white border border-ivory-300 hover:border-ink rounded-full text-ink transition-[opacity,border-color] sm:opacity-0 sm:group-hover:opacity-100 focus-visible:opacity-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-brass-300"
+              className="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center bg-surface border border-line hover:border-forest rounded-full text-ink transition-[opacity,border-color] sm:opacity-0 sm:group-hover:opacity-100 focus-visible:opacity-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/40"
               aria-label="Next image"
             >
               <ChevronRight className="w-5 h-5" />
@@ -81,7 +81,7 @@ export function ImageGallery({ images, productName }: ImageGalleryProps) {
 
         {/* Image Counter */}
         {sortedImages.length > 1 && (
-          <div className="absolute bottom-3 right-3 bg-ink text-ivory-100 px-3 py-1 rounded-full text-[11px] font-semibold tracking-[0.14em] tabular-nums">
+          <div className="absolute bottom-3 right-3 bg-forest text-gold-tint px-3 py-1 rounded-full text-[11px] font-semibold tracking-[0.14em] tabular-nums">
             {selectedIndex + 1} / {sortedImages.length}
           </div>
         )}
@@ -103,10 +103,10 @@ export function ImageGallery({ images, productName }: ImageGalleryProps) {
               onClick={() => setSelectedIndex(index)}
               aria-label={`Show image ${index + 1}`}
               aria-current={index === selectedIndex ? 'true' : undefined}
-              className={`flex-shrink-0 w-16 h-16 sm:w-20 sm:h-20 rounded-xl overflow-hidden border bg-white transition-[border-color,box-shadow] ${
+              className={`flex-shrink-0 w-16 h-16 sm:w-20 sm:h-20 rounded-card overflow-hidden border bg-surface transition-[border-color,box-shadow] ${
                 index === selectedIndex
-                  ? 'border-ink ring-1 ring-ink'
-                  : 'border-ivory-300 hover:border-ink-300'
+                  ? 'border-forest ring-1 ring-forest'
+                  : 'border-line hover:border-line'
               }`}
             >
               <img
@@ -128,8 +128,8 @@ export function ImageGallery({ images, productName }: ImageGalleryProps) {
               onClick={() => setSelectedIndex(index)}
               className={`h-1.5 rounded-full transition-all ${
                 index === selectedIndex
-                  ? 'bg-ink w-6'
-                  : 'w-1.5 bg-ivory-300 hover:bg-ink-300'
+                  ? 'bg-forest w-6'
+                  : 'w-1.5 bg-line hover:bg-forest-2'
               }`}
               aria-label={`Go to image ${index + 1}`}
             />

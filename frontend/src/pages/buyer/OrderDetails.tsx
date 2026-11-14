@@ -26,12 +26,12 @@ import { formatCoordinatesWithLabels } from '../../utils/geolocation';
 
 // Soft semantic pills for the storefront ("classic & modern")
 const TONE = {
-  amber: 'bg-amber-50 text-amber-700 border-amber-200',
-  ink: 'bg-ink-50 text-ink-700 border-ink-100',
-  brass: 'bg-brass-50 text-brass-700 border-brass-100',
-  emerald: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-  red: 'bg-red-50 text-red-700 border-red-200',
-  stone: 'bg-stone-50 text-stone-600 border-stone-200',
+  amber: 'bg-[#FBEFD5] text-[#7A4E0C] border-low/30',
+  ink: 'bg-sunk text-ink border-line',
+  brass: 'bg-gold-tint text-gold-ink border-gold-tint',
+  emerald: 'bg-[#E3F1EA] text-[#1B5A3F] border-ok/30',
+  red: 'bg-[#F6E1DC] text-bad border-bad/30',
+  stone: 'bg-paper text-ink-2 border-line',
 } as const;
 
 const ORDER_STATUS_CONFIG: Record<string, { label: string; tone: string; icon: LucideIcon }> = {
@@ -55,7 +55,7 @@ const PAYMENT_STATUS_CONFIG: Record<string, { label: string; tone: string }> = {
 };
 
 const PILL = 'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold whitespace-nowrap';
-const META_LABEL = 'text-[11px] uppercase font-semibold tracking-[0.16em] text-stone-400';
+const META_LABEL = 'text-[11px] uppercase font-semibold tracking-[0.16em] text-ink-3';
 
 const BUYER_STEPS = [
   { key: 'placed', label: 'Placed' },
@@ -154,14 +154,14 @@ export function OrderDetails() {
     return (
       <DashboardLayout title="Order Details" subtitle="View order information">
         <div className="max-w-5xl mx-auto space-y-6">
-          <Skeleton className="h-10 w-64 bg-ivory-200" />
-          <Skeleton className="h-24 rounded-2xl bg-ivory-200" />
+          <Skeleton className="h-10 w-64 bg-line" />
+          <Skeleton className="h-24 rounded-card bg-line" />
           <div className="grid lg:grid-cols-3 gap-6">
             <div className="lg:col-span-2 space-y-4">
-              <Skeleton className="h-64 rounded-2xl bg-ivory-200" />
-              <Skeleton className="h-48 rounded-2xl bg-ivory-200" />
+              <Skeleton className="h-64 rounded-card bg-line" />
+              <Skeleton className="h-48 rounded-card bg-line" />
             </div>
-            <Skeleton className="h-96 rounded-2xl bg-ivory-200" />
+            <Skeleton className="h-96 rounded-card bg-line" />
           </div>
         </div>
       </DashboardLayout>
@@ -173,8 +173,8 @@ export function OrderDetails() {
     return (
       <DashboardLayout title="Order Details" subtitle="View order information">
         <div className="max-w-xl mx-auto shop-card p-10 text-center">
-          <div className="w-14 h-14 mx-auto rounded-full bg-ivory-100 ring-1 ring-ivory-300 flex items-center justify-center">
-            <Package className="w-6 h-6 text-brass-600" />
+          <div className="w-14 h-14 mx-auto rounded-full bg-sunk ring-1 ring-line flex items-center justify-center">
+            <Package className="w-6 h-6 text-gold-ink" />
           </div>
           <h1 className="shop-heading mt-5">Order not found</h1>
           <p className="shop-subtitle mt-2">
@@ -223,14 +223,14 @@ export function OrderDetails() {
               <p className="shop-eyebrow">Order details</p>
               <h1 className="shop-title mt-2 break-all">Order #{orderLabel}</h1>
               <p className="shop-subtitle mt-1.5">Placed on {formatDateTime(order.createdAt)}</p>
-              <p className="mt-2 flex flex-wrap items-center gap-2 text-xs text-stone-500">
+              <p className="mt-2 flex flex-wrap items-center gap-2 text-xs text-ink-2">
                 <span className={META_LABEL}>Order ID</span>
-                <span className="font-mono text-ink-700 break-all">{order.id}</span>
+                <span className="font-mono text-ink break-all">{order.id}</span>
                 <button
                   type="button"
                   onClick={copyOrderId}
                   aria-label="Copy order ID"
-                  className="w-7 h-7 rounded-full text-ink-500 hover:text-ink hover:bg-ivory-100 flex items-center justify-center transition-colors"
+                  className="w-7 h-7 rounded-full text-ink-2 hover:text-ink hover:bg-sunk flex items-center justify-center transition-colors"
                 >
                   <Copy className="w-3.5 h-3.5" />
                 </button>
@@ -256,23 +256,23 @@ export function OrderDetails() {
                     {idx > 0 && (
                       <span
                         aria-hidden
-                        className={`absolute top-[11px] right-1/2 w-full h-px ${idx <= currentStep ? 'bg-brass' : 'bg-ivory-300'}`}
+                        className={`absolute top-[11px] right-1/2 w-full h-px ${idx <= currentStep ? 'bg-gold-btn' : 'bg-line'}`}
                       />
                     )}
                     <span
                       className={`relative z-10 w-6 h-6 rounded-full flex items-center justify-center ring-4 ring-white ${
                         current
-                          ? 'bg-ink text-white'
+                          ? 'bg-forest text-white'
                           : done
-                            ? 'bg-brass text-white'
-                            : 'bg-white border border-ivory-300 text-stone-300'
+                            ? 'bg-gold-btn text-white'
+                            : 'bg-surface border border-line text-ink-3'
                       }`}
                     >
                       {done ? <CheckCircle className="w-3.5 h-3.5" /> : <span className="w-1.5 h-1.5 rounded-full bg-current" />}
                     </span>
                     <span
                       className={`mt-2 text-[11px] sm:text-xs leading-tight ${
-                        current ? 'font-semibold text-ink' : done ? 'text-ink-500' : 'text-stone-400'
+                        current ? 'font-semibold text-ink' : done ? 'text-ink-2' : 'text-ink-3'
                       }`}
                       aria-current={current ? 'step' : undefined}
                     >
@@ -287,23 +287,23 @@ export function OrderDetails() {
 
         {/* Delivery code — issued when a partner is assigned, shared at the door */}
         {showOtpCard && (
-          <section className="rounded-2xl bg-ink text-ivory-100 overflow-hidden" aria-label="Delivery verification code">
+          <section className="rounded-card bg-forest text-gold-tint overflow-hidden" aria-label="Delivery verification code">
             <div className="p-6 sm:p-7 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
               <div className="space-y-2 max-w-md">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-brass-300 flex items-center gap-2">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-gold flex items-center gap-2">
                   <KeyRound className="w-3.5 h-3.5" />
                   Delivery code
                 </p>
                 <h2 className="font-display text-2xl font-medium text-white">
                   {order.deliveryOtp && !otpExpired ? 'Share this code on delivery' : 'Your code needs refreshing'}
                 </h2>
-                <p className="text-sm text-ink-300 leading-relaxed">
+                <p className="text-sm text-ink-3 leading-relaxed">
                   {order.deliveryOtp && !otpExpired
                     ? `Give this code to ${partnerName || 'your delivery partner'} only when your order is in your hands.`
                     : 'Your previous code has expired. Generate a new one before the delivery partner arrives.'}
                 </p>
                 {order.deliveryOtpExpiresAt && order.deliveryOtp && (
-                  <p className={`text-xs flex items-center gap-1.5 ${otpExpired ? 'text-red-300' : 'text-ink-300'}`}>
+                  <p className={`text-xs flex items-center gap-1.5 ${otpExpired ? 'text-bad' : 'text-ink-3'}`}>
                     <Clock className="w-3.5 h-3.5" />
                     {otpExpired ? 'Expired' : 'Valid until'} {formatDateTime(order.deliveryOtpExpiresAt)}
                   </p>
@@ -317,7 +317,7 @@ export function OrderDetails() {
                       {order.deliveryOtp.split('').map((digit, i) => (
                         <span
                           key={i}
-                          className="w-9 h-12 sm:w-11 sm:h-14 rounded-lg bg-ivory-50 text-ink font-mono text-2xl sm:text-3xl font-semibold flex items-center justify-center"
+                          className="w-9 h-12 sm:w-11 sm:h-14 rounded-lg bg-paper text-ink font-mono text-2xl sm:text-3xl font-semibold flex items-center justify-center"
                         >
                           {digit}
                         </span>
@@ -327,7 +327,7 @@ export function OrderDetails() {
                       type="button"
                       onClick={copyOtp}
                       aria-label="Copy delivery code"
-                      className="w-10 h-10 rounded-full border border-white/20 text-ivory-100 hover:bg-white/10 flex items-center justify-center transition-colors"
+                      className="w-10 h-10 rounded-full border border-white/20 text-gold-tint hover:bg-surface/10 flex items-center justify-center transition-colors"
                     >
                       <Copy className="w-4 h-4" />
                     </button>
@@ -339,8 +339,8 @@ export function OrderDetails() {
                   disabled={regenerating}
                   className={
                     order.deliveryOtp && !otpExpired
-                      ? 'inline-flex items-center gap-2 h-9 px-4 rounded-full text-xs font-semibold text-ivory-100 border border-white/20 hover:bg-white/10 transition-colors disabled:opacity-50'
-                      : 'inline-flex items-center gap-2 h-11 px-6 rounded-full text-sm font-semibold bg-brass text-white hover:bg-brass-600 transition-colors disabled:opacity-50'
+                      ? 'inline-flex items-center gap-2 h-9 px-4 rounded-full text-xs font-semibold text-gold-tint border border-white/20 hover:bg-surface/10 transition-colors disabled:opacity-50'
+                      : 'inline-flex items-center gap-2 h-11 px-6 rounded-full text-sm font-semibold bg-gold-btn text-white hover:bg-gold-btn transition-colors disabled:opacity-50'
                   }
                 >
                   <RefreshCw className={`w-4 h-4 ${regenerating ? 'animate-spin' : ''}`} />
@@ -353,9 +353,9 @@ export function OrderDetails() {
 
         {/* OTP verified at the door — pay the partner in cash */}
         {payCashNow && (
-          <section className="shop-card border-brass-300 bg-brass-50 p-6 flex flex-col sm:flex-row sm:items-center gap-4" aria-live="polite">
-            <div className="w-12 h-12 rounded-full bg-white ring-1 ring-brass-300 flex items-center justify-center shrink-0">
-              <Banknote className="w-5 h-5 text-brass-700" />
+          <section className="shop-card border-gold bg-gold-tint p-6 flex flex-col sm:flex-row sm:items-center gap-4" aria-live="polite">
+            <div className="w-12 h-12 rounded-full bg-surface ring-1 ring-gold/40 flex items-center justify-center shrink-0">
+              <Banknote className="w-5 h-5 text-gold-ink" />
             </div>
             <div className="flex-1">
               <p className="shop-eyebrow flex items-center gap-1.5">
@@ -378,13 +378,13 @@ export function OrderDetails() {
                 <h2 className="shop-heading text-lg">Items</h2>
                 <span className="shop-chip">{order.items.length} {order.items.length === 1 ? 'item' : 'items'}</span>
               </div>
-              <ul className="divide-y divide-ivory-200">
+              <ul className="divide-y divide-line">
                 {order.items.map((item) => (
                   <li key={item.id} className="px-6 py-4 flex items-center justify-between gap-4">
                     <div className="min-w-0">
                       <p className="font-display text-[15px] font-medium text-ink">{item.productName}</p>
-                      <p className="text-[11px] text-stone-400 font-mono mt-0.5">SKU {item.productSku}</p>
-                      <p className="text-xs text-stone-500 mt-1">
+                      <p className="text-[11px] text-ink-3 font-mono mt-0.5">SKU {item.productSku}</p>
+                      <p className="text-xs text-ink-2 mt-1">
                         {item.quantity} × {money(item.unitPrice)}
                       </p>
                     </div>
@@ -398,19 +398,19 @@ export function OrderDetails() {
             <section className="shop-card overflow-hidden">
               <div className="shop-card-header">
                 <h2 className="shop-heading text-lg">Delivery address</h2>
-                <MapPin className="w-4 h-4 text-brass-500" />
+                <MapPin className="w-4 h-4 text-gold-ink" />
               </div>
               <div className="p-6 space-y-5">
                 <div className="space-y-1.5">
                   <p className="flex items-center gap-2 font-medium text-ink">
-                    <User className="w-4 h-4 text-stone-400" />
+                    <User className="w-4 h-4 text-ink-3" />
                     {order.deliveryAddress.name}
                   </p>
-                  <p className="flex items-center gap-2 text-sm text-ink-500">
-                    <Phone className="w-4 h-4 text-stone-400" />
+                  <p className="flex items-center gap-2 text-sm text-ink-2">
+                    <Phone className="w-4 h-4 text-ink-3" />
                     {order.deliveryAddress.phone}
                   </p>
-                  <address className="not-italic text-sm text-ink-500 leading-relaxed pt-2">
+                  <address className="not-italic text-sm text-ink-2 leading-relaxed pt-2">
                     {order.deliveryAddress.addressLine1}
                     {order.deliveryAddress.addressLine2 && <><br />{order.deliveryAddress.addressLine2}</>}
                     <br />
@@ -424,7 +424,7 @@ export function OrderDetails() {
                       <ImageIcon className="w-3.5 h-3.5" />
                       Shop / location
                     </p>
-                    <div className="rounded-xl overflow-hidden border border-ivory-200">
+                    <div className="rounded-card overflow-hidden border border-line">
                       <img
                         src={order.deliveryAddress.imageUrl}
                         alt="Shop location"
@@ -435,8 +435,8 @@ export function OrderDetails() {
                 )}
 
                 {order.deliveryAddress.latitude && order.deliveryAddress.longitude && (
-                  <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-ivory-50 border border-ivory-200 px-4 py-3">
-                    <span className="text-sm text-ink-700">
+                  <div className="flex flex-wrap items-center justify-between gap-3 rounded-card bg-paper border border-line px-4 py-3">
+                    <span className="text-sm text-ink">
                       {formatCoordinatesWithLabels(
                         order.deliveryAddress.latitude,
                         order.deliveryAddress.longitude
@@ -449,7 +449,7 @@ export function OrderDetails() {
                       )}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-sm font-semibold text-ink underline decoration-brass-300 underline-offset-4 hover:decoration-brass"
+                      className="inline-flex items-center gap-1 text-sm font-semibold text-ink underline decoration-gold underline-offset-4 hover:decoration-gold-ink"
                     >
                       View on map
                       <ExternalLink className="w-3.5 h-3.5" />
@@ -464,9 +464,9 @@ export function OrderDetails() {
               <section className="shop-card overflow-hidden">
                 <div className="shop-card-header">
                   <h2 className="shop-heading text-lg">Notes</h2>
-                  <FileText className="w-4 h-4 text-brass-500" />
+                  <FileText className="w-4 h-4 text-gold-ink" />
                 </div>
-                <p className="p-6 text-sm text-ink-500 leading-relaxed whitespace-pre-line">{order.notes}</p>
+                <p className="p-6 text-sm text-ink-2 leading-relaxed whitespace-pre-line">{order.notes}</p>
               </section>
             )}
           </div>
@@ -479,15 +479,15 @@ export function OrderDetails() {
                 <p className="shop-eyebrow">Receipt</p>
                 <h2 className="shop-heading mt-1">Order summary</h2>
               </div>
-              <div className="mx-6 mt-4 border-t border-dashed border-ivory-300" />
+              <div className="mx-6 mt-4 border-t border-dashed border-line" />
               <dl className="px-6 py-4 space-y-3 text-sm">
                 <div className="flex justify-between">
-                  <dt className="text-stone-500">Subtotal ({order.items.length} items)</dt>
+                  <dt className="text-ink-2">Subtotal ({order.items.length} items)</dt>
                   <dd className="text-ink tabular-nums">{money(subtotal)}</dd>
                 </div>
                 <div className="flex justify-between">
-                  <dt className="text-stone-500">Delivery</dt>
-                  <dd className="text-emerald-700 font-medium">Free</dd>
+                  <dt className="text-ink-2">Delivery</dt>
+                  <dd className="text-[#1B5A3F] font-medium">Free</dd>
                 </div>
               </dl>
               <div className="mx-6 shop-rule" />
@@ -495,7 +495,7 @@ export function OrderDetails() {
                 <span className="text-sm font-medium text-ink">Total</span>
                 <span className="shop-price text-2xl">{money(order.totalAmount)}</span>
               </div>
-              <dl className="bg-ivory-50 border-t border-ivory-200 px-6 py-4 space-y-3 text-sm">
+              <dl className="bg-paper border-t border-line px-6 py-4 space-y-3 text-sm">
                 <div className="flex items-center justify-between">
                   <dt className={META_LABEL}>Payment</dt>
                   <dd className={`${PILL} ${paymentConfig.tone}`}>{paymentConfig.label}</dd>
@@ -517,7 +517,7 @@ export function OrderDetails() {
             <section className="shop-card overflow-hidden">
               <div className="shop-card-header">
                 <h2 className="shop-heading text-lg">Timeline</h2>
-                <Clock className="w-4 h-4 text-brass-500" />
+                <Clock className="w-4 h-4 text-gold-ink" />
               </div>
               <ol className="p-6 space-y-5">
                 {[
@@ -534,16 +534,16 @@ export function OrderDetails() {
                   .map((e, idx, arr) => (
                     <li key={e.title} className="relative flex gap-3">
                       {idx < arr.length - 1 && (
-                        <span aria-hidden className="absolute left-[5px] top-4 -bottom-5 w-px bg-ivory-300" />
+                        <span aria-hidden className="absolute left-[5px] top-4 -bottom-5 w-px bg-line" />
                       )}
                       <span
                         className={`relative mt-1.5 w-[11px] h-[11px] rounded-full shrink-0 ${
-                          'danger' in e && e.danger ? 'bg-red-500' : idx === arr.length - 1 ? 'bg-ink' : 'bg-brass'
+                          'danger' in e && e.danger ? 'bg-bad' : idx === arr.length - 1 ? 'bg-forest' : 'bg-gold-btn'
                         }`}
                       />
                       <div>
                         <p className="text-sm font-medium text-ink">{e.title}</p>
-                        {e.detail && <p className="text-xs text-stone-500 mt-0.5">{e.detail}</p>}
+                        {e.detail && <p className="text-xs text-ink-2 mt-0.5">{e.detail}</p>}
                       </div>
                     </li>
                   ))}

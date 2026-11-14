@@ -124,7 +124,7 @@ export function AddressSelector({
     return (
       <div className="space-y-3">
         {[1, 2].map(i => (
-          <div key={i} className="h-24 bg-ivory-100 border border-ivory-200 rounded-2xl animate-pulse" />
+          <div key={i} className="h-24 bg-sunk border border-line rounded-card animate-pulse" />
         ))}
       </div>
     );
@@ -135,11 +135,11 @@ export function AddressSelector({
    */
   if (error) {
     return (
-      <div className="p-4 rounded-xl bg-red-50 border border-red-200">
-        <p className="text-sm text-red-700 font-medium">{error}</p>
+      <div className="p-4 rounded-card bg-[#F6E1DC] border border-bad/30">
+        <p className="text-sm text-bad font-medium">{error}</p>
         <button
           onClick={loadAddresses}
-          className="mt-2 text-sm text-red-600 hover:text-red-700 font-medium underline underline-offset-4"
+          className="mt-2 text-sm text-bad hover:text-bad font-medium underline underline-offset-4"
         >
           Try again
         </button>
@@ -152,10 +152,10 @@ export function AddressSelector({
    */
   if (addresses.length === 0) {
     return (
-      <div className="text-center py-10 px-4 border border-dashed border-ivory-300 bg-ivory-50 rounded-2xl">
-        <MapPin className="w-10 h-10 mx-auto text-brass-500 mb-3" strokeWidth={1.25} />
+      <div className="text-center py-10 px-4 border border-dashed border-line bg-paper rounded-card">
+        <MapPin className="w-10 h-10 mx-auto text-gold-ink mb-3" strokeWidth={1.25} />
         <p className="font-display text-base text-ink font-medium mb-1">No delivery addresses</p>
-        <p className="text-xs text-stone-500 mb-5">Add an address to continue with checkout</p>
+        <p className="text-xs text-ink-2 mb-5">Add an address to continue with checkout</p>
         {onAddAddress && (
           <button
             onClick={onAddAddress}
@@ -178,7 +178,7 @@ export function AddressSelector({
       {!compact && (
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2">
-            <MapPin className="w-4 h-4 text-brass-600" />
+            <MapPin className="w-4 h-4 text-gold-ink" />
             <h3 className="shop-heading text-lg">Delivery address</h3>
           </div>
           {onAddAddress && (
@@ -203,10 +203,10 @@ export function AddressSelector({
             key={address.id}
             onClick={() => onAddressSelect(address.id)}
             disabled={isDeleting}
-            className={`w-full text-left p-4 sm:p-5 rounded-2xl border transition-colors duration-200 ${
+            className={`w-full text-left p-4 sm:p-5 rounded-card border transition-colors duration-200 ${
               isSelected
-                ? 'border-ink bg-ivory-50 ring-1 ring-ink'
-                : 'border-ivory-200 hover:border-ivory-300 bg-white'
+                ? 'border-forest bg-paper ring-1 ring-forest'
+                : 'border-line hover:border-line bg-surface'
             } ${isDeleting ? 'opacity-50 cursor-not-allowed' : ''}`}
           >
             <div className="flex gap-3">
@@ -215,8 +215,8 @@ export function AddressSelector({
                 <div
                   className={`w-5 h-5 rounded-full border-2 flex items-center justify-center transition-colors ${
                     isSelected
-                      ? 'border-ink bg-ink'
-                      : 'border-ivory-300 bg-white'
+                      ? 'border-forest bg-forest'
+                      : 'border-line bg-surface'
                   }`}
                 >
                   {isSelected && <Check className="w-3 h-3 text-white" />}
@@ -229,17 +229,17 @@ export function AddressSelector({
                 <div className="flex items-center gap-2 mb-1">
                   <p className="font-display text-[15px] font-medium text-ink">{address.name}</p>
                   {address.isDefault && (
-                    <span className="shop-chip border-brass-100 text-brass-700">
+                    <span className="shop-chip border-gold-tint text-gold-ink">
                       Default
                     </span>
                   )}
                 </div>
 
                 {/* Phone */}
-                <p className="text-xs text-stone-500 tabular-nums mb-2">{address.phone}</p>
+                <p className="text-xs text-ink-2 tabular-nums mb-2">{address.phone}</p>
 
                 {/* Address */}
-                <p className="text-sm text-ink-700 leading-relaxed">
+                <p className="text-sm text-ink leading-relaxed">
                   {formatAddress(address)}
                 </p>
               </div>
@@ -251,7 +251,7 @@ export function AddressSelector({
                     <button
                       onClick={(e) => handleEdit(address.id, e)}
                       disabled={isDeleting}
-                      className="p-2 text-ink-500 hover:text-ink hover:bg-ivory-100 rounded-full transition-colors disabled:opacity-40" aria-label="Edit address"
+                      className="p-2 text-ink-2 hover:text-ink hover:bg-sunk rounded-full transition-colors disabled:opacity-40" aria-label="Edit address"
                       title="Edit address"
                     >
                       <Edit2 className="w-4 h-4" />
@@ -262,7 +262,7 @@ export function AddressSelector({
                     <button
                       onClick={(e) => handleDelete(address.id, e)}
                       disabled={isDeleting}
-                      className="p-2 text-red-600 hover:bg-red-50 rounded-full transition-colors disabled:opacity-40" aria-label="Delete address"
+                      className="p-2 text-bad hover:bg-[#F6E1DC] rounded-full transition-colors disabled:opacity-40" aria-label="Delete address"
                       title="Delete address"
                     >
                       <Trash2 className="w-4 h-4" />
@@ -279,7 +279,7 @@ export function AddressSelector({
       {compact && onAddAddress && (
         <button
           onClick={onAddAddress}
-          className="w-full flex items-center justify-center gap-2 p-3 border border-dashed border-ivory-300 rounded-2xl text-ink-500 hover:border-ink-300 hover:text-ink hover:bg-ivory-50 transition-colors"
+          className="w-full flex items-center justify-center gap-2 p-3 border border-dashed border-line rounded-card text-ink-2 hover:border-line hover:text-ink hover:bg-paper transition-colors"
         >
           <Plus className="w-4 h-4" />
           <span className="text-sm font-medium">Add new address</span>

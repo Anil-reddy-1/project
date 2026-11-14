@@ -119,7 +119,7 @@ export function Cart() {
     return (
       <DashboardLayout title="Store" subtitle="My Cart">
         <div className="max-w-2xl">
-          <Alert variant="destructive" className="rounded-2xl">
+          <Alert variant="destructive" className="rounded-card">
             <AlertCircle className="h-4 w-4" />
             <div>
               <h3 className="font-display text-base font-medium">Failed to load cart</h3>
@@ -145,7 +145,7 @@ export function Cart() {
     <DashboardLayout title="Store" subtitle="My Cart">
       <div className="w-full">
         {/* Page Header */}
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between pb-6 mb-8 border-b border-ivory-200">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between pb-6 mb-8 border-b border-line">
           <div>
             <p className="shop-eyebrow">Your basket</p>
             <h1 className="shop-title mt-2">Shopping cart</h1>
@@ -159,7 +159,7 @@ export function Cart() {
             <button
               onClick={handleClearCart}
               disabled={clearingCart}
-              className="self-start sm:self-auto inline-flex items-center gap-2 h-10 px-4 rounded-full text-xs font-semibold text-red-600 border border-red-200 bg-white hover:bg-red-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              className="self-start sm:self-auto inline-flex items-center gap-2 h-10 px-4 rounded-full text-xs font-semibold text-bad border border-bad/30 bg-surface hover:bg-[#F6E1DC] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               title="Clear entire cart"
             >
               <Trash2 className="w-3.5 h-3.5" />
@@ -178,10 +178,10 @@ export function Cart() {
                 {/* Section Header */}
                 <div className="flex items-baseline justify-between gap-3 mb-4">
                   <h2 className="shop-heading flex items-center gap-2">
-                    <ShoppingCart className="w-4 h-4 text-brass-600" />
+                    <ShoppingCart className="w-4 h-4 text-gold-ink" />
                     In your cart
                   </h2>
-                  <span className="text-xs font-semibold uppercase tracking-[0.18em] text-stone-400 tabular-nums">
+                  <span className="text-xs font-semibold uppercase tracking-[0.18em] text-ink-3 tabular-nums">
                     {cartItems.length} {cartItems.length === 1 ? 'item' : 'items'}
                   </span>
                 </div>
@@ -235,12 +235,12 @@ export function Cart() {
               // Show message if only saved items exist
               <div className="shop-card p-5 sm:p-6">
                 <div className="flex items-start gap-4">
-                  <div className="w-10 h-10 shrink-0 rounded-full border border-ivory-300 bg-ivory-50 flex items-center justify-center text-brass-600">
+                  <div className="w-10 h-10 shrink-0 rounded-full border border-line bg-paper flex items-center justify-center text-gold-ink">
                     <ShoppingCart className="w-4 h-4" />
                   </div>
                   <div>
                     <p className="font-display text-lg font-medium text-ink">Your cart is empty</p>
-                    <p className="text-sm text-stone-500 mt-1 leading-relaxed">
+                    <p className="text-sm text-ink-2 mt-1 leading-relaxed">
                       You have items saved for later below. Move them to cart when you're ready.
                     </p>
                   </div>

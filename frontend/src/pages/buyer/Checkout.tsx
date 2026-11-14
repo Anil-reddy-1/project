@@ -159,17 +159,17 @@ export function Checkout() {
     return (
       <DashboardLayout title="Store" subtitle="Checkout">
         <div className="w-full space-y-8">
-          <div className="space-y-3 pb-6 border-b border-ivory-200">
+          <div className="space-y-3 pb-6 border-b border-line">
             <Skeleton className="h-3 w-24" />
             <Skeleton className="h-9 w-48" />
             <Skeleton className="h-4 w-64" />
           </div>
           <div className="grid lg:grid-cols-3 gap-8">
             <div className="lg:col-span-2 space-y-6">
-              <Skeleton className="h-64 rounded-2xl" />
-              <Skeleton className="h-48 rounded-2xl" />
+              <Skeleton className="h-64 rounded-card" />
+              <Skeleton className="h-48 rounded-card" />
             </div>
-            <Skeleton className="h-80 rounded-2xl" />
+            <Skeleton className="h-80 rounded-card" />
           </div>
         </div>
       </DashboardLayout>
@@ -181,7 +181,7 @@ export function Checkout() {
     return (
       <DashboardLayout title="Store" subtitle="Checkout">
         <div className="max-w-xl mx-auto py-10 sm:py-16 text-center">
-          <div className="mx-auto mb-6 w-16 h-16 rounded-full bg-white border border-ivory-300 flex items-center justify-center">
+          <div className="mx-auto mb-6 w-16 h-16 rounded-full bg-surface border border-line flex items-center justify-center">
             <Package className="w-7 h-7 text-ink" strokeWidth={1.25} />
           </div>
           <p className="shop-eyebrow">Checkout</p>
@@ -204,17 +204,17 @@ export function Checkout() {
     return (
       <DashboardLayout title="Store" subtitle="Checkout">
         <div className="max-w-3xl mx-auto space-y-6">
-          <div className="pb-6 border-b border-ivory-200">
+          <div className="pb-6 border-b border-line">
             <p className="shop-eyebrow">Checkout</p>
             <h1 className="shop-title mt-2">Where should we deliver?</h1>
             <p className="shop-subtitle mt-2">Please add a delivery address to continue with checkout.</p>
           </div>
 
-          <div className="flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3.5">
-            <AlertCircle className="h-4 w-4 text-amber-600 mt-0.5 shrink-0" />
+          <div className="flex items-start gap-3 rounded-card border border-low/30 bg-[#FBEFD5] px-4 py-3.5">
+            <AlertCircle className="h-4 w-4 text-low mt-0.5 shrink-0" />
             <div>
-              <p className="text-sm font-semibold text-amber-900">No delivery address found</p>
-              <p className="text-xs text-amber-800 mt-0.5">Add one below, or manage your saved addresses.</p>
+              <p className="text-sm font-semibold text-[#7A4E0C]">No delivery address found</p>
+              <p className="text-xs text-[#7A4E0C] mt-0.5">Add one below, or manage your saved addresses.</p>
             </div>
           </div>
 
@@ -222,7 +222,7 @@ export function Checkout() {
           <div className="shop-card">
             <div className="shop-card-header">
               <h2 className="shop-heading text-lg flex items-center gap-2">
-                <MapPin className="w-4 h-4 text-brass-600" />
+                <MapPin className="w-4 h-4 text-gold-ink" />
                 Add delivery address
               </h2>
             </div>
@@ -265,7 +265,7 @@ export function Checkout() {
         animate="visible"
       >
         {/* Header */}
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between pb-6 border-b border-ivory-200">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between pb-6 border-b border-line">
           <div>
             <p className="shop-eyebrow">Secure checkout</p>
             <h1 className="shop-title mt-2">Checkout</h1>
@@ -282,7 +282,7 @@ export function Checkout() {
 
         {/* Validation Errors */}
         {validationErrors.length > 0 && (
-          <Alert variant="destructive" className="rounded-2xl">
+          <Alert variant="destructive" className="rounded-card">
             <AlertCircle className="h-4 w-4" />
             <div>
               <p className="font-semibold">Cannot proceed with checkout</p>
@@ -297,11 +297,11 @@ export function Checkout() {
 
         {/* Stock Issues Warning */}
         {hasStockIssues && (
-          <div className="flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3.5">
-            <AlertCircle className="h-4 w-4 text-amber-600 mt-0.5 shrink-0" />
+          <div className="flex items-start gap-3 rounded-card border border-low/30 bg-[#FBEFD5] px-4 py-3.5">
+            <AlertCircle className="h-4 w-4 text-low mt-0.5 shrink-0" />
             <div>
-              <p className="text-sm font-semibold text-amber-900">Stock availability issues</p>
-              <p className="text-xs text-amber-800 mt-0.5">Some items in your cart have stock issues. Please review your cart.</p>
+              <p className="text-sm font-semibold text-[#7A4E0C]">Stock availability issues</p>
+              <p className="text-xs text-[#7A4E0C] mt-0.5">Some items in your cart have stock issues. Please review your cart.</p>
             </div>
           </div>
         )}
@@ -313,7 +313,7 @@ export function Checkout() {
             <section className="shop-card">
               <div className="shop-card-header">
                 <div className="flex items-center gap-3">
-                  <span className="font-display text-sm text-brass-600 tabular-nums">01</span>
+                  <span className="font-display text-sm text-gold-ink tabular-nums">01</span>
                   <h2 className="shop-heading text-lg">Order items</h2>
                 </div>
                 <span className="shop-chip">
@@ -321,23 +321,23 @@ export function Checkout() {
                   {itemCount} {itemCount === 1 ? 'unit' : 'units'}
                 </span>
               </div>
-              <div className="px-5 sm:px-6 divide-y divide-ivory-200">
+              <div className="px-5 sm:px-6 divide-y divide-line">
                 {cartItems.map((item) => (
                   <div key={item.cartItemId} className="flex gap-4 py-4">
                     {item.product.primaryImageUrl && (
                       <img
                         src={item.product.primaryImageUrl}
                         alt={item.product.name}
-                        className="w-14 h-14 sm:w-16 sm:h-16 shrink-0 object-cover rounded-xl border border-ivory-200 bg-ivory-100"
+                        className="w-14 h-14 sm:w-16 sm:h-16 shrink-0 object-cover rounded-card border border-line bg-sunk"
                       />
                     )}
                     <div className="flex-1 min-w-0">
                       <h3 className="font-display text-[15px] font-medium text-ink truncate">{item.product.name}</h3>
-                      <p className="text-[11px] uppercase tracking-[0.14em] text-stone-400 mt-0.5">SKU {item.product.sku}</p>
-                      <div className="flex items-center gap-2 mt-2 text-xs text-stone-500 tabular-nums">
+                      <p className="text-[11px] uppercase tracking-[0.14em] text-ink-3 mt-0.5">SKU {item.product.sku}</p>
+                      <div className="flex items-center gap-2 mt-2 text-xs text-ink-2 tabular-nums">
                         <span>Qty {item.quantity}</span>
-                        <span className="text-stone-300">×</span>
-                        <span className="font-medium text-ink-700">₹{item.product.price.toFixed(2)}</span>
+                        <span className="text-ink-3">×</span>
+                        <span className="font-medium text-ink">₹{item.product.price.toFixed(2)}</span>
                       </div>
                     </div>
                     <div className="text-right shrink-0">
@@ -345,7 +345,7 @@ export function Checkout() {
                         ₹{(item.product.price * item.quantity).toFixed(2)}
                       </p>
                       {item.product.hasStockIssue && (
-                        <span className="inline-flex items-center gap-1 text-[11px] font-medium text-red-600 mt-1">
+                        <span className="inline-flex items-center gap-1 text-[11px] font-medium text-bad mt-1">
                           <AlertCircle className="w-3 h-3" />
                           Stock issue
                         </span>
@@ -360,7 +360,7 @@ export function Checkout() {
             <section className="shop-card">
               <div className="shop-card-header">
                 <div className="flex items-center gap-3">
-                  <span className="font-display text-sm text-brass-600 tabular-nums">02</span>
+                  <span className="font-display text-sm text-gold-ink tabular-nums">02</span>
                   <h2 className="shop-heading text-lg">Delivery address</h2>
                 </div>
                 {!showAddAddressForm && (
@@ -376,7 +376,7 @@ export function Checkout() {
               <div className="p-5 sm:p-6 space-y-3">
                 {/* Add Address Form (inline) */}
                 {showAddAddressForm && (
-                  <div className="mb-5 p-4 sm:p-5 bg-ivory-50 rounded-2xl border border-ivory-300">
+                  <div className="mb-5 p-4 sm:p-5 bg-paper rounded-card border border-line">
                     <div className="flex items-center justify-between gap-3 mb-4">
                       <h3 className="font-display text-base font-medium text-ink">Add new address</h3>
                       <button
@@ -401,17 +401,17 @@ export function Checkout() {
                   <div
                     key={address.id}
                     onClick={() => setSelectedAddressId(address.id)}
-                    className={`p-4 sm:p-5 rounded-2xl border transition-colors cursor-pointer ${
+                    className={`p-4 sm:p-5 rounded-card border transition-colors cursor-pointer ${
                       selectedAddressId === address.id
-                        ? 'border-ink bg-ivory-50 ring-1 ring-ink'
-                        : 'border-ivory-200 bg-white hover:border-ivory-300'
+                        ? 'border-forest bg-paper ring-1 ring-forest'
+                        : 'border-line bg-surface hover:border-line'
                     }`}
                   >
                     <div className="flex items-start gap-3">
                       <div className={`mt-0.5 w-5 h-5 shrink-0 rounded-full border flex items-center justify-center transition-colors ${
                         selectedAddressId === address.id
-                          ? 'border-ink bg-ink'
-                          : 'border-ivory-300 bg-white'
+                          ? 'border-forest bg-forest'
+                          : 'border-line bg-surface'
                       }`}>
                         {selectedAddressId === address.id && (
                           <CheckCircle className="w-3 h-3 text-white" />
@@ -421,17 +421,17 @@ export function Checkout() {
                         <div className="flex flex-wrap items-center gap-2 mb-1">
                           <p className="font-display text-[15px] font-medium text-ink">{address.name}</p>
                           {address.isDefault && (
-                            <span className="shop-chip border-brass-100 text-brass-700">
+                            <span className="shop-chip border-gold-tint text-gold-ink">
                               Default
                             </span>
                           )}
                         </div>
-                        <p className="text-xs text-stone-500 tabular-nums">{address.phone}</p>
-                        <p className="text-sm text-ink-700 mt-1.5 leading-relaxed">
+                        <p className="text-xs text-ink-2 tabular-nums">{address.phone}</p>
+                        <p className="text-sm text-ink mt-1.5 leading-relaxed">
                           {address.addressLine1}
                           {address.addressLine2 && `, ${address.addressLine2}`}
                         </p>
-                        <p className="text-sm text-ink-700 leading-relaxed">
+                        <p className="text-sm text-ink leading-relaxed">
                           {address.city}, {address.state} {address.postalCode}
                         </p>
                       </div>
@@ -445,20 +445,20 @@ export function Checkout() {
             <section className="shop-card">
               <div className="p-5 sm:p-6">
                 <label htmlFor="checkout-notes" className="flex items-center gap-3 mb-3">
-                  <span className="font-display text-sm text-brass-600 tabular-nums">03</span>
+                  <span className="font-display text-sm text-gold-ink tabular-nums">03</span>
                   <span className="shop-heading text-lg">Order notes</span>
-                  <span className="text-xs text-stone-400">(optional)</span>
+                  <span className="text-xs text-ink-3">(optional)</span>
                 </label>
                 <textarea
                   id="checkout-notes"
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   placeholder="Add any special instructions for delivery..."
-                  className="w-full px-4 py-3 text-sm text-ink bg-white border border-ivory-300 rounded-xl placeholder:text-stone-400 focus:outline-none focus:border-ink-300 focus:ring-2 focus:ring-brass-100 resize-none"
+                  className="w-full px-4 py-3 text-sm text-ink bg-surface border border-line rounded-card placeholder:text-ink-3 focus:outline-none focus:border-line focus:ring-2 focus:ring-gold-tint resize-none"
                   rows={3}
                   maxLength={500}
                 />
-                <p className="text-[11px] text-stone-400 mt-2 text-right tabular-nums">{notes.length}/500 characters</p>
+                <p className="text-[11px] text-ink-3 mt-2 text-right tabular-nums">{notes.length}/500 characters</p>
               </div>
             </section>
           </div>
@@ -466,13 +466,13 @@ export function Checkout() {
           {/* Right Column - Order Summary */}
           <div className="lg:col-span-1">
             <div className="shop-card overflow-hidden lg:sticky lg:top-28">
-              <div className="px-6 pt-6 pb-5 border-b border-dashed border-ivory-300">
+              <div className="px-6 pt-6 pb-5 border-b border-dashed border-line">
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <p className="shop-eyebrow">Receipt</p>
                     <h2 className="shop-heading mt-1.5">Order summary</h2>
                   </div>
-                  <div className="w-9 h-9 rounded-full border border-ivory-300 bg-ivory-50 flex items-center justify-center text-brass-600">
+                  <div className="w-9 h-9 rounded-full border border-line bg-paper flex items-center justify-center text-gold-ink">
                     <CreditCard className="w-4 h-4" />
                   </div>
                 </div>
@@ -481,31 +481,31 @@ export function Checkout() {
               <div className="px-6 py-5">
                 <div className="space-y-3">
                   <div className="flex justify-between gap-3 text-sm">
-                    <span className="text-stone-500">Subtotal ({itemCount} items)</span>
+                    <span className="text-ink-2">Subtotal ({itemCount} items)</span>
                     <span className="font-medium text-ink tabular-nums">₹{subtotal.toFixed(2)}</span>
                   </div>
                   {totalSavings > 0 && (
-                    <div className="flex justify-between gap-3 text-sm text-emerald-700">
+                    <div className="flex justify-between gap-3 text-sm text-[#1B5A3F]">
                       <span>Discount savings</span>
                       <span className="font-medium tabular-nums">-₹{totalSavings.toFixed(2)}</span>
                     </div>
                   )}
                   <div className="flex justify-between gap-3 text-sm">
-                    <span className="text-stone-500">Delivery charges</span>
-                    <span className="font-semibold text-emerald-700 text-xs uppercase tracking-[0.14em]">Free</span>
+                    <span className="text-ink-2">Delivery charges</span>
+                    <span className="font-semibold text-[#1B5A3F] text-xs uppercase tracking-[0.14em]">Free</span>
                   </div>
                 </div>
 
                 <div className="shop-rule my-5" />
 
                 <div className="flex items-end justify-between gap-3">
-                  <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-ink-500 pb-1">Total amount</span>
+                  <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-ink-2 pb-1">Total amount</span>
                   <span className="shop-price text-3xl font-medium">₹{subtotal.toFixed(2)}</span>
                 </div>
-                <p className="text-[11px] text-stone-400 text-right mt-1">Inclusive of all taxes</p>
+                <p className="text-[11px] text-ink-3 text-right mt-1">Inclusive of all taxes</p>
 
                 {totalSavings > 0 && (
-                  <div className="mt-4 px-3.5 py-2.5 rounded-xl bg-emerald-50 border border-emerald-100 flex items-center justify-between text-xs text-emerald-800 font-semibold">
+                  <div className="mt-4 px-3.5 py-2.5 rounded-card bg-[#E3F1EA] border border-ok/30 flex items-center justify-between text-xs text-[#1B5A3F] font-semibold">
                     <span>You save on this order</span>
                     <span className="tabular-nums">₹{totalSavings.toFixed(2)}</span>
                   </div>
@@ -515,15 +515,15 @@ export function Checkout() {
 
                 <dl className="space-y-4 mb-6">
                   <div>
-                    <dt className="text-[11px] font-semibold uppercase tracking-[0.18em] text-stone-400">Payment method</dt>
+                    <dt className="text-[11px] font-semibold uppercase tracking-[0.18em] text-ink-3">Payment method</dt>
                     <dd className="text-sm text-ink mt-1">Cash on Delivery (COD)</dd>
                   </div>
 
                   {selectedAddress && (
                     <div>
-                      <dt className="text-[11px] font-semibold uppercase tracking-[0.18em] text-stone-400">Delivering to</dt>
+                      <dt className="text-[11px] font-semibold uppercase tracking-[0.18em] text-ink-3">Delivering to</dt>
                       <dd className="text-sm text-ink mt-1">{selectedAddress.name}</dd>
-                      <dd className="text-xs text-stone-500 mt-0.5">{selectedAddress.city}, {selectedAddress.state}</dd>
+                      <dd className="text-xs text-ink-2 mt-0.5">{selectedAddress.city}, {selectedAddress.state}</dd>
                     </div>
                   )}
                 </dl>
@@ -546,7 +546,7 @@ export function Checkout() {
                   )}
                 </button>
 
-                <p className="text-xs text-center text-stone-500 mt-3 leading-relaxed">
+                <p className="text-xs text-center text-ink-2 mt-3 leading-relaxed">
                   By placing this order, you agree to our terms and conditions
                 </p>
               </div>

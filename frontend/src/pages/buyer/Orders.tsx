@@ -19,12 +19,12 @@ import { formatDate } from '../../utils/date';
 
 // Soft semantic pills for the storefront ("classic & modern")
 const TONE = {
-  amber: 'bg-amber-50 text-amber-700 border-amber-200',
-  ink: 'bg-ink-50 text-ink-700 border-ink-100',
-  brass: 'bg-brass-50 text-brass-700 border-brass-100',
-  emerald: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-  red: 'bg-red-50 text-red-700 border-red-200',
-  stone: 'bg-stone-50 text-stone-600 border-stone-200',
+  amber: 'bg-[#FBEFD5] text-[#7A4E0C] border-low/30',
+  ink: 'bg-sunk text-ink border-line',
+  brass: 'bg-gold-tint text-gold-ink border-gold-tint',
+  emerald: 'bg-[#E3F1EA] text-[#1B5A3F] border-ok/30',
+  red: 'bg-[#F6E1DC] text-bad border-bad/30',
+  stone: 'bg-paper text-ink-2 border-line',
 } as const;
 
 const ORDER_STATUS_CONFIG: Record<string, { label: string; tone: string; icon: LucideIcon }> = {
@@ -48,7 +48,7 @@ const PAYMENT_STATUS_CONFIG = {
 };
 
 const PILL = 'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold whitespace-nowrap';
-const META_LABEL = 'text-[11px] uppercase font-semibold tracking-[0.16em] text-stone-400';
+const META_LABEL = 'text-[11px] uppercase font-semibold tracking-[0.16em] text-ink-3';
 
 function OrdersHeader() {
   return (
@@ -117,12 +117,12 @@ export function Orders() {
           <OrdersHeader />
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
             {[...Array(4)].map((_, i) => (
-              <Skeleton key={i} className="h-24 rounded-2xl bg-ivory-100" />
+              <Skeleton key={i} className="h-24 rounded-card bg-sunk" />
             ))}
           </div>
           <div className="space-y-4">
             {[...Array(3)].map((_, i) => (
-              <Skeleton key={i} className="h-40 rounded-2xl bg-ivory-100" />
+              <Skeleton key={i} className="h-40 rounded-card bg-sunk" />
             ))}
           </div>
         </div>
@@ -142,8 +142,8 @@ export function Orders() {
         >
           <OrdersHeader />
           <div className="shop-card px-6 py-16 sm:py-20 flex flex-col items-center text-center">
-            <div className="w-16 h-16 rounded-full bg-ivory-100 border border-ivory-200 flex items-center justify-center">
-              <Package className="w-7 h-7 text-brass-600" strokeWidth={1.5} aria-hidden="true" />
+            <div className="w-16 h-16 rounded-full bg-sunk border border-line flex items-center justify-center">
+              <Package className="w-7 h-7 text-gold-ink" strokeWidth={1.5} aria-hidden="true" />
             </div>
             <h2 className="shop-heading text-2xl mt-6">No orders yet</h2>
             <p className="shop-subtitle mt-2 max-w-sm">
@@ -165,9 +165,9 @@ export function Orders() {
 
   const statTiles = [
     { label: 'Total orders', value: stats.totalOrders, icon: Package, accent: 'text-ink' },
-    { label: 'Pending', value: stats.pendingOrders, icon: Clock, accent: 'text-amber-700' },
-    { label: 'Confirmed', value: stats.confirmedOrders, icon: CheckCircle, accent: 'text-ink-700' },
-    { label: 'Delivered', value: stats.deliveredOrders, icon: CheckCircle, accent: 'text-emerald-700' },
+    { label: 'Pending', value: stats.pendingOrders, icon: Clock, accent: 'text-[#7A4E0C]' },
+    { label: 'Confirmed', value: stats.confirmedOrders, icon: CheckCircle, accent: 'text-ink' },
+    { label: 'Delivered', value: stats.deliveredOrders, icon: CheckCircle, accent: 'text-[#1B5A3F]' },
   ];
 
   return (
@@ -181,12 +181,12 @@ export function Orders() {
         <OrdersHeader />
 
         {/* Stats */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-px overflow-hidden rounded-2xl border border-ivory-200 bg-ivory-200">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-px overflow-hidden rounded-card border border-line bg-line">
           {statTiles.map(({ label, value, icon: Icon, accent }) => (
-            <div key={label} className="bg-white p-5 sm:p-6">
+            <div key={label} className="bg-surface p-5 sm:p-6">
               <div className="flex items-center justify-between gap-2">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-stone-500">{label}</p>
-                <Icon className="w-4 h-4 text-brass-500 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-ink-2">{label}</p>
+                <Icon className="w-4 h-4 text-gold-ink shrink-0" strokeWidth={1.75} aria-hidden="true" />
               </div>
               <p className={`font-display text-3xl sm:text-4xl font-medium tracking-tight tabular-nums mt-3 ${accent}`}>
                 {value}
@@ -199,7 +199,7 @@ export function Orders() {
         <div className="flex flex-col sm:flex-row gap-3">
           {/* Search */}
           <div className="flex-1 relative">
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-stone-400 pointer-events-none" aria-hidden="true" />
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-ink-3 pointer-events-none" aria-hidden="true" />
             <input
               type="text"
               aria-label="Search orders"
@@ -212,7 +212,7 @@ export function Orders() {
 
           {/* Status Filter */}
           <div className="relative sm:w-56">
-            <Filter className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-stone-400 pointer-events-none" aria-hidden="true" />
+            <Filter className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-ink-3 pointer-events-none" aria-hidden="true" />
             <select
               aria-label="Filter by status"
               value={statusFilter}
@@ -233,8 +233,8 @@ export function Orders() {
         {/* Orders List */}
         {filteredOrders.length === 0 ? (
           <div className="shop-card px-6 py-14 flex flex-col items-center text-center">
-            <div className="w-14 h-14 rounded-full bg-ivory-100 border border-ivory-200 flex items-center justify-center">
-              <AlertCircle className="w-6 h-6 text-brass-600" strokeWidth={1.5} aria-hidden="true" />
+            <div className="w-14 h-14 rounded-full bg-sunk border border-line flex items-center justify-center">
+              <AlertCircle className="w-6 h-6 text-gold-ink" strokeWidth={1.5} aria-hidden="true" />
             </div>
             <h2 className="shop-heading mt-5">No orders found</h2>
             <p className="shop-subtitle mt-1.5 max-w-sm">Try adjusting your filters or search query.</p>
@@ -257,20 +257,20 @@ export function Orders() {
                   variants={listItemVariants}
                 >
                   <div
-                    className="shop-card group cursor-pointer transition-[border-color,box-shadow] duration-300 hover:border-ivory-300 hover:shadow-[0_6px_20px_rgba(20,33,61,0.06)]"
+                    className="shop-card group cursor-pointer transition-[border-color,box-shadow] duration-300 hover:border-line hover:shadow-[0_6px_20px_rgba(20,33,61,0.06)]"
                     onClick={() => handleOrderClick(order.id)}
                   >
                     {/* Header */}
                     <div className="flex items-start justify-between gap-3 px-5 sm:px-6 pt-5 sm:pt-6">
                       <div className="flex items-start gap-4 min-w-0">
-                        <div className="hidden sm:flex w-11 h-11 rounded-full bg-ivory-100 border border-ivory-200 items-center justify-center shrink-0">
-                          <StatusIcon className="w-5 h-5 text-ink-500" strokeWidth={1.75} aria-hidden="true" />
+                        <div className="hidden sm:flex w-11 h-11 rounded-full bg-sunk border border-line items-center justify-center shrink-0">
+                          <StatusIcon className="w-5 h-5 text-ink-2" strokeWidth={1.75} aria-hidden="true" />
                         </div>
                         <div className="min-w-0">
                           <h3 className="font-display text-lg sm:text-xl font-medium tracking-tight text-ink truncate">
                             Order #{order.orderNumber || order.id.slice(0, 8).toUpperCase()}
                           </h3>
-                          <p className="text-xs text-stone-500 mt-1">
+                          <p className="text-xs text-ink-2 mt-1">
                             Placed on {formatDate(order.createdAt)}
                           </p>
                         </div>
@@ -279,12 +279,12 @@ export function Orders() {
                         <span className={`${PILL} ${statusConfig.tone}`}>
                           {statusConfig.label}
                         </span>
-                        <ChevronRight className="hidden sm:block w-5 h-5 text-stone-400 group-hover:text-ink group-hover:translate-x-0.5 transition-all" aria-hidden="true" />
+                        <ChevronRight className="hidden sm:block w-5 h-5 text-ink-3 group-hover:text-ink group-hover:translate-x-0.5 transition-all" aria-hidden="true" />
                       </div>
                     </div>
 
                     {/* Order Info */}
-                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 px-5 sm:px-6 py-5 mt-5 border-t border-ivory-200">
+                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 px-5 sm:px-6 py-5 mt-5 border-t border-line">
                       <div>
                         <p className={META_LABEL}>Items</p>
                         <p className="text-sm font-medium text-ink mt-1">{order.items.length} items</p>
@@ -302,14 +302,14 @@ export function Orders() {
                     </div>
 
                     {/* Payment */}
-                    <div className="flex flex-wrap items-center gap-2 px-5 sm:px-6 py-3.5 bg-ivory-50 border-t border-ivory-200 rounded-b-2xl">
+                    <div className="flex flex-wrap items-center gap-2 px-5 sm:px-6 py-3.5 bg-paper border-t border-line rounded-b-2xl">
                       <span className={`${PILL} ${paymentConfig.tone}`}>
                         Payment: {paymentConfig.label}
                       </span>
                       <span className="shop-chip uppercase tracking-wider">
                         {order.paymentMethod}
                       </span>
-                      <span className="ml-auto inline-flex items-center gap-0.5 text-xs font-semibold text-ink-500 group-hover:text-ink transition-colors">
+                      <span className="ml-auto inline-flex items-center gap-0.5 text-xs font-semibold text-ink-2 group-hover:text-ink transition-colors">
                         View details
                         <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />
                       </span>
@@ -323,7 +323,7 @@ export function Orders() {
 
         {/* Results Count */}
         {filteredOrders.length > 0 && (
-          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-stone-400 text-center">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-ink-3 text-center">
             Showing {filteredOrders.length} of {orders.length} orders
           </p>
         )}

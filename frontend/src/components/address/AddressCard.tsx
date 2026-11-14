@@ -133,25 +133,25 @@ export function AddressCard({
   // Show delete confirmation
   if (showDeleteConfirm) {
     return (
-      <div className="rounded-2xl border border-red-200 bg-red-50/60 p-5 sm:p-6">
+      <div className="rounded-card border border-bad/30 bg-[#F6E1DC]/60 p-5 sm:p-6">
         <div className="space-y-5">
           <div className="flex items-start gap-4">
-            <div className="w-10 h-10 rounded-full bg-white border border-red-200 flex items-center justify-center shrink-0">
-              <Trash2 className="w-4 h-4 text-red-600" aria-hidden="true" />
+            <div className="w-10 h-10 rounded-full bg-surface border border-bad/30 flex items-center justify-center shrink-0">
+              <Trash2 className="w-4 h-4 text-bad" aria-hidden="true" />
             </div>
             <div className="flex-1 min-w-0">
-              <h3 className="font-display text-xl font-medium tracking-tight text-red-900">
+              <h3 className="font-display text-xl font-medium tracking-tight text-[#8F2F22]">
                 Delete this address?
               </h3>
-              <p className="text-sm text-red-700 mt-1">
+              <p className="text-sm text-bad mt-1">
                 Are you sure you want to delete this address? This action cannot
                 be undone.
               </p>
-              <div className="mt-3 p-4 bg-white rounded-xl border border-red-100">
+              <div className="mt-3 p-4 bg-surface rounded-card border border-bad/30">
                 <p className="font-medium text-sm text-ink">
                   {address.name}
                 </p>
-                <p className="text-sm text-stone-500 mt-1 break-words">
+                <p className="text-sm text-ink-2 mt-1 break-words">
                   {addressService.formatAddressOneLine(address)}
                 </p>
               </div>
@@ -170,7 +170,7 @@ export function AddressCard({
               type="button"
               onClick={handleDeleteConfirm}
               disabled={isDeleting}
-              className="inline-flex flex-1 items-center justify-center gap-2 h-11 px-6 rounded-full bg-red-600 text-white text-sm font-semibold transition-colors hover:bg-red-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-300 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="inline-flex flex-1 items-center justify-center gap-2 h-11 px-6 rounded-full bg-bad text-white text-sm font-semibold transition-colors hover:bg-bad focus:outline-none focus-visible:ring-2 focus-visible:ring-bad/30 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {isDeleting ? "Deleting..." : "Yes, delete"}
             </button>
@@ -183,7 +183,7 @@ export function AddressCard({
   // Display mode
   return (
     <div
-      className={`shop-card p-5 sm:p-6 ${address.isDefault ? "border-brass-300 ring-1 ring-brass-300" : ""}`}
+      className={`shop-card p-5 sm:p-6 ${address.isDefault ? "border-gold ring-1 ring-gold/40" : ""}`}
     >
       <div className="space-y-5">
         {/* Header with badges */}
@@ -194,13 +194,13 @@ export function AddressCard({
                 {address.name}
               </h3>
               {address.isDefault && (
-                <span className="inline-flex items-center gap-1 rounded-full border border-brass-100 bg-brass-50 px-2.5 py-0.5 text-[11px] font-semibold text-brass-700">
+                <span className="inline-flex items-center gap-1 rounded-full border border-gold-tint bg-gold-tint px-2.5 py-0.5 text-[11px] font-semibold text-gold-ink">
                   <Star className="w-3 h-3 fill-current" aria-hidden="true" />
                   Default
                 </span>
               )}
             </div>
-            <p className="text-sm text-stone-500 flex items-center gap-1.5 mt-1.5">
+            <p className="text-sm text-ink-2 flex items-center gap-1.5 mt-1.5">
               <Phone className="w-3.5 h-3.5" aria-hidden="true" />
               {address.phone}
             </p>
@@ -215,7 +215,7 @@ export function AddressCard({
                 disabled={isUpdating || isDeleting}
                 aria-label="Edit address"
                 title="Edit address"
-                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-ivory-300 bg-white text-ink-500 transition-colors hover:border-ink hover:text-ink disabled:opacity-50 disabled:cursor-not-allowed"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-line bg-surface text-ink-2 transition-colors hover:border-forest hover:text-ink disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <Edit2 className="w-4 h-4" aria-hidden="true" />
               </button>
@@ -225,7 +225,7 @@ export function AddressCard({
                 disabled={isUpdating || isDeleting || address.isDefault}
                 aria-label="Delete address"
                 title={address.isDefault ? "Default address cannot be deleted" : "Delete address"}
-                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-ivory-300 bg-white text-red-600 transition-colors hover:border-red-300 hover:bg-red-50 hover:text-red-700 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-white disabled:hover:border-ivory-300"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-line bg-surface text-bad transition-colors hover:border-bad/30 hover:bg-[#F6E1DC] hover:text-bad disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-surface disabled:hover:border-line"
               >
                 <Trash2 className="w-4 h-4" aria-hidden="true" />
               </button>
@@ -234,7 +234,7 @@ export function AddressCard({
         </div>
 
         {/* Address details */}
-        <div className="space-y-1 text-sm text-ink-700 leading-relaxed break-words">
+        <div className="space-y-1 text-sm text-ink leading-relaxed break-words">
           <p>{address.addressLine1}</p>
           {address.addressLine2 && (
             <p>{address.addressLine2}</p>
@@ -247,11 +247,11 @@ export function AddressCard({
         {/* Shop image */}
         {addressService.hasImage(address) && address.imageUrl && (
           <div className="space-y-2">
-            <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-stone-400">
+            <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-ink-3">
               <ImageIcon className="w-3.5 h-3.5" aria-hidden="true" />
               Shop image
             </div>
-            <div className="rounded-xl overflow-hidden border border-ivory-200">
+            <div className="rounded-card overflow-hidden border border-line">
               <img
                 src={address.imageUrl}
                 alt="Shop location"
@@ -266,12 +266,12 @@ export function AddressCard({
           address.latitude &&
           address.longitude && (
             <div className="space-y-2">
-              <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-stone-400">
+              <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-ink-3">
                 <MapPin className="w-3.5 h-3.5" aria-hidden="true" />
                 Location
               </div>
-              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 p-3.5 bg-ivory-50 rounded-xl border border-ivory-200">
-                <span className="text-sm text-ink-700 break-words">
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 p-3.5 bg-paper rounded-card border border-line">
+                <span className="text-sm text-ink break-words">
                   {formatCoordinatesWithLabels(
                     address.latitude,
                     address.longitude,
@@ -284,7 +284,7 @@ export function AddressCard({
                   )}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 text-sm font-semibold text-ink underline decoration-brass-300 underline-offset-4 hover:decoration-brass shrink-0"
+                  className="inline-flex items-center gap-1 text-sm font-semibold text-ink underline decoration-gold underline-offset-4 hover:decoration-gold-ink shrink-0"
                 >
                   View on map
                   <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />

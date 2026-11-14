@@ -36,23 +36,23 @@ export function SavedItemsSection({
       <button
         onClick={() => setIsExpanded(!isExpanded)}
         aria-expanded={isExpanded}
-        className={`w-full px-5 sm:px-6 py-4 flex items-center justify-between gap-3 hover:bg-ivory-50 transition-colors ${
-          isExpanded ? 'border-b border-ivory-200' : ''
+        className={`w-full px-5 sm:px-6 py-4 flex items-center justify-between gap-3 hover:bg-paper transition-colors ${
+          isExpanded ? 'border-b border-line' : ''
         }`}
       >
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-full border border-ivory-300 bg-ivory-50 flex items-center justify-center text-brass-600">
+          <div className="w-9 h-9 rounded-full border border-line bg-paper flex items-center justify-center text-gold-ink">
             <Bookmark className="w-4 h-4" />
           </div>
           <div className="text-left">
             <h2 className="shop-heading text-lg">Saved for later</h2>
-            <p className="text-xs text-stone-500">
+            <p className="text-xs text-ink-2">
               {savedItems.length} {savedItems.length === 1 ? 'item' : 'items'} saved
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-2 text-ink-500">
+        <div className="flex items-center gap-2 text-ink-2">
           {isExpanded ? (
             <ChevronUp className="w-5 h-5" />
           ) : (
@@ -63,7 +63,7 @@ export function SavedItemsSection({
 
       {/* Content - Expandable */}
       {isExpanded && (
-        <div className="p-4 sm:p-6 bg-ivory-50/60">
+        <div className="p-4 sm:p-6 bg-paper/60">
           <div className="space-y-3">
             {savedItems.map((item) => (
               <SavedItemCard
@@ -77,14 +77,14 @@ export function SavedItemsSection({
           </div>
 
           {/* Summary Footer */}
-          <div className="mt-6 pt-5 border-t border-ivory-200">
+          <div className="mt-6 pt-5 border-t border-line">
             <div className="flex items-center justify-between text-sm">
-              <span className="text-stone-500">Total saved items</span>
+              <span className="text-ink-2">Total saved items</span>
               <span className="font-medium text-ink tabular-nums">
                 {savedItems.length}
               </span>
             </div>
-            <p className="text-xs text-stone-500 mt-2 leading-relaxed">
+            <p className="text-xs text-ink-2 mt-2 leading-relaxed">
               Items saved here won't be included in your order. Move them back to cart when you're ready.
             </p>
           </div>

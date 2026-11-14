@@ -75,8 +75,8 @@ export function SavedItemCard({
   const getStockBadge = () => {
     if (isOutOfStock) {
       return (
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-red-200 bg-red-50 px-2.5 py-0.5 text-[11px] font-semibold text-red-700">
-          <span className="w-1.5 h-1.5 rounded-full bg-red-500" />
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-bad/30 bg-[#F6E1DC] px-2.5 py-0.5 text-[11px] font-semibold text-bad">
+          <span className="w-1.5 h-1.5 rounded-full bg-bad" />
           Out of stock
         </span>
       );
@@ -84,8 +84,8 @@ export function SavedItemCard({
 
     if (isLowStock) {
       return (
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-[11px] font-semibold text-amber-800">
-          <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-low/30 bg-[#FBEFD5] px-2.5 py-0.5 text-[11px] font-semibold text-[#7A4E0C]">
+          <span className="w-1.5 h-1.5 rounded-full bg-low" />
           Low stock
         </span>
       );
@@ -97,13 +97,13 @@ export function SavedItemCard({
   const anyActionPending = isMovingToCart || isRemoving || isMovingToWishlist;
 
   return (
-    <div className="rounded-2xl border border-ivory-200 bg-white hover:border-ivory-300 transition-colors duration-200">
+    <div className="rounded-card border border-line bg-surface hover:border-line transition-colors duration-200">
       <div className="p-4">
         <div className="flex gap-4">
           {/* Product Image */}
           <Link
             to={`/buyer/products/${product.id}`}
-            className="flex-shrink-0 w-16 h-16 sm:w-20 sm:h-20 rounded-xl overflow-hidden bg-ivory-100 border border-ivory-200 hover:opacity-90 transition-opacity"
+            className="flex-shrink-0 w-16 h-16 sm:w-20 sm:h-20 rounded-card overflow-hidden bg-sunk border border-line hover:opacity-90 transition-opacity"
           >
             <img
               src={getPrimaryImageUrl(product, '/placeholder-product.png')}
@@ -119,11 +119,11 @@ export function SavedItemCard({
               <div className="flex-1 min-w-0">
                 <Link
                   to={`/buyer/products/${product.id}`}
-                  className="font-display text-[15px] font-medium leading-snug text-ink hover:text-brass-700 transition-colors line-clamp-2"
+                  className="font-display text-[15px] font-medium leading-snug text-ink hover:text-gold-ink transition-colors line-clamp-2"
                 >
                   {product.name}
                 </Link>
-                <p className="text-[11px] uppercase tracking-[0.14em] text-stone-400 mt-1">SKU {product.sku}</p>
+                <p className="text-[11px] uppercase tracking-[0.14em] text-ink-3 mt-1">SKU {product.sku}</p>
               </div>
 
               {/* Price - Desktop */}
@@ -131,7 +131,7 @@ export function SavedItemCard({
                 <p className="shop-price text-base">
                   {formatPrice(product.price)}
                 </p>
-                <p className="text-xs text-stone-500">per {product.unit}</p>
+                <p className="text-xs text-ink-2">per {product.unit}</p>
               </div>
             </div>
 
@@ -154,8 +154,8 @@ export function SavedItemCard({
 
             {/* Out of Stock Message */}
             {isOutOfStock && (
-              <div className="mb-3 rounded-xl border border-red-200 bg-red-50/60 px-3 py-2">
-                <p className="text-xs text-red-700 font-medium">
+              <div className="mb-3 rounded-card border border-bad/30 bg-[#F6E1DC]/60 px-3 py-2">
+                <p className="text-xs text-bad font-medium">
                   This item is currently out of stock
                 </p>
               </div>
@@ -168,8 +168,8 @@ export function SavedItemCard({
                 disabled={isOutOfStock || anyActionPending}
                 className={`inline-flex items-center gap-1.5 h-8 px-3.5 rounded-full text-xs font-semibold transition-colors ${
                   isOutOfStock || anyActionPending
-                    ? 'bg-ivory-200 text-stone-400 cursor-not-allowed'
-                    : 'bg-ink text-white hover:bg-ink-700'
+                    ? 'bg-line text-ink-3 cursor-not-allowed'
+                    : 'bg-forest text-white hover:bg-forest-2'
                 }`}
                 title="Move to cart"
               >
@@ -190,7 +190,7 @@ export function SavedItemCard({
               <button
                 onClick={handleRemove}
                 disabled={anyActionPending}
-                className="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-full text-xs font-medium text-red-600 hover:bg-red-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                className="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-full text-xs font-medium text-bad hover:bg-[#F6E1DC] disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                 title="Remove from saved"
               >
                 <Trash2 className="w-3.5 h-3.5" />
@@ -199,14 +199,14 @@ export function SavedItemCard({
             </div>
 
             {/* Price - Mobile */}
-            <div className="sm:hidden mt-3 pt-3 border-t border-ivory-200">
+            <div className="sm:hidden mt-3 pt-3 border-t border-line">
               <div className="flex items-center justify-between">
-                <span className="text-[11px] uppercase tracking-[0.14em] text-stone-500 font-semibold">Price</span>
+                <span className="text-[11px] uppercase tracking-[0.14em] text-ink-2 font-semibold">Price</span>
                 <div className="text-right">
                   <p className="shop-price text-sm">
                     {formatPrice(product.price)}
                   </p>
-                  <p className="text-xs text-stone-500">per {product.unit}</p>
+                  <p className="text-xs text-ink-2">per {product.unit}</p>
                 </div>
               </div>
             </div>

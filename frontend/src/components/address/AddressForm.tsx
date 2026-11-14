@@ -33,11 +33,11 @@ interface AddressFormProps {
 
 // Storefront ("classic & modern") field styling — merged over the ui primitives via cn/twMerge
 const FIELD =
-  "h-11 rounded-xl border-ivory-300 bg-white px-4 text-ink placeholder:text-stone-400 focus-visible:ring-2 focus-visible:ring-brass-100 focus-visible:ring-offset-0 focus-visible:border-ink-300 focus:ring-2 focus:ring-brass-100 focus:ring-offset-0";
-const FIELD_ERROR = "border-red-400 focus-visible:border-red-400";
-const LABEL = "text-[13px] font-medium text-ink-700";
-const ERROR_TEXT = "text-xs font-medium text-red-600";
-const HINT = "text-xs text-stone-500";
+  "h-11 rounded-card border-line bg-surface px-4 text-ink placeholder:text-ink-3 focus-visible:ring-2 focus-visible:ring-gold-tint focus-visible:ring-offset-0 focus-visible:border-line focus:ring-2 focus:ring-gold-tint focus:ring-offset-0";
+const FIELD_ERROR = "border-bad/30 focus-visible:border-bad/30";
+const LABEL = "text-[13px] font-medium text-ink";
+const ERROR_TEXT = "text-xs font-medium text-bad";
+const HINT = "text-xs text-ink-2";
 
 const initialFormData: AddressFormData = {
   name: "",
@@ -286,7 +286,7 @@ export function AddressForm({
       {/* Name Field */}
       <div className="space-y-1.5">
         <Label htmlFor="name" className={LABEL}>
-          Full name <span className="text-red-500">*</span>
+          Full name <span className="text-bad">*</span>
         </Label>
         <Input
           id="name"
@@ -307,7 +307,7 @@ export function AddressForm({
       {/* Phone Field */}
       <div className="space-y-1.5">
         <Label htmlFor="phone" className={LABEL}>
-          Phone number <span className="text-red-500">*</span>
+          Phone number <span className="text-bad">*</span>
         </Label>
         <Input
           id="phone"
@@ -329,7 +329,7 @@ export function AddressForm({
       {/* Address Line 1 */}
       <div className="space-y-1.5">
         <Label htmlFor="addressLine1" className={LABEL}>
-          Address line 1 <span className="text-red-500">*</span>
+          Address line 1 <span className="text-bad">*</span>
         </Label>
         <Input
           id="addressLine1"
@@ -351,7 +351,7 @@ export function AddressForm({
 
       {/* Address Line 2 */}
       <div className="space-y-1.5">
-        <Label htmlFor="addressLine2" className={LABEL}>Address line 2 <span className="text-stone-400 font-normal">(optional)</span></Label>
+        <Label htmlFor="addressLine2" className={LABEL}>Address line 2 <span className="text-ink-3 font-normal">(optional)</span></Label>
         <Input
           id="addressLine2"
           name="addressLine2"
@@ -370,7 +370,7 @@ export function AddressForm({
         {/* City Field */}
         <div className="space-y-1.5">
           <Label htmlFor="city" className={LABEL}>
-            City <span className="text-red-500">*</span>
+            City <span className="text-bad">*</span>
           </Label>
           <Input
             id="city"
@@ -391,7 +391,7 @@ export function AddressForm({
         {/* State Field */}
         <div className="space-y-1.5">
           <Label htmlFor="state" className={LABEL}>
-            State <span className="text-red-500">*</span>
+            State <span className="text-bad">*</span>
           </Label>
           <Select
             value={formData.state}
@@ -423,7 +423,7 @@ export function AddressForm({
       {/* Postal Code */}
       <div className="space-y-1.5">
         <Label htmlFor="postalCode" className={LABEL}>
-          PIN code <span className="text-red-500">*</span>
+          PIN code <span className="text-bad">*</span>
         </Label>
         <Input
           id="postalCode"
@@ -444,14 +444,14 @@ export function AddressForm({
 
       {/* Shop/Location Image Upload */}
       <div className="space-y-1.5">
-        <Label htmlFor="shopImage" className={LABEL}>Shop / location image <span className="text-stone-400 font-normal">(optional)</span></Label>
+        <Label htmlFor="shopImage" className={LABEL}>Shop / location image <span className="text-ink-3 font-normal">(optional)</span></Label>
         <p className={`${HINT} mb-2`}>
           Upload a photo of your shop or location front for easy identification
         </p>
 
         {!imagePreview ? (
           <div
-            className="relative border border-dashed border-ivory-300 bg-ivory-50 rounded-xl p-6 sm:p-8 text-center cursor-pointer hover:border-brass-300 hover:bg-ivory-100/60 transition-colors"
+            className="relative border border-dashed border-line bg-paper rounded-card p-6 sm:p-8 text-center cursor-pointer hover:border-gold hover:bg-sunk/60 transition-colors"
             onClick={() => document.getElementById("shopImage")?.click()}
           >
             <input
@@ -463,17 +463,17 @@ export function AddressForm({
               className="hidden"
             />
             <div className="flex flex-col items-center gap-2">
-              <div className="w-11 h-11 rounded-full bg-white border border-ivory-200 flex items-center justify-center">
-                <Upload className="w-5 h-5 text-brass-600" strokeWidth={1.75} aria-hidden="true" />
+              <div className="w-11 h-11 rounded-full bg-surface border border-line flex items-center justify-center">
+                <Upload className="w-5 h-5 text-gold-ink" strokeWidth={1.75} aria-hidden="true" />
               </div>
               <p className="text-sm font-medium text-ink">
                 Click to upload shop image
               </p>
-              <p className="text-xs text-stone-400">PNG, JPG, WebP up to 5MB</p>
+              <p className="text-xs text-ink-3">PNG, JPG, WebP up to 5MB</p>
             </div>
           </div>
         ) : (
-          <div className="relative rounded-xl overflow-hidden border border-ivory-200">
+          <div className="relative rounded-card overflow-hidden border border-line">
             <img
               src={imagePreview}
               alt="Shop preview"
@@ -483,7 +483,7 @@ export function AddressForm({
               <button
                 type="button"
                 onClick={handleImageRemove}
-                className="absolute top-3 right-3 bg-white/95 hover:bg-white text-red-600 border border-ivory-200 p-2 rounded-full shadow-sm transition-colors"
+                className="absolute top-3 right-3 bg-surface/95 hover:bg-surface text-bad border border-line p-2 rounded-full shadow-sm transition-colors"
                 title="Remove image"
                 aria-label="Remove image"
               >
@@ -491,7 +491,7 @@ export function AddressForm({
               </button>
             )}
             {isUploadingImage && (
-              <div className="absolute inset-0 bg-ink/60 flex items-center justify-center">
+              <div className="absolute inset-0 bg-forest/60 flex items-center justify-center">
                 <div className="text-white text-sm flex items-center gap-2">
                   <Loader2 className="w-4 h-4 animate-spin" />
                   Uploading...
@@ -504,7 +504,7 @@ export function AddressForm({
 
       {/* Geolocation Section */}
       <div className="space-y-1.5">
-        <Label className={LABEL}>Location coordinates <span className="text-stone-400 font-normal">(optional)</span></Label>
+        <Label className={LABEL}>Location coordinates <span className="text-ink-3 font-normal">(optional)</span></Label>
         <p className={`${HINT} mb-2`}>
           Capture your exact location for better delivery accuracy
         </p>
@@ -541,8 +541,8 @@ export function AddressForm({
           </div>
         ) : (
           <div className="space-y-1.5">
-            <div className="flex items-center justify-between gap-3 p-3.5 bg-emerald-50 border border-emerald-200 rounded-xl">
-              <div className="flex items-center gap-2 min-w-0 text-sm text-emerald-800">
+            <div className="flex items-center justify-between gap-3 p-3.5 bg-[#E3F1EA] border border-ok/30 rounded-card">
+              <div className="flex items-center gap-2 min-w-0 text-sm text-[#1B5A3F]">
                 <MapPin className="w-4 h-4 shrink-0" aria-hidden="true" />
                 <span className="font-medium break-words">
                   {formData.latitude && formData.longitude
@@ -562,7 +562,7 @@ export function AddressForm({
                 <button
                   type="button"
                   onClick={handleClearLocation}
-                  className="shrink-0 p-1 rounded-full text-emerald-700 hover:text-emerald-900 hover:bg-emerald-100 transition-colors"
+                  className="shrink-0 p-1 rounded-full text-[#1B5A3F] hover:text-[#1B5A3F] hover:bg-[#E3F1EA] transition-colors"
                   title="Clear location"
                   aria-label="Clear location"
                 >
@@ -580,7 +580,7 @@ export function AddressForm({
       </div>
 
       {/* Set as Default Checkbox */}
-      <div className="flex items-center gap-2.5 rounded-xl border border-ivory-200 bg-ivory-50 px-4 py-3">
+      <div className="flex items-center gap-2.5 rounded-card border border-line bg-paper px-4 py-3">
         <input
           type="checkbox"
           id="isDefault"
@@ -588,7 +588,7 @@ export function AddressForm({
           checked={formData.isDefault}
           onChange={(e) => handleChange("isDefault", e.target.checked)}
           disabled={isLoading}
-          className="h-4 w-4 rounded border-ivory-300 accent-ink text-ink focus:ring-brass-300"
+          className="h-4 w-4 rounded border-line accent-ink text-ink focus:ring-gold/40"
         />
         <Label htmlFor="isDefault" className="cursor-pointer text-sm font-medium text-ink">
           Set as default address
@@ -596,7 +596,7 @@ export function AddressForm({
       </div>
 
       {/* Form Actions */}
-      <div className="flex flex-col-reverse sm:flex-row gap-3 pt-5 border-t border-ivory-200">
+      <div className="flex flex-col-reverse sm:flex-row gap-3 pt-5 border-t border-line">
         {onCancel && (
           <button
             type="button"

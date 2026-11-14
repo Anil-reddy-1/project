@@ -29,9 +29,9 @@ export function CartLoadingSkeleton({
         {/* Main Content Area */}
         <div className="lg:col-span-2 space-y-6">
           {/* Cart Items Section */}
-          <div className="bg-white rounded-2xl border border-ivory-200 overflow-hidden">
+          <div className="bg-surface rounded-card border border-line overflow-hidden">
             {/* Section Header */}
-            <div className="px-6 py-4 border-b border-ivory-200">
+            <div className="px-6 py-4 border-b border-line">
               <Skeleton className="h-6 w-40" />
             </div>
 
@@ -45,9 +45,9 @@ export function CartLoadingSkeleton({
 
           {/* Saved Items Section */}
           {showSavedSection && (
-            <div className="bg-white rounded-2xl border border-ivory-200 overflow-hidden">
+            <div className="bg-surface rounded-card border border-line overflow-hidden">
               {/* Section Header */}
-              <div className="px-6 py-4 border-b border-ivory-200">
+              <div className="px-6 py-4 border-b border-line">
                 <div className="flex items-center justify-between">
                   <Skeleton className="h-6 w-48" />
                   <Skeleton className="h-5 w-5 rounded" />
@@ -73,10 +73,10 @@ export function CartLoadingSkeleton({
  */
 function CartItemSkeleton() {
   return (
-    <div className="bg-white rounded-2xl border border-ivory-200 p-4">
+    <div className="bg-surface rounded-card border border-line p-4">
       <div className="flex gap-4">
         {/* Image */}
-        <Skeleton className="w-24 h-24 rounded-xl flex-shrink-0" />
+        <Skeleton className="w-24 h-24 rounded-card flex-shrink-0" />
 
         {/* Content */}
         <div className="flex-1 min-w-0">
@@ -101,7 +101,7 @@ function CartItemSkeleton() {
           {/* Controls Row */}
           <div className="flex flex-wrap items-center gap-3">
             <Skeleton className="h-9 w-32 rounded-full" />
-            <div className="hidden sm:block w-px h-6 bg-ivory-200" />
+            <div className="hidden sm:block w-px h-6 bg-line" />
             <div className="flex gap-2">
               <Skeleton className="h-7 w-16 rounded-full" />
               <Skeleton className="h-7 w-20 rounded-full" />
@@ -110,7 +110,7 @@ function CartItemSkeleton() {
           </div>
 
           {/* Mobile Price */}
-          <div className="sm:hidden mt-3 pt-3 border-t border-ivory-200">
+          <div className="sm:hidden mt-3 pt-3 border-t border-line">
             <div className="flex justify-between">
               <Skeleton className="h-4 w-20" />
               <Skeleton className="h-5 w-24" />
@@ -127,9 +127,9 @@ function CartItemSkeleton() {
  */
 function InvoiceSidebarSkeleton() {
   return (
-    <div className="bg-white rounded-2xl border border-ivory-200 overflow-hidden lg:sticky lg:top-28">
+    <div className="bg-surface rounded-card border border-line overflow-hidden lg:sticky lg:top-28">
       {/* Header */}
-      <div className="px-6 py-4 border-b border-ivory-200">
+      <div className="px-6 py-4 border-b border-line">
         <Skeleton className="h-6 w-40" />
       </div>
 
@@ -147,7 +147,7 @@ function InvoiceSidebarSkeleton() {
           </div>
         </div>
 
-        <div className="h-px bg-ivory-200" />
+        <div className="h-px bg-line" />
 
         {/* Price Breakdown */}
         <div className="space-y-3">
@@ -161,7 +161,7 @@ function InvoiceSidebarSkeleton() {
           </div>
         </div>
 
-        <div className="h-px bg-ivory-200" />
+        <div className="h-px bg-line" />
 
         {/* Total */}
         <div className="flex justify-between items-center">
@@ -170,7 +170,7 @@ function InvoiceSidebarSkeleton() {
         </div>
 
         {/* Alert Box */}
-        <Skeleton className="h-20 w-full rounded-xl" />
+        <Skeleton className="h-20 w-full rounded-card" />
 
         {/* Checkout Button */}
         <Skeleton className="h-12 w-full rounded-full" />
@@ -180,7 +180,7 @@ function InvoiceSidebarSkeleton() {
       </div>
 
       {/* Footer */}
-      <div className="px-6 py-4 bg-ivory-50 border-t border-ivory-200">
+      <div className="px-6 py-4 bg-paper border-t border-line">
         <div className="space-y-2">
           <Skeleton className="h-3 w-full" />
           <Skeleton className="h-3 w-4/5" />
@@ -197,9 +197,9 @@ export function SimpleCartLoadingSkeleton() {
   return (
     <div className="space-y-4">
       {Array.from({ length: 2 }).map((_, index) => (
-        <div key={index} className="bg-white rounded-2xl border border-ivory-200 p-4">
+        <div key={index} className="bg-surface rounded-card border border-line p-4">
           <div className="flex gap-3">
-            <Skeleton className="w-16 h-16 rounded-xl flex-shrink-0" />
+            <Skeleton className="w-16 h-16 rounded-card flex-shrink-0" />
             <div className="flex-1 space-y-2">
               <Skeleton className="h-4 w-3/4" />
               <Skeleton className="h-3 w-1/2" />
@@ -217,9 +217,9 @@ export function SimpleCartLoadingSkeleton() {
  */
 export function SavedItemsSkeleton({ itemCount = 2 }: { itemCount?: number }) {
   return (
-    <div className="bg-white rounded-2xl border border-ivory-200 overflow-hidden">
+    <div className="bg-surface rounded-card border border-line overflow-hidden">
       {/* Header */}
-      <div className="px-6 py-4 border-b border-ivory-200">
+      <div className="px-6 py-4 border-b border-line">
         <div className="flex justify-between items-center">
           <div className="space-y-1">
             <Skeleton className="h-5 w-32" />
@@ -232,9 +232,9 @@ export function SavedItemsSkeleton({ itemCount = 2 }: { itemCount?: number }) {
       {/* Items */}
       <div className="p-6 space-y-4">
         {Array.from({ length: itemCount }).map((_, index) => (
-          <div key={index} className="bg-white rounded-2xl border border-ivory-200 p-4">
+          <div key={index} className="bg-surface rounded-card border border-line p-4">
             <div className="flex gap-4">
-              <Skeleton className="w-20 h-20 rounded-xl flex-shrink-0" />
+              <Skeleton className="w-20 h-20 rounded-card flex-shrink-0" />
               <div className="flex-1 space-y-2">
                 <Skeleton className="h-4 w-3/4" />
                 <Skeleton className="h-3 w-24" />

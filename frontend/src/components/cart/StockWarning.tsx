@@ -32,9 +32,9 @@ export const StockWarning: React.FC<StockWarningProps> = ({
       case 'out':
         return {
           icon: XCircle,
-          color: 'text-red-600',
-          bgColor: 'bg-red-50',
-          borderColor: 'border-red-200',
+          color: 'text-bad',
+          bgColor: 'bg-[#F6E1DC]',
+          borderColor: 'border-bad/30',
           title: 'Out of Stock',
           message: `${productName} is currently out of stock and cannot be ordered.`,
           severity: 'critical' as const,
@@ -43,9 +43,9 @@ export const StockWarning: React.FC<StockWarningProps> = ({
       case 'insufficient':
         return {
           icon: AlertCircle,
-          color: 'text-amber-700',
-          bgColor: 'bg-amber-50',
-          borderColor: 'border-amber-200',
+          color: 'text-[#7A4E0C]',
+          bgColor: 'bg-[#FBEFD5]',
+          borderColor: 'border-low/30',
           title: 'Insufficient Stock',
           message: `Only ${availableQuantity} ${availableQuantity === 1 ? 'unit' : 'units'} available. You requested ${requestedQuantity}.`,
           severity: 'high' as const,
@@ -54,9 +54,9 @@ export const StockWarning: React.FC<StockWarningProps> = ({
       case 'low':
         return {
           icon: AlertTriangle,
-          color: 'text-amber-600',
-          bgColor: 'bg-amber-50/60',
-          borderColor: 'border-amber-100',
+          color: 'text-low',
+          bgColor: 'bg-[#FBEFD5]/60',
+          borderColor: 'border-low/30',
           title: 'Low Stock',
           message: `Only ${availableQuantity} ${availableQuantity === 1 ? 'unit' : 'units'} remaining. Order soon!`,
           severity: 'medium' as const,
@@ -91,7 +91,7 @@ export const StockWarning: React.FC<StockWarningProps> = ({
   return (
     <Alert 
       variant={severity === 'critical' ? 'destructive' : 'default'}
-      className={`rounded-xl ${bgColor} ${borderColor} ${className}`}
+      className={`rounded-card ${bgColor} ${borderColor} ${className}`}
     >
       <Icon className={`h-4 w-4 ${color}`} />
       <AlertDescription className={color}>
@@ -130,8 +130,8 @@ export const MOQWarning: React.FC<MOQWarningProps> = ({
   // Inline variant
   if (variant === 'inline') {
     return (
-      <div className={`flex items-center gap-2 text-xs text-ink-500 ${className}`}>
-        <Info className="w-3.5 h-3.5 flex-shrink-0 text-brass-600" />
+      <div className={`flex items-center gap-2 text-xs text-ink-2 ${className}`}>
+        <Info className="w-3.5 h-3.5 flex-shrink-0 text-gold-ink" />
         <span className="font-medium">MOQ: {minOrderQuantity} (Current: {currentQuantity})</span>
       </div>
     );
@@ -139,9 +139,9 @@ export const MOQWarning: React.FC<MOQWarningProps> = ({
 
   // Alert variant
   return (
-    <Alert className={`rounded-xl bg-ivory-50 border-ivory-300 ${className}`}>
-      <Info className="h-4 w-4 text-brass-600" />
-      <AlertDescription className="text-ink-700">
+    <Alert className={`rounded-card bg-paper border-line ${className}`}>
+      <Info className="h-4 w-4 text-gold-ink" />
+      <AlertDescription className="text-ink">
         <span className="font-semibold">Below MOQ:</span> {message}
       </AlertDescription>
     </Alert>
@@ -195,14 +195,14 @@ export const CartStockSummary: React.FC<CartStockSummaryProps> = ({
   const hasCritical = outOfStockCount > 0 || insufficientStockCount > 0;
   const icon = hasCritical ? XCircle : AlertTriangle;
   const IconComponent = icon;
-  const color = hasCritical ? 'text-red-700' : 'text-amber-800';
-  const bgColor = hasCritical ? 'bg-red-50' : 'bg-amber-50';
-  const borderColor = hasCritical ? 'border-red-200' : 'border-amber-200';
+  const color = hasCritical ? 'text-bad' : 'text-[#7A4E0C]';
+  const bgColor = hasCritical ? 'bg-[#F6E1DC]' : 'bg-[#FBEFD5]';
+  const borderColor = hasCritical ? 'border-bad/30' : 'border-low/30';
 
   return (
     <Alert 
       variant={hasCritical ? 'destructive' : 'default'}
-      className={`rounded-xl ${bgColor} ${borderColor} ${className}`}
+      className={`rounded-card ${bgColor} ${borderColor} ${className}`}
     >
       <IconComponent className={`h-4 w-4 ${color}`} />
       <AlertDescription className={color}>
@@ -241,19 +241,19 @@ export const StockBadge: React.FC<StockBadgeProps> = ({
   const config = {
     out: {
       label: 'Out of Stock',
-      classes: 'bg-red-50 text-red-700 border border-red-200',
+      classes: 'bg-[#F6E1DC] text-bad border border-bad/30',
     },
     insufficient: {
       label: 'Insufficient',
-      classes: 'bg-amber-50 text-amber-800 border border-amber-200',
+      classes: 'bg-[#FBEFD5] text-[#7A4E0C] border border-low/30',
     },
     low: {
       label: 'Low Stock',
-      classes: 'bg-amber-50 text-amber-700 border border-amber-100',
+      classes: 'bg-[#FBEFD5] text-[#7A4E0C] border border-low/30',
     },
     healthy: {
       label: 'In Stock',
-      classes: 'bg-emerald-50 text-emerald-700 border border-emerald-100',
+      classes: 'bg-[#E3F1EA] text-[#1B5A3F] border border-ok/30',
     },
   };
 

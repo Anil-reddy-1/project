@@ -20,15 +20,15 @@ import {
 } from '../../utils/productUtils';
 
 const STOCK_CHIP_STYLES: Record<string, string> = {
-  healthy: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-  low: 'bg-amber-50 text-amber-800 border-amber-200',
-  out: 'bg-red-50 text-red-700 border-red-200',
+  healthy: 'bg-[#E3F1EA] text-[#1B5A3F] border-ok/30',
+  low: 'bg-[#FBEFD5] text-[#7A4E0C] border-low/30',
+  out: 'bg-[#F6E1DC] text-bad border-bad/30',
 };
 
 const STOCK_DOT_STYLES: Record<string, string> = {
-  healthy: 'bg-emerald-500',
-  low: 'bg-amber-500',
-  out: 'bg-red-500',
+  healthy: 'bg-ok',
+  low: 'bg-low',
+  out: 'bg-bad',
 };
 
 export function ProductDetails() {
@@ -196,7 +196,7 @@ export function ProductDetails() {
                 <h1 className="font-display text-3xl sm:text-4xl lg:text-[2.75rem] font-medium tracking-tight text-ink leading-[1.1] break-words">
                   {product.name}
                 </h1>
-                <p className="text-xs text-stone-500 mt-3 tracking-wide">SKU {product.sku}</p>
+                <p className="text-xs text-ink-2 mt-3 tracking-wide">SKU {product.sku}</p>
               </div>
             </div>
 
@@ -206,20 +206,20 @@ export function ProductDetails() {
                 <span className="shop-price text-4xl sm:text-[2.75rem] leading-none">
                   {formatPrice(product.sellingPrice ?? product.price)}
                 </span>
-                <span className="text-base text-stone-500">/ {product.unit}</span>
+                <span className="text-base text-ink-2">/ {product.unit}</span>
                 {product.displayPrice && product.displayPrice > (product.sellingPrice ?? product.price) && (
-                  <span className="text-lg text-stone-400 line-through tabular-nums">
+                  <span className="text-lg text-ink-3 line-through tabular-nums">
                     {formatPrice(product.displayPrice)}
                   </span>
                 )}
                 {product.discountPercent && product.discountPercent > 0 && (
-                  <span className="self-center px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-ivory-50 bg-ink rounded-full">
+                  <span className="self-center px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-paper bg-forest rounded-full">
                     {Math.round(product.discountPercent)}% off
                   </span>
                 )}
               </div>
               {product.discountAmount && product.discountAmount > 0 && (
-                <p className="text-sm text-emerald-700 font-medium">
+                <p className="text-sm text-[#1B5A3F] font-medium">
                   You save {formatPrice(product.discountAmount)}
                 </p>
               )}
@@ -229,13 +229,13 @@ export function ProductDetails() {
             <div className="flex flex-wrap items-center gap-3">
               <span
                 className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-xs font-semibold ${
-                  STOCK_CHIP_STYLES[stockKey] ?? 'bg-ivory-50 text-ink-700 border-ivory-300'
+                  STOCK_CHIP_STYLES[stockKey] ?? 'bg-paper text-ink border-line'
                 }`}
               >
-                <span className={`w-1.5 h-1.5 rounded-full ${STOCK_DOT_STYLES[stockKey] ?? 'bg-stone-400'}`} />
+                <span className={`w-1.5 h-1.5 rounded-full ${STOCK_DOT_STYLES[stockKey] ?? 'bg-ink-3'}`} />
                 {getStockStatusLabel(stockKey)}
               </span>
-              <span className="text-sm text-stone-500">
+              <span className="text-sm text-ink-2">
                 <span className="font-semibold text-ink tabular-nums">{formatNumber(product.quantity)}</span>{' '}
                 {product.unit} available
               </span>
@@ -249,7 +249,7 @@ export function ProductDetails() {
                 <h3 className="shop-heading mb-3">
                   Description
                 </h3>
-                <p className="text-[15px] text-ink-700 leading-relaxed whitespace-pre-wrap">
+                <p className="text-[15px] text-ink leading-relaxed whitespace-pre-wrap">
                   {product.description}
                 </p>
               </div>
@@ -260,29 +260,29 @@ export function ProductDetails() {
               <h3 className="shop-heading mb-4">
                 Product details
               </h3>
-              <dl className="grid grid-cols-1 min-[420px]:grid-cols-2 border-t border-ivory-200 text-sm">
-                <div className="flex items-baseline justify-between gap-3 py-3 border-b border-ivory-200 min-[420px]:pr-6">
-                  <dt className="text-stone-500">Min stock</dt>
+              <dl className="grid grid-cols-1 min-[420px]:grid-cols-2 border-t border-line text-sm">
+                <div className="flex items-baseline justify-between gap-3 py-3 border-b border-line min-[420px]:pr-6">
+                  <dt className="text-ink-2">Min stock</dt>
                   <dd className="font-medium text-ink tabular-nums text-right">
                     {formatNumber(product.minStock)} {product.unit}
                   </dd>
                 </div>
                 {product.maxStock && (
-                  <div className="flex items-baseline justify-between gap-3 py-3 border-b border-ivory-200 min-[420px]:pl-6 min-[420px]:border-l">
-                    <dt className="text-stone-500">Max stock</dt>
+                  <div className="flex items-baseline justify-between gap-3 py-3 border-b border-line min-[420px]:pl-6 min-[420px]:border-l">
+                    <dt className="text-ink-2">Max stock</dt>
                     <dd className="font-medium text-ink tabular-nums text-right">
                       {formatNumber(product.maxStock)} {product.unit}
                     </dd>
                   </div>
                 )}
-                <div className={`flex items-baseline justify-between gap-3 py-3 border-b border-ivory-200 ${product.maxStock ? 'min-[420px]:pr-6' : 'min-[420px]:pl-6 min-[420px]:border-l'}`}>
-                  <dt className="text-stone-500">Min order</dt>
+                <div className={`flex items-baseline justify-between gap-3 py-3 border-b border-line ${product.maxStock ? 'min-[420px]:pr-6' : 'min-[420px]:pl-6 min-[420px]:border-l'}`}>
+                  <dt className="text-ink-2">Min order</dt>
                   <dd className="font-medium text-ink tabular-nums text-right">
                     {product.minOrderQuantity} {product.unit}
                   </dd>
                 </div>
-                <div className={`flex items-baseline justify-between gap-3 py-3 border-b border-ivory-200 ${product.maxStock ? 'min-[420px]:pl-6 min-[420px]:border-l' : 'min-[420px]:pr-6'}`}>
-                  <dt className="text-stone-500">Unit</dt>
+                <div className={`flex items-baseline justify-between gap-3 py-3 border-b border-line ${product.maxStock ? 'min-[420px]:pl-6 min-[420px]:border-l' : 'min-[420px]:pr-6'}`}>
+                  <dt className="text-ink-2">Unit</dt>
                   <dd className="font-medium text-ink text-right">
                     {product.unit}
                   </dd>
@@ -292,15 +292,15 @@ export function ProductDetails() {
 
             {/* Minimum Order Quantity Warning */}
             {product.minOrderQuantity > 1 && (
-              <div className="bg-ivory-100 border border-ivory-300 rounded-2xl p-4 sm:p-5 flex gap-3.5">
-                <div className="w-9 h-9 rounded-full bg-white border border-ivory-300 flex items-center justify-center shrink-0">
-                  <Package className="w-4 h-4 text-brass-600" />
+              <div className="bg-sunk border border-line rounded-card p-4 sm:p-5 flex gap-3.5">
+                <div className="w-9 h-9 rounded-full bg-surface border border-line flex items-center justify-center shrink-0">
+                  <Package className="w-4 h-4 text-gold-ink" />
                 </div>
                 <div>
                   <p className="text-sm font-semibold text-ink">
                     Minimum order quantity
                   </p>
-                  <p className="text-sm text-stone-500 mt-0.5">
+                  <p className="text-sm text-ink-2 mt-0.5">
                     This product requires a minimum order of {product.minOrderQuantity}{' '}
                     {product.unit}.
                   </p>
@@ -313,17 +313,17 @@ export function ProductDetails() {
               {/* Quantity Selector */}
               {!isOutOfStock && (
                 <div>
-                  <label htmlFor="product-quantity" className="block text-[11px] font-semibold uppercase tracking-[0.2em] text-stone-500 mb-3">
+                  <label htmlFor="product-quantity" className="block text-[11px] font-semibold uppercase tracking-[0.2em] text-ink-2 mb-3">
                     Quantity
                   </label>
                   <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-                    <div className="inline-flex items-center h-11 rounded-full border border-ivory-300 bg-white overflow-hidden">
+                    <div className="inline-flex items-center h-11 rounded-full border border-line bg-surface overflow-hidden">
                       <button
                         type="button"
                         onClick={() => handleQuantityChange(quantity - 1)}
                         disabled={quantity <= 1}
                         aria-label="Decrease quantity"
-                        className="w-11 h-full flex items-center justify-center text-ink-700 hover:bg-ivory-100 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                        className="w-11 h-full flex items-center justify-center text-ink hover:bg-sunk disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                       >
                         <Minus className="w-4 h-4" />
                       </button>
@@ -334,26 +334,26 @@ export function ProductDetails() {
                         max={product.quantity}
                         value={quantity}
                         onChange={(e) => handleQuantityChange(parseInt(e.target.value) || 1)}
-                        className="w-16 h-full text-center bg-transparent text-ink font-semibold tabular-nums border-x border-ivory-200 focus:outline-none focus:bg-ivory-50"
+                        className="w-16 h-full text-center bg-transparent text-ink font-semibold tabular-nums border-x border-line focus:outline-none focus:bg-paper"
                       />
                       <button
                         type="button"
                         onClick={() => handleQuantityChange(quantity + 1)}
                         disabled={quantity >= product.quantity}
                         aria-label="Increase quantity"
-                        className="w-11 h-full flex items-center justify-center text-ink-700 hover:bg-ivory-100 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                        className="w-11 h-full flex items-center justify-center text-ink hover:bg-sunk disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                       >
                         <Plus className="w-4 h-4" />
                       </button>
                     </div>
-                    <span className="text-sm text-stone-500">
-                      {product.unit} <span className="text-stone-400">(max {formatNumber(product.quantity)})</span>
+                    <span className="text-sm text-ink-2">
+                      {product.unit} <span className="text-ink-3">(max {formatNumber(product.quantity)})</span>
                     </span>
                   </div>
 
                   {/* Below MOQ Warning */}
                   {isBelowMOQ && (
-                    <div className="mt-3 flex items-start gap-2 text-sm text-amber-800">
+                    <div className="mt-3 flex items-start gap-2 text-sm text-[#7A4E0C]">
                       <AlertCircle className="w-4 h-4 mt-0.5 flex-shrink-0" />
                       <p>
                         You selected {quantity} {product.unit}, which is below the minimum
@@ -366,15 +366,15 @@ export function ProductDetails() {
 
               {/* Cart Status Info */}
               {productIsInCart && cartQuantity > 0 && (
-                <div className="bg-emerald-50/70 border border-emerald-100 rounded-xl px-4 py-3 flex items-center gap-3">
-                  <div className="flex items-center justify-center w-8 h-8 rounded-full bg-white border border-emerald-200 shrink-0">
-                    <Check className="w-4 h-4 text-emerald-700" />
+                <div className="bg-[#E3F1EA]/70 border border-ok/30 rounded-card px-4 py-3 flex items-center gap-3">
+                  <div className="flex items-center justify-center w-8 h-8 rounded-full bg-surface border border-ok/30 shrink-0">
+                    <Check className="w-4 h-4 text-[#1B5A3F]" />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-semibold text-emerald-800">
+                    <p className="text-sm font-semibold text-[#1B5A3F]">
                       Already in your cart
                     </p>
-                    <p className="text-sm text-emerald-700">
+                    <p className="text-sm text-[#1B5A3F]">
                       You have {cartQuantity} {product.unit} in your cart
                     </p>
                   </div>
@@ -383,11 +383,11 @@ export function ProductDetails() {
 
               {/* Success Feedback */}
               {showAddedFeedback && (
-                <div className="bg-emerald-50/70 border border-emerald-100 rounded-xl px-4 py-3 flex items-center gap-3 animate-in fade-in slide-in-from-top-2 duration-300" role="status">
-                  <div className="flex items-center justify-center w-8 h-8 rounded-full bg-white border border-emerald-200 shrink-0">
-                    <Check className="w-4 h-4 text-emerald-700" />
+                <div className="bg-[#E3F1EA]/70 border border-ok/30 rounded-card px-4 py-3 flex items-center gap-3 animate-in fade-in slide-in-from-top-2 duration-300" role="status">
+                  <div className="flex items-center justify-center w-8 h-8 rounded-full bg-surface border border-ok/30 shrink-0">
+                    <Check className="w-4 h-4 text-[#1B5A3F]" />
                   </div>
-                  <p className="text-sm font-semibold text-emerald-800">
+                  <p className="text-sm font-semibold text-[#1B5A3F]">
                     Added {quantity} {product.unit} to cart
                   </p>
                 </div>
@@ -451,7 +451,7 @@ export function ProductDetails() {
                 >
                   <Heart
                     className={`w-5 h-5 ${
-                      isInWishlist ? 'fill-brass text-brass' : ''
+                      isInWishlist ? 'fill-gold text-gold-ink' : ''
                     }`}
                   />
                   <span className="min-[420px]:hidden">{isInWishlist ? 'Remove from wishlist' : 'Add to wishlist'}</span>
@@ -460,11 +460,11 @@ export function ProductDetails() {
 
               {/* Out of Stock Notice */}
               {isOutOfStock && (
-                <div className="bg-red-50/70 border border-red-100 rounded-xl px-4 py-3">
-                  <p className="text-sm font-semibold text-red-800">
+                <div className="bg-[#F6E1DC]/70 border border-bad/30 rounded-card px-4 py-3">
+                  <p className="text-sm font-semibold text-[#8F2F22]">
                     This product is currently out of stock.
                   </p>
-                  <p className="text-sm text-red-700 mt-0.5">
+                  <p className="text-sm text-bad mt-0.5">
                     Please check back later or contact us for availability.
                   </p>
                 </div>
