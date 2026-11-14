@@ -6,7 +6,6 @@ import { SocketProvider } from "./context/SocketContext";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { ProtectedRoute } from "./components/ProtectedRoute";
 import { RoleBasedHome } from "./components/RoleBasedHome";
-import { ToastDemo } from "./components/ToastDemo";
 import { Login } from "./pages/Login";
 import { Signup } from "./pages/Signup";
 import { ForgotPassword } from "./pages/ForgotPassword";
@@ -404,9 +403,6 @@ function App() {
               </ProtectedRoute>
             }
           />
-
-          {/* Toast Demo - Can be removed after integration */}
-          <Route path="/toast-demo" element={<ToastDemo />} />
 
             {/* Fallback */}
             <Route path="*" element={<Navigate to="/" replace />} />
