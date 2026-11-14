@@ -31,6 +31,7 @@ export function Products() {
     sortBy: 'created_at',
     sortOrder: 'DESC',
     categoryTags: urlCategory ? [urlCategory] : undefined,
+    search: urlSearch || undefined,
   });
   const [searchQuery, setSearchQuery] = useState(urlSearch);
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
@@ -321,7 +322,7 @@ export function Products() {
         {error && <ErrorState message={error} onRetry={() => fetchProducts(filters)} />}
 
         {/* Products Grid/List */}
-        {visibleProducts.length === 0 && !loading ? (
+        {products.length === 0 && !loading && !error ? (
           <div className="shop-card px-6 py-16 sm:py-20 text-center">
             <div className="w-14 h-14 mx-auto rounded-full border border-line bg-paper flex items-center justify-center mb-5">
               <PackageSearch className="w-6 h-6 text-ink-3" />
@@ -335,6 +336,11 @@ export function Products() {
           </div>
         ) : (
           <>
+            {visibleProducts.length === 0 && products.length > 0 && !loading && (
+              <p role="status" className="rounded-card border border-line bg-surface px-5 py-6 text-center text-sm text-ink-2">
+                Every item on this page is out of stock. Go to another page, or clear the filter to see them.
+              </p>
+            )}
             <div
               className={
                 viewMode === 'grid'

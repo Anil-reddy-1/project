@@ -390,7 +390,7 @@ export function DeliveryDetails() {
 
         <div className="grid lg:grid-cols-3 gap-6">
           {/* Left Column - Info */}
-          <div className="lg:col-span-2 space-y-6">
+          <div className="lg:col-span-2 min-w-0 space-y-6">
             {/* Customer Information */}
             <Card>
               <div className="p-5 border-b border-line">
@@ -432,7 +432,7 @@ export function DeliveryDetails() {
             {/* Delivery Address */}
             <Card>
               <div className="p-5 border-b border-line">
-                <div className="flex items-center justify-between">
+                <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="flex items-center gap-3">
                     <div className="w-10 h-10 rounded-card bg-[#E3F1EA] flex items-center justify-center">
                       <MapPin className="w-5 h-5 text-ok" />
@@ -441,7 +441,7 @@ export function DeliveryDetails() {
                       Delivery Address
                     </h2>
                   </div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     {hasCoordinates && (
                       <a
                         href={mapsCoordinatesUrl}
@@ -577,7 +577,7 @@ export function DeliveryDetails() {
           </div>
 
           {/* Right Column - Actions & Timeline */}
-          <div className="lg:col-span-1 space-y-6">
+          <div className="lg:col-span-1 min-w-0 space-y-6">
             {/* Amount to Collect / Payment Info Card */}
             <Card className="overflow-hidden border border-line shadow-sm">
               {(() => {

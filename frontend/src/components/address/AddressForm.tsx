@@ -33,8 +33,8 @@ interface AddressFormProps {
 
 // Storefront ("classic & modern") field styling — merged over the ui primitives via cn/twMerge
 const FIELD =
-  "h-11 rounded-card border-line bg-surface px-4 text-ink placeholder:text-ink-3 focus-visible:ring-2 focus-visible:ring-gold-tint focus-visible:ring-offset-0 focus-visible:border-line focus:ring-2 focus:ring-gold-tint focus:ring-offset-0";
-const FIELD_ERROR = "border-bad/30 focus-visible:border-bad/30";
+  "h-11 rounded-card border-line bg-surface px-4 text-ink placeholder:text-ink-3 focus-visible:ring-2 focus-visible:ring-forest/30 focus-visible:ring-offset-0 focus-visible:border-line focus:ring-2 focus:ring-forest/30 focus:ring-offset-0";
+const FIELD_ERROR = "border-bad focus-visible:border-bad";
 const LABEL = "text-[13px] font-medium text-ink";
 const ERROR_TEXT = "text-xs font-medium text-bad";
 const HINT = "text-xs text-ink-2";

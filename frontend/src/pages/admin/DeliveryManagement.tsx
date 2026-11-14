@@ -107,6 +107,7 @@ export function DeliveryManagement() {
   const columns = [
     {
       key: 'deliveryId',
+      priority: 'high' as const,
       label: 'NUMBER',
       render: (delivery: Delivery) => (
         <div className="font-mono text-sm font-medium text-ink">{delivery.deliveryId}</div>
@@ -136,6 +137,7 @@ export function DeliveryManagement() {
     },
     {
       key: 'customer',
+      priority: 'high' as const,
       label: 'CARRIED PACKAGES',
       render: (delivery: Delivery) => (
         <div className="text-sm">
@@ -146,6 +148,7 @@ export function DeliveryManagement() {
     },
     {
       key: 'partner',
+      priority: 'high' as const,
       label: 'ASSIGNED DRIVER OR COURIER OP',
       render: (delivery: Delivery) => (
         <div className="flex items-center gap-2">

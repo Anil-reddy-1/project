@@ -230,7 +230,7 @@ export function Dashboard() {
               <Package className="w-4 h-4 text-ink-2" />
               Add Product
             </button>
-            <button className="h-10 sm:h-9 px-4 bg-forest hover:bg-forest-2 text-white text-sm font-semibold rounded-lg flex items-center justify-center gap-2 transition-all shadow-sm shadow-blue-200">
+            <button className="h-10 sm:h-9 px-4 bg-forest hover:bg-forest-2 text-white text-sm font-semibold rounded-lg flex items-center justify-center gap-2 transition-all shadow-sm ">
               <CheckCircle className="w-4 h-4" />
               Mark Payment
             </button>
@@ -246,7 +246,7 @@ export function Dashboard() {
                 key={i}
                 className={`bg-surface rounded-card border p-3 hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 sm:p-3.5 ${
                   metric.highlight
-                    ? 'border-low/30 shadow-amber-50/80 shadow-sm'
+                    ? 'border-low/30 shadow-sm'
                     : 'border-line shadow-sm'
                 }`}
               >
@@ -384,7 +384,7 @@ export function Dashboard() {
                         <p className="text-xs text-ink-2 leading-tight">{product.location}</p>
                       </div>
                       <StatusBadge status={product.status} variant={product.statusVariant} dot size="sm" />
-                      <button className="px-2.5 py-1 bg-forest hover:bg-forest-2 text-white text-xs font-semibold rounded-lg transition-colors shrink-0 shadow-sm shadow-blue-200">
+                      <button className="px-2.5 py-1 bg-forest hover:bg-forest-2 text-white text-xs font-semibold rounded-lg transition-colors shrink-0 shadow-sm ">
                         Restock
                       </button>
                     </div>

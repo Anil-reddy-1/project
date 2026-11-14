@@ -36,6 +36,7 @@ import {
   listItemVariants,
 } from "../../utils/animations";
 import { usePageMeta } from "../../hooks/usePageMeta";
+import { ErrorState } from "../../components/ui/ErrorState";
 
 const STATUS_COLORS: Record<string, string> = {
   assigned: "bg-low",
@@ -62,7 +63,7 @@ export function DeliveryDashboard() {
   });
   const navigate = useNavigate();
   const { user } = useAuth();
-  const { deliveries, loading, loadDeliveries } = useDeliveries({
+  const { deliveries, loading, error, loadDeliveries } = useDeliveries({
     autoLoad: true,
   });
   const [greeting, setGreeting] = useState("Good day");
@@ -175,7 +176,7 @@ export function DeliveryDashboard() {
         <div className="relative overflow-hidden rounded-card bg-forest p-5 sm:p-8 text-gold-tint">
           <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full border border-gold/40" />
           <div className="relative z-10">
-            <p className="text-gold text-sm font-medium">{greeting}</p>
+            <p className="text-gold-tint text-sm font-medium">{greeting}</p>
             <h1 className="font-display text-3xl font-semibold mt-1 text-white">
               {user?.name || user?.email?.split("@")[0] || "Delivery Partner"}
             </h1>
@@ -210,12 +211,12 @@ export function DeliveryDashboard() {
         </div>
 
         {/* Today's progress + next stop */}
-        <section aria-label="Today's progress" className="space-y-4">
+        <section aria-label="Delivery progress" className="space-y-4">
           <div className="rounded-card border border-line bg-surface p-4">
             <div className="flex items-baseline justify-between">
-              <h2 className="font-display text-lg font-semibold text-ink">Today's progress</h2>
+              <h2 className="font-display text-lg font-semibold text-ink">Delivery progress</h2>
               <p className="font-mono text-sm tabular-nums text-ink-2">
-                {stats.successful} of {stats.total} done
+                {stats.successful} of {stats.total} completed (all time)
               </p>
             </div>
             <div
@@ -236,7 +237,11 @@ export function DeliveryDashboard() {
           {nextStop && (
             <div className="rounded-card border border-gold bg-surface p-4">
               <div className="flex items-center justify-between gap-2">
-                <StatusBadge status={nextStop.status} variant={nextStop.status === "accepted" ? "info" : undefined} />
+                <StatusBadge
+                  status={nextStop.status}
+                  label={nextStop.status === "accepted" ? "Accepted" : undefined}
+                  variant={nextStop.status === "accepted" ? "info" : undefined}
+                />
                 <span className="font-mono text-sm text-ink-2">
                   {nextStop.orderNumber ? `#${nextStop.orderNumber}` : `#${nextStop.id.slice(0, 8)}`}
                 </span>
@@ -375,7 +380,9 @@ export function DeliveryDashboard() {
             )}
           </div>
 
-          {pendingActions.length === 0 ? (
+          {error && deliveries.length === 0 ? (
+            <ErrorState message={error} onRetry={refreshAll} />
+          ) : pendingActions.length === 0 ? (
             <Card className="p-8 text-center">
               <div className="w-16 h-16 rounded-card bg-[#E3F1EA] flex items-center justify-center mx-auto mb-4">
                 <CheckCircle className="w-8 h-8 text-ok" />
@@ -428,6 +435,7 @@ export function DeliveryDashboard() {
                           ) : (
                             <StatusBadge
                               status={delivery.status}
+                              label={delivery.status === "accepted" ? "Accepted" : undefined}
                               variant={delivery.status === "accepted" ? "info" : undefined}
                             />
                           )}

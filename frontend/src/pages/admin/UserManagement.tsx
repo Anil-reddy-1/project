@@ -221,6 +221,7 @@ export function UserManagement() {
   const columns = [
     {
       key: 'name',
+      priority: 'high' as const,
       header: 'Associate',
       render: (user: User) => (
         <div className="flex items-center gap-3">
@@ -256,6 +257,7 @@ export function UserManagement() {
     },
     {
       key: 'role',
+      priority: 'high' as const,
       header: 'Role',
       render: (user: User) => (
         <span className="px-2.5 py-1 rounded-full bg-sunk text-ink-2 text-xs font-semibold border border-line">
@@ -265,6 +267,7 @@ export function UserManagement() {
     },
     {
       key: 'status',
+      priority: 'high' as const,
       header: 'Status',
       render: (user: User) => (
         <StatusBadge

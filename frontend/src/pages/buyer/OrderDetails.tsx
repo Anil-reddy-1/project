@@ -263,20 +263,20 @@ export function OrderDetails() {
           <section className="rounded-card bg-forest text-gold-tint overflow-hidden" aria-label="Delivery verification code">
             <div className="p-6 sm:p-7 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
               <div className="space-y-2 max-w-md">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-gold flex items-center gap-2">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-gold-tint flex items-center gap-2">
                   <KeyRound className="w-3.5 h-3.5" />
                   Delivery code
                 </p>
                 <h2 className="font-display text-2xl font-medium text-white">
                   {order.deliveryOtp && !otpExpired ? 'Share this code on delivery' : 'Your code needs refreshing'}
                 </h2>
-                <p className="text-sm text-ink-3 leading-relaxed">
+                <p className="text-sm text-gold-tint/85 leading-relaxed">
                   {order.deliveryOtp && !otpExpired
                     ? `Give this code to ${partnerName || 'your delivery partner'} only when your order is in your hands.`
                     : 'Your previous code has expired. Generate a new one before the delivery partner arrives.'}
                 </p>
                 {order.deliveryOtpExpiresAt && order.deliveryOtp && (
-                  <p className={`text-xs flex items-center gap-1.5 ${otpExpired ? 'text-bad' : 'text-ink-3'}`}>
+                  <p className={`text-xs flex items-center gap-1.5 ${otpExpired ? 'text-[#F6E1DC]' : 'text-gold-tint/85'}`}>
                     <Clock className="w-3.5 h-3.5" />
                     {otpExpired ? 'Expired' : 'Valid until'} {formatDateTime(order.deliveryOtpExpiresAt)}
                   </p>

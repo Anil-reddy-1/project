@@ -3,7 +3,7 @@
  * Complete cart functionality with persistent storage, invoice, save-for-later, and address management
  */
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ShoppingCart, Trash2 } from 'lucide-react';
@@ -47,6 +47,12 @@ export function Cart() {
   } = useCart();
 
   const [clearingCart, setClearingCart] = useState(false);
+
+  // The shared cart is loaded once per sign-in; re-sync it whenever the cart page opens.
+  useEffect(() => {
+    refreshCart();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // Calculate stock statistics
   const stockStats = useMemo(() => calculateStockStats(cartItems), [cartItems]);

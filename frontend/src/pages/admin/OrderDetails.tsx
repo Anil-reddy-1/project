@@ -172,8 +172,15 @@ export function OrderDetails() {
     );
   }
 
-  const statusConfig = ORDER_STATUS_CONFIG[order.orderStatus];
-  const paymentConfig = PAYMENT_STATUS_CONFIG[order.paymentStatus];
+  const statusConfig = ORDER_STATUS_CONFIG[order.orderStatus] ?? {
+                label: order.orderStatus || 'Unknown',
+                color: 'gray',
+                icon: ORDER_STATUS_CONFIG.pending.icon,
+              };
+  const paymentConfig = PAYMENT_STATUS_CONFIG[order.paymentStatus as keyof typeof PAYMENT_STATUS_CONFIG] ?? {
+                label: order.paymentStatus || 'Unknown',
+                color: 'gray',
+              };
   const StatusIcon = statusConfig.icon;
   
   const subtotal = order.items.reduce((sum, item) => sum + item.totalPrice, 0);

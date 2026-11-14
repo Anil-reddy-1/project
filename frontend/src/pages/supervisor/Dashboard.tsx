@@ -104,7 +104,7 @@ export function SupervisorDashboard() {
         <div className="relative overflow-hidden rounded-card bg-forest p-5 sm:p-8 text-gold-tint">
           <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full border border-gold/40" />
           <div className="relative z-10">
-            <p className="text-gold text-sm font-medium">{greeting}</p>
+            <p className="text-gold-tint text-sm font-medium">{greeting}</p>
             <h1 className="font-display text-3xl font-semibold mt-1 text-white">
               {user?.name || user?.email?.split("@")[0] || "Supervisor"}
             </h1>

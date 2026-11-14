@@ -246,6 +246,7 @@ export function DebtManagement() {
   const columns = [
     {
       key: 'ref',
+      priority: 'high' as const,
       label: 'REF',
       render: (debt: Debt) => (
         <div className="text-sm">
@@ -287,6 +288,7 @@ export function DebtManagement() {
     },
     {
       key: 'balance',
+      priority: 'high' as const,
       label: 'DUE/BALANCE',
       render: (debt: Debt) => (
         <div>
@@ -310,6 +312,7 @@ export function DebtManagement() {
     },
     {
       key: 'status',
+      priority: 'high' as const,
       label: 'STATUS',
       render: (debt: Debt) => {
         const { status, label } = getStatusBadgeProps(debt.status);

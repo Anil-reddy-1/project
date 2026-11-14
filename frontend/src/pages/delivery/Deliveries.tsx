@@ -21,6 +21,7 @@ import { formatDate } from '../../utils/date';
 import { isCashPendingReturn, type Delivery } from '../../services/delivery.service';
 import { usePageMeta } from "../../hooks/usePageMeta";
 import { colorClasses, statusBadgeVariant } from '../../lib/status';
+import { ErrorState } from '../../components/ui/ErrorState';
 
 // Delivered COD orders aren't successful until the supervisor confirms the cash handover
 const CASH_PENDING_CONFIG = { label: 'Pending · Return Cash', color: 'yellow', icon: Banknote };
@@ -45,7 +46,7 @@ export function Deliveries() {
   const navigate = useNavigate();
   const [statusFilter, setStatusFilter] = useState<string>('all');
   
-  const { deliveries, loading, loadDeliveries } = useDeliveries({
+  const { deliveries, loading, error, loadDeliveries } = useDeliveries({
     autoLoad: true,
   });
 
@@ -95,6 +96,15 @@ export function Deliveries() {
             ))}
           </div>
         </div>
+      </DashboardLayout>
+    );
+  }
+
+  // Failed to load: show a retry, not a misleading empty list
+  if (error && deliveries.length === 0) {
+    return (
+      <DashboardLayout title="My Deliveries" subtitle="Manage your delivery assignments">
+        <ErrorState message={error} onRetry={() => loadDeliveries()} />
       </DashboardLayout>
     );
   }
@@ -270,7 +280,7 @@ export function Deliveries() {
             {filteredDeliveries.map((delivery) => {
               const statusConfig = isCashPendingReturn(delivery)
                 ? CASH_PENDING_CONFIG
-                : DELIVERY_STATUS_CONFIG[delivery.status];
+                : DELIVERY_STATUS_CONFIG[delivery.status] ?? DELIVERY_STATUS_CONFIG.pending;
               const StatusIcon = statusConfig.icon;
               
               return (

@@ -130,7 +130,9 @@ export function NotificationBell() {
       {/* Bell Button */}
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="relative p-2 rounded-lg hover:bg-sunk transition-colors"
+        aria-label={`Notifications${unreadCount > 0 ? `, ${unreadCount} unread` : ''}`}
+        aria-expanded={isOpen}
+        className="relative grid h-11 w-11 place-items-center rounded-ctl hover:bg-sunk transition-colors"
       >
         <Bell className="w-5 h-5 text-ink-2" />
         {unreadCount > 0 && (
@@ -148,7 +150,7 @@ export function NotificationBell() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
             transition={{ duration: 0.2 }}
-            className="absolute right-0 mt-2 w-96 bg-surface rounded-card shadow-2xl border border-line overflow-hidden z-50"
+            className="fixed inset-x-3 top-[4.25rem] sm:absolute sm:inset-x-auto sm:right-0 sm:top-auto sm:mt-2 sm:w-96 bg-surface rounded-card shadow-soft border border-line overflow-hidden z-50"
           >
             {/* Header */}
             <div className="p-4 border-b border-line flex items-center justify-between bg-paper">

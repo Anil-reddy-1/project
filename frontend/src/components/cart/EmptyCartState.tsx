@@ -24,7 +24,7 @@ export function EmptyCartState({
   return (
     <div className="flex flex-col items-center justify-center py-12 sm:py-16 px-4 text-center">
       {/* Icon */}
-      <div className="mb-7 w-20 h-20 rounded-full bg-surface border border-line flex items-center justify-center ring-1 ring-gold-tint ring-offset-4 ring-offset-ivory">
+      <div className="mb-7 w-20 h-20 rounded-full bg-surface border border-line flex items-center justify-center ring-1 ring-gold-tint ring-offset-4 ring-offset-paper">
         <ShoppingCart className="w-8 h-8 text-ink" strokeWidth={1.25} />
       </div>
 

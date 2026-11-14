@@ -11,6 +11,7 @@ import { addressService } from "../../services/address.service";
 import { showToast } from "../../utils/toast";
 import type { Address, AddressFormData } from "../../types/address.types";
 import { usePageMeta } from '../../hooks/usePageMeta';
+import { ErrorState } from "../../components/ui/ErrorState";
 
 export function Addresses() {
   usePageMeta({
@@ -35,14 +36,18 @@ export function Addresses() {
   /**
    * Load addresses from API
    */
+  const [loadFailed, setLoadFailed] = useState(false);
+
   const loadAddresses = async () => {
     try {
       setIsLoading(true);
+      setLoadFailed(false);
       const response = await addressService.getAddresses();
       setAddresses(response.data.addresses);
     } catch (error: any) {
       console.error("Error loading addresses:", error);
       showToast.error(error.message || "Failed to load addresses");
+      setLoadFailed(true);
     } finally {
       setIsLoading(false);
     }
@@ -155,6 +160,15 @@ export function Addresses() {
   const handleCancelAddForm = () => {
     setShowAddForm(false);
   };
+
+  // Failed to load: retry instead of a misleading empty list
+  if (loadFailed && addresses.length === 0 && !isLoading) {
+    return (
+      <DashboardLayout title="Store" subtitle="Addresses">
+        <ErrorState message="We could not load your addresses." onRetry={loadAddresses} />
+      </DashboardLayout>
+    );
+  }
 
   // Loading state
   if (isLoading) {

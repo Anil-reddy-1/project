@@ -242,6 +242,7 @@ export function RoleManagement() {
   const columns = [
     {
       key: 'name',
+      priority: 'high' as const,
       label: 'Role Name',
       render: (role: Role) => (
         <div className="flex items-center gap-3">
@@ -274,6 +275,7 @@ export function RoleManagement() {
     },
     {
       key: 'status',
+      priority: 'high' as const,
       label: 'Status',
       render: (_role: Role) => <StatusBadge status="active" label="Active" />,
     },

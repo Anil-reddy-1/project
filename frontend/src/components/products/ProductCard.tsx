@@ -193,7 +193,7 @@ export function ProductCard({
               type="button"
               onClick={handleAddToCart}
               disabled={isOutOfStock || isCartLoading || !onAddToCart}
-              className={`${showRemoveButton ? 'flex-1' : 'w-full'} flex h-11 items-center justify-center gap-1.5 rounded-ctl px-4 text-sm font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-forest/40 ${
+              className={`${showRemoveButton ? 'flex-1' : 'w-full'} flex h-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-ctl px-2 text-sm font-semibold transition-colors sm:px-4 focus:outline-none focus-visible:ring-2 focus-visible:ring-forest/40 ${
                 isOutOfStock || isCartLoading || !onAddToCart
                   ? 'cursor-not-allowed bg-sunk text-ink-3'
                   : 'bg-forest text-white hover:bg-forest-2'

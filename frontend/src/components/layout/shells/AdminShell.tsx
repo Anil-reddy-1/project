@@ -16,7 +16,7 @@ export function AdminShell({ children, title, subtitle }: ShellProps) {
       <Sidebar open={open} onClose={() => setOpen(false)} />
       <div className="flex min-h-screen flex-col lg:pl-64">
         <Header title={title} subtitle={subtitle} onMenuClick={() => setOpen(true)} />
-        <main className="flex-1 px-3 pb-8 pt-16 sm:px-5 lg:px-6">
+        <main className="flex-1 px-4 pb-8 pt-16 sm:px-5 lg:px-6">
           <div className="admin-page-enter mx-auto w-full max-w-[1400px] py-6">{children}</div>
         </main>
       </div>

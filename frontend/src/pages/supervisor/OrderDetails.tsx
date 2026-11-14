@@ -331,7 +331,7 @@ export function SupervisorOrderDetails() {
               <Button
                 onClick={handlePrepare}
                 disabled={actionLoading}
-                className="bg-low hover:from-low hover:to-low text-white border-0"
+                className="bg-low hover:bg-low/90 text-white border-0"
               >
                 <Clock className="w-4 h-4 mr-2" />
                 {actionLoading ? "Processing..." : "Start Preparing"}
@@ -343,7 +343,7 @@ export function SupervisorOrderDetails() {
               <Button
                 onClick={handlePack}
                 disabled={actionLoading}
-                className="bg-ok hover:from-ok hover:to-ok text-white border-0"
+                className="bg-ok hover:bg-ok/90 text-white border-0"
               >
                 <PackageCheck className="w-4 h-4 mr-2" />
                 {actionLoading ? "Packing..." : "Mark as Packed"}
@@ -598,7 +598,7 @@ export function SupervisorOrderDetails() {
               <Button
                 onClick={handleCompleteOrder}
                 disabled={actionLoading || (cashPending && !cashReceived)}
-                className="mt-4 w-full sm:w-auto bg-ok hover:from-ok hover:to-ok text-white border-0"
+                className="mt-4 w-full sm:w-auto bg-ok hover:bg-ok/90 text-white border-0"
               >
                 <BadgeCheck className="w-4 h-4 mr-2" />
                 {actionLoading ? "Completing..." : "Mark Order as Complete"}

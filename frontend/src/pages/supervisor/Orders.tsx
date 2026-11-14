@@ -28,6 +28,7 @@ import {
 import { supervisorService } from "../../services/supervisor.service";
 import toast from "react-hot-toast";
 import { usePageMeta } from "../../hooks/usePageMeta";
+import { ErrorState } from "../../components/ui/ErrorState";
 
 const STATUS_OPTIONS = [
   { value: "", label: "All Statuses" },
@@ -71,9 +72,12 @@ export function SupervisorOrders() {
   const [cashPendingLoading, setCashPendingLoading] = useState(false);
   const [confirmingId, setConfirmingId] = useState<string | null>(null);
 
+  const [loadFailed, setLoadFailed] = useState(false);
+
   const loadOrders = async () => {
     try {
       setLoading(true);
+      setLoadFailed(false);
       const params: any = { page, limit };
       if (statusFilter) params.status = statusFilter;
       if (searchQuery) params.search = searchQuery;
@@ -91,6 +95,7 @@ export function SupervisorOrders() {
     } catch (err) {
       console.error("Failed to load orders:", err);
       toast.error("Failed to load orders");
+      setLoadFailed(true);
     } finally {
       setLoading(false);
     }
@@ -146,6 +151,14 @@ export function SupervisorOrders() {
   };
 
   const totalPages = Math.ceil(total / limit);
+
+  if (loadFailed && orders.length === 0) {
+    return (
+      <DashboardLayout title="Orders" subtitle="Manage and prepare orders">
+        <ErrorState message="We could not load orders." onRetry={loadOrders} />
+      </DashboardLayout>
+    );
+  }
 
   return (
     <DashboardLayout title="Orders" subtitle="Manage and prepare orders">
@@ -246,7 +259,7 @@ export function SupervisorOrders() {
                           size="sm"
                           disabled={confirmingId === order.id}
                           onClick={() => handleConfirmCashHandover(order.id)}
-                          className="bg-ok hover:from-ok hover:to-ok border-0"
+                          className="bg-ok hover:bg-ok/90 border-0"
                         >
                           {confirmingId === order.id ? "Completing..." : "Cash Received · Mark Complete"}
                         </Button>

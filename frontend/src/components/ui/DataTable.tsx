@@ -64,9 +64,13 @@ export function DataTable<T>({
   const cell = (item: T, column: Column<T>) =>
     column.render ? column.render(item) : String((item as Record<string, unknown>)[column.key] || '—');
 
-  const flagged = columns.filter((c) => c.priority === 'high');
-  const cardColumns = flagged.length > 0 ? flagged : columns.slice(0, 3);
-  const hasHidden = cardColumns.length < columns.length;
+  // A column keyed "select" holds interactive content (a checkbox). On phone cards it is rendered
+  // beside the card, never inside the tappable area, and it is not repeated in the details drawer.
+  const selectCol = columns.find((c) => c.key === 'select');
+  const dataCols = columns.filter((c) => c.key !== 'select');
+  const flagged = dataCols.filter((c) => c.priority === 'high');
+  const cardColumns = flagged.length > 0 ? flagged : dataCols.slice(0, 3);
+  const hasHidden = cardColumns.length < dataCols.length;
 
   if (error) {
     return <ErrorState message={typeof error === 'string' ? error : undefined} onRetry={onRetry} />;
@@ -99,50 +103,40 @@ export function DataTable<T>({
         {data.map((item, rowIdx) => {
           const key = getKey(item, rowIdx);
           const isSelected = selectedRows.has(key);
+          const frame = `min-w-0 flex-1 rounded-card border p-3 text-left ${
+            isSelected ? 'border-forest bg-forest-tint' : 'border-line bg-surface'
+          }`;
           const body = (
-            <>
-              {selectable && (
+            <dl className="space-y-1.5">
+              {cardColumns.map((column, i) => (
+                <div key={column.key} className={i === 0 ? '' : 'flex items-baseline justify-between gap-3'}>
+                  {i !== 0 && <dt className="shrink-0 text-xs text-ink-3">{headerText(column)}</dt>}
+                  <dd className={`min-w-0 text-sm text-ink ${i === 0 ? 'font-semibold' : 'text-right'}`}>
+                    {cell(item, column)}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          );
+          return (
+            <li key={key} className="flex items-start gap-2">
+              {selectable ? (
                 <input
                   type="checkbox"
                   aria-label="Select row"
                   checked={isSelected}
                   onChange={() => onSelectRow?.(key)}
-                  onClick={(e) => e.stopPropagation()}
-                  className="mt-1 h-5 w-5 shrink-0 cursor-pointer accent-forest"
+                  className="mt-4 h-5 w-5 shrink-0 cursor-pointer accent-forest"
                 />
-              )}
-              <dl className="min-w-0 flex-1 space-y-1.5">
-                {cardColumns.map((column, i) => (
-                  <div key={column.key} className={i === 0 ? '' : 'flex items-baseline justify-between gap-3'}>
-                    {i !== 0 && <dt className="shrink-0 text-xs text-ink-3">{headerText(column)}</dt>}
-                    <dd className={`min-w-0 text-sm text-ink ${i === 0 ? 'font-semibold' : 'text-right'}`}>
-                      {cell(item, column)}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-            </>
-          );
-          return (
-            <li key={key}>
+              ) : selectCol ? (
+                <div className="mt-3 shrink-0">{cell(item, selectCol)}</div>
+              ) : null}
               {tappable ? (
-                <button
-                  type="button"
-                  onClick={() => openRow(item)}
-                  className={`flex w-full items-start gap-3 rounded-card border p-3 text-left ${
-                    isSelected ? 'border-forest bg-forest-tint' : 'border-line bg-surface'
-                  }`}
-                >
+                <button type="button" onClick={() => openRow(item)} className={frame}>
                   {body}
                 </button>
               ) : (
-                <div
-                  className={`flex items-start gap-3 rounded-card border p-3 ${
-                    isSelected ? 'border-forest bg-forest-tint' : 'border-line bg-surface'
-                  }`}
-                >
-                  {body}
-                </div>
+                <div className={frame}>{body}</div>
               )}
             </li>
           );
@@ -217,7 +211,7 @@ export function DataTable<T>({
       <Drawer open={detail !== null} onOpenChange={(o) => !o && setDetail(null)} title="Details" side="bottom">
         {detail !== null && (
           <dl className="space-y-3">
-            {columns.map((column) => (
+            {dataCols.map((column) => (
               <div key={column.key} className="flex items-baseline justify-between gap-4 border-b border-line pb-2 last:border-0">
                 <dt className="shrink-0 text-xs text-ink-3">{headerText(column)}</dt>
                 <dd className="min-w-0 text-right text-sm text-ink">{cell(detail, column)}</dd>

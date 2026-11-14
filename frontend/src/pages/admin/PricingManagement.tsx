@@ -334,6 +334,7 @@ export function PricingManagement() {
     },
     {
       key: 'product',
+      priority: 'high' as const,
       label: 'PRODUCT',
       render: (item: PriceData) => (
         <div>
@@ -373,6 +374,7 @@ export function PricingManagement() {
     },
     {
       key: 'selling',
+      priority: 'high' as const,
       label: 'SELLING PRICE',
       render: (item: PriceData) => (
         <div>
@@ -387,6 +389,7 @@ export function PricingManagement() {
     },
     {
       key: 'margin',
+      priority: 'high' as const,
       label: 'MARGIN / PROFIT',
       render: (item: PriceData) => (
         <div>

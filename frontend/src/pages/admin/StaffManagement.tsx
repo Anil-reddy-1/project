@@ -194,6 +194,7 @@ export function StaffManagement() {
   const columns = [
     {
       key: 'name',
+      priority: 'high' as const,
       label: 'Staff Member',
       render: (s: Staff) => (
         <div className="flex items-center gap-3">
@@ -209,6 +210,7 @@ export function StaffManagement() {
     },
     {
       key: 'role',
+      priority: 'high' as const,
       label: 'Role & Department',
       render: (s: Staff) => {
         const displayRole = s.role === 'delivery_partner' ? 'Delivery Partner' : s.role ? s.role.charAt(0).toUpperCase() + s.role.slice(1) : '';
@@ -243,6 +245,7 @@ export function StaffManagement() {
     },
     {
       key: 'status',
+      priority: 'high' as const,
       label: 'Status',
       render: (s: Staff) => (
         <StatusBadge

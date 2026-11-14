@@ -61,7 +61,7 @@ export function BuyerHome() {
       <div className="space-y-10 sm:space-y-12">
         {/* Greeting + search */}
         <section className="rounded-card bg-forest p-6 text-gold-tint sm:p-10">
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-gold">Wholesale marketplace</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-gold-tint">Wholesale marketplace</p>
           <h1 className="mt-3 max-w-xl font-display text-4xl font-medium leading-[1.1] text-white sm:text-5xl">
             Welcome back, {firstName}.
           </h1>

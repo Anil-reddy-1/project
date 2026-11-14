@@ -17,6 +17,7 @@ import { Skeleton } from '../../components/ui';
 import { fadeVariants, listContainerVariants, listItemVariants } from '../../utils/animations';
 import { formatDate } from '../../utils/date';
 import { usePageMeta } from '../../hooks/usePageMeta';
+import { ErrorState } from '../../components/ui/ErrorState';
 
 // Soft semantic pills for the storefront ("classic & modern")
 const TONE = {
@@ -73,7 +74,7 @@ export function Orders() {
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState('');
 
-  const { orders, loading } = useOrders({
+  const { orders, loading, error, refreshOrders } = useOrders({
     autoLoad: true,
     limit: 20,
   });
@@ -132,6 +133,15 @@ export function Orders() {
             ))}
           </div>
         </div>
+      </DashboardLayout>
+    );
+  }
+
+  // Failed to load: show a retry, not a misleading empty history
+  if (error && orders.length === 0) {
+    return (
+      <DashboardLayout title="Orders" subtitle="Your order history">
+        <ErrorState message={error} onRetry={refreshOrders} />
       </DashboardLayout>
     );
   }

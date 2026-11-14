@@ -195,6 +195,7 @@ export function ProductManagement() {
     },
     {
       key: 'product',
+      priority: 'high' as const,
       label: 'PRODUCT',
       render: (product: Product) => (
         <div className="flex items-center gap-3">
@@ -235,6 +236,7 @@ export function ProductManagement() {
     },
     {
       key: 'stock',
+      priority: 'high' as const,
       label: 'STOCK',
       render: (product: Product) => (
         <div>
@@ -252,6 +254,7 @@ export function ProductManagement() {
     },
     {
       key: 'price',
+      priority: 'high' as const,
       label: 'PRICE',
       render: (product: Product) => (
         <div className="font-medium text-ink">{formatPrice(product.price)}</div>
@@ -269,6 +272,7 @@ export function ProductManagement() {
     },
     {
       key: 'status',
+      priority: 'high' as const,
       label: 'STATUS',
       render: (product: Product) => (
         <StatusBadge

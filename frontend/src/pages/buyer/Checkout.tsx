@@ -28,9 +28,15 @@ export function Checkout() {
     noindex: true,
   });
   const navigate = useNavigate();
-  const { cartItems, loading: cartLoading } = useCart();
+  const { cartItems, loading: cartLoading, refreshCart } = useCart();
   const { placeOrder, validateOrder, loading: checkoutLoading, validating, validationErrors } = useCheckout();
   
+  // The shared cart is loaded once per sign-in; re-sync it whenever checkout opens.
+  useEffect(() => {
+    refreshCart();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const [addresses, setAddresses] = useState<Address[]>([]);
   const [selectedAddressId, setSelectedAddressId] = useState<string>('');
   const [loadingAddresses, setLoadingAddresses] = useState(true);
@@ -124,7 +130,8 @@ export function Checkout() {
     });
 
     if (orderId) {
-      // Redirect to order confirmation
+      // The server emptied the cart; sync the shared cart before leaving so badges/steppers are not stale.
+      await refreshCart();
       navigate(`/buyer/orders/${orderId}`);
     }
   };
@@ -460,7 +467,7 @@ export function Checkout() {
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   placeholder="Add any special instructions for delivery..."
-                  className="w-full px-4 py-3 text-sm text-ink bg-surface border border-line rounded-card placeholder:text-ink-3 focus:outline-none focus:border-line focus:ring-2 focus:ring-gold-tint resize-none"
+                  className="w-full px-4 py-3 text-sm text-ink bg-surface border border-line rounded-card placeholder:text-ink-3 focus:outline-none focus:border-line focus:ring-2 focus:ring-forest/30 resize-none"
                   rows={3}
                   maxLength={500}
                 />
