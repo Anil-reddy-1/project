@@ -29,21 +29,27 @@ import { supervisorService } from "../../services/supervisor.service";
 import { useSocketEvent } from "../../context/SocketContext";
 import type { Notification } from "../../services/notification.service";
 import toast from "react-hot-toast";
+import { usePageMeta } from "../../hooks/usePageMeta";
 
 const STATUS_FLOW = [
-  { key: "confirmed", label: "Confirmed", icon: AlertCircle, color: "text-blue-600", bg: "bg-blue-100" },
-  { key: "preparing", label: "Preparing", icon: Clock, color: "text-amber-600", bg: "bg-amber-100" },
-  { key: "packed", label: "Packed", icon: PackageCheck, color: "text-emerald-600", bg: "bg-emerald-100" },
-  { key: "assigned", label: "Assigned", icon: UserCheck, color: "text-violet-600", bg: "bg-violet-100" },
-  { key: "in_transit", label: "Out for Delivery", icon: Truck, color: "text-indigo-600", bg: "bg-indigo-100" },
-  { key: "delivered", label: "Delivered", icon: CheckCircle, color: "text-green-600", bg: "bg-green-100" },
-  { key: "completed", label: "Completed", icon: BadgeCheck, color: "text-emerald-700", bg: "bg-emerald-100" },
+  { key: "confirmed", label: "Confirmed", icon: AlertCircle, color: "text-forest", bg: "bg-forest-tint" },
+  { key: "preparing", label: "Preparing", icon: Clock, color: "text-low", bg: "bg-[#FBEFD5]" },
+  { key: "packed", label: "Packed", icon: PackageCheck, color: "text-ok", bg: "bg-[#E3F1EA]" },
+  { key: "assigned", label: "Assigned", icon: UserCheck, color: "text-info", bg: "bg-[#E3ECF3]" },
+  { key: "in_transit", label: "Out for Delivery", icon: Truck, color: "text-forest", bg: "bg-forest-tint" },
+  { key: "delivered", label: "Delivered", icon: CheckCircle, color: "text-ok", bg: "bg-[#E3F1EA]" },
+  { key: "completed", label: "Completed", icon: BadgeCheck, color: "text-[#1B5A3F]", bg: "bg-[#E3F1EA]" },
 ];
 
 export function SupervisorOrderDetails() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const [order, setOrder] = useState<any>(null);
+  usePageMeta({
+    title: order?.orderNumber ? `Order #${order.orderNumber}` : "Order details",
+    description: "Pack this order, assign a delivery partner and update its status.",
+    noindex: true,
+  });
   const [loading, setLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState(false);
   const [partners, setPartners] = useState<any[]>([]);
@@ -216,8 +222,8 @@ export function SupervisorOrderDetails() {
     return (
       <DashboardLayout title="Order Details" subtitle="Not found">
         <Card className="p-12 text-center">
-          <Package className="w-12 h-12 text-slate-300 mx-auto mb-4" />
-          <h3 className="text-lg font-semibold text-slate-700">
+          <Package className="w-12 h-12 text-ink-3 mx-auto mb-4" />
+          <h3 className="text-lg font-semibold text-ink">
             Order not found
           </h3>
           <Button
@@ -263,12 +269,12 @@ export function SupervisorOrderDetails() {
 
         {/* Status Progress Bar */}
         <Card className="p-6">
-          <h3 className="font-semibold text-slate-800 mb-4">Order Progress</h3>
+          <h3 className="font-semibold text-ink mb-4">Order Progress</h3>
           <div className="flex items-center justify-between relative">
             {/* Connection line */}
-            <div className="absolute top-5 left-8 right-8 h-0.5 bg-slate-200 z-0" />
+            <div className="absolute top-5 left-8 right-8 h-0.5 bg-line z-0" />
             <div
-              className="absolute top-5 left-8 h-0.5 bg-purple-500 z-0 transition-all duration-500"
+              className="absolute top-5 left-8 h-0.5 bg-info z-0 transition-all duration-500"
               style={{
                 width: `${Math.max(0, currentStatusIdx / (STATUS_FLOW.length - 1)) * (100 - 10)}%`,
               }}
@@ -286,25 +292,25 @@ export function SupervisorOrderDetails() {
                   <div
                     className={`w-10 h-10 rounded-full flex items-center justify-center transition-all ${
                       isCurrent
-                        ? `${step.bg} ring-2 ring-offset-2 ring-purple-500`
+                        ? `${step.bg} ring-2 ring-offset-2 ring-info`
                         : isActive
                           ? step.bg
-                          : "bg-slate-100"
+                          : "bg-sunk"
                     }`}
                   >
                     <Icon
                       className={`w-5 h-5 ${
-                        isActive ? step.color : "text-slate-400"
+                        isActive ? step.color : "text-ink-3"
                       }`}
                     />
                   </div>
                   <span
                     className={`text-xs mt-2 font-medium ${
                       isCurrent
-                        ? "text-purple-700"
+                        ? "text-info"
                         : isActive
-                          ? "text-slate-700"
-                          : "text-slate-400"
+                          ? "text-ink"
+                          : "text-ink-3"
                     }`}
                   >
                     {step.label}
@@ -317,7 +323,7 @@ export function SupervisorOrderDetails() {
 
         {/* Action Buttons */}
         <Card className="p-6">
-          <h3 className="font-semibold text-slate-800 mb-4">Actions</h3>
+          <h3 className="font-semibold text-ink mb-4">Actions</h3>
 
           <div className="flex flex-wrap gap-3">
             {/* Prepare Button */}
@@ -325,7 +331,7 @@ export function SupervisorOrderDetails() {
               <Button
                 onClick={handlePrepare}
                 disabled={actionLoading}
-                className="bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white border-0"
+                className="bg-low hover:from-low hover:to-low text-white border-0"
               >
                 <Clock className="w-4 h-4 mr-2" />
                 {actionLoading ? "Processing..." : "Start Preparing"}
@@ -337,7 +343,7 @@ export function SupervisorOrderDetails() {
               <Button
                 onClick={handlePack}
                 disabled={actionLoading}
-                className="bg-gradient-to-r from-emerald-500 to-green-500 hover:from-emerald-600 hover:to-green-600 text-white border-0"
+                className="bg-ok hover:from-ok hover:to-ok text-white border-0"
               >
                 <PackageCheck className="w-4 h-4 mr-2" />
                 {actionLoading ? "Packing..." : "Mark as Packed"}
@@ -376,14 +382,14 @@ export function SupervisorOrderDetails() {
             )}
 
             {order.orderStatus === "in_transit" && (
-              <p className="text-sm text-slate-500">
+              <p className="text-sm text-ink-2">
                 Out for delivery — waiting for the partner to verify the buyer&apos;s OTP
                 {order.deliveryOtpVerifiedAt ? " and collect payment" : ""}.
               </p>
             )}
 
             {order.orderStatus === "delivered" && (
-              <p className="text-sm text-slate-500">
+              <p className="text-sm text-ink-2">
                 Delivered. Mark the order complete below once everything is settled.
               </p>
             )}
@@ -401,24 +407,24 @@ export function SupervisorOrderDetails() {
             <Card
               className={`p-6 border-2 ${
                 isExpired || !order.pickupOtp
-                  ? "border-red-200 bg-red-50/50"
-                  : "border-purple-200 bg-purple-50/50"
+                  ? "border-bad/30 bg-[#F6E1DC]/50"
+                  : "border-info/30 bg-[#E3ECF3]/50"
               }`}
             >
               <div className="flex items-center justify-between flex-wrap gap-3 mb-3">
                 <div className="flex items-center gap-3">
                   <div
-                    className={`w-10 h-10 rounded-xl flex items-center justify-center ${
-                      isExpired || !order.pickupOtp ? "bg-red-100" : "bg-purple-100"
+                    className={`w-10 h-10 rounded-card flex items-center justify-center ${
+                      isExpired || !order.pickupOtp ? "bg-[#F6E1DC]" : "bg-[#E3ECF3]"
                     }`}
                   >
                     <KeyRound
-                      className={`w-5 h-5 ${isExpired || !order.pickupOtp ? "text-red-600" : "text-purple-600"}`}
+                      className={`w-5 h-5 ${isExpired || !order.pickupOtp ? "text-bad" : "text-info"}`}
                     />
                   </div>
                   <div>
-                    <h3 className="font-semibold text-slate-800">Pickup OTP</h3>
-                    <p className="text-xs text-slate-500">
+                    <h3 className="font-semibold text-ink">Pickup OTP</h3>
+                    <p className="text-xs text-ink-2">
                       {order.pickupOtp
                         ? "Share this with the delivery partner for verification"
                         : "No OTP generated yet"}
@@ -440,8 +446,8 @@ export function SupervisorOrderDetails() {
                 <>
                   <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4">
                     <div
-                      className={`w-fit max-w-full break-all text-3xl sm:text-4xl font-mono font-bold tracking-[0.2em] sm:tracking-[0.3em] bg-white px-4 sm:px-6 py-3 rounded-xl border shadow-sm ${
-                        isExpired ? "text-red-700 border-red-200" : "text-purple-700 border-purple-200"
+                      className={`w-fit max-w-full break-all text-3xl sm:text-4xl font-mono font-bold tracking-[0.2em] sm:tracking-[0.3em] bg-surface px-4 sm:px-6 py-3 rounded-card border shadow-sm ${
+                        isExpired ? "text-bad border-bad/30" : "text-info border-info/30"
                       }`}
                     >
                       {order.pickupOtp}
@@ -452,7 +458,7 @@ export function SupervisorOrderDetails() {
                     </Button>
                   </div>
                   {order.pickupOtpExpiresAt && (
-                    <p className={`text-xs mt-3 ${isExpired ? "text-red-600 font-semibold" : "text-slate-500"}`}>
+                    <p className={`text-xs mt-3 ${isExpired ? "text-bad font-semibold" : "text-ink-2"}`}>
                       {isExpired ? "Expired on " : "Expires: "}
                       {new Date(order.pickupOtpExpiresAt).toLocaleString("en-IN")}
                     </p>
@@ -473,23 +479,23 @@ export function SupervisorOrderDetails() {
           return (
             <Card
               className={`p-6 border-2 ${
-                isExpired || !order.deliveryOtp ? "border-red-200 bg-red-50/50" : "border-indigo-200 bg-indigo-50/50"
+                isExpired || !order.deliveryOtp ? "border-bad/30 bg-[#F6E1DC]/50" : "border-forest/30 bg-forest-tint/50"
               }`}
             >
               <div className="flex items-center justify-between flex-wrap gap-3 mb-3">
                 <div className="flex items-center gap-3">
                   <div
-                    className={`w-10 h-10 rounded-xl flex items-center justify-center ${
-                      isExpired || !order.deliveryOtp ? "bg-red-100" : "bg-indigo-100"
+                    className={`w-10 h-10 rounded-card flex items-center justify-center ${
+                      isExpired || !order.deliveryOtp ? "bg-[#F6E1DC]" : "bg-forest-tint"
                     }`}
                   >
                     <KeyRound
-                      className={`w-5 h-5 ${isExpired || !order.deliveryOtp ? "text-red-600" : "text-indigo-600"}`}
+                      className={`w-5 h-5 ${isExpired || !order.deliveryOtp ? "text-bad" : "text-forest"}`}
                     />
                   </div>
                   <div>
-                    <h3 className="font-semibold text-slate-800">Buyer Delivery OTP</h3>
-                    <p className="text-xs text-slate-500">
+                    <h3 className="font-semibold text-ink">Buyer Delivery OTP</h3>
+                    <p className="text-xs text-ink-2">
                       {order.deliveryOtp
                         ? "Issued to the buyer at assignment. They share it with the partner on delivery."
                         : "No active OTP — regenerate to send the buyer a new one."}
@@ -507,7 +513,7 @@ export function SupervisorOrderDetails() {
                 </Button>
               </div>
               {order.deliveryOtpExpiresAt && (
-                <p className={`text-xs ${isExpired ? "text-red-600 font-semibold" : "text-slate-500"}`}>
+                <p className={`text-xs ${isExpired ? "text-bad font-semibold" : "text-ink-2"}`}>
                   {isExpired ? "Expired on " : "Expires: "}
                   {new Date(order.deliveryOtpExpiresAt).toLocaleString("en-IN")}
                 </p>
@@ -518,14 +524,14 @@ export function SupervisorOrderDetails() {
 
         {/* OTP verified at the door — partner collecting COD cash */}
         {order.orderStatus === "in_transit" && order.deliveryOtpVerifiedAt && (
-          <Card className="p-6 border-2 border-emerald-200 bg-emerald-50/50">
+          <Card className="p-6 border-2 border-ok/30 bg-[#E3F1EA]/50">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-emerald-100 flex items-center justify-center">
-                <ShieldCheck className="w-5 h-5 text-emerald-600" />
+              <div className="w-10 h-10 rounded-card bg-[#E3F1EA] flex items-center justify-center">
+                <ShieldCheck className="w-5 h-5 text-ok" />
               </div>
               <div>
-                <h3 className="font-semibold text-slate-800">Buyer OTP Verified</h3>
-                <p className="text-xs text-slate-500">
+                <h3 className="font-semibold text-ink">Buyer OTP Verified</h3>
+                <p className="text-xs text-ink-2">
                   Verified {new Date(order.deliveryOtpVerifiedAt).toLocaleString("en-IN")}. The delivery
                   partner is collecting ₹{order.totalAmount?.toFixed?.(2) || order.totalAmount} cash.
                 </p>
@@ -544,20 +550,20 @@ export function SupervisorOrderDetails() {
           const amount = order.totalAmount?.toFixed?.(2) || order.totalAmount;
 
           return (
-            <Card className={`p-6 border-2 ${cashPending ? "border-amber-300 bg-amber-50/60" : "border-emerald-200 bg-emerald-50/40"}`}>
+            <Card className={`p-6 border-2 ${cashPending ? "border-low/30 bg-[#FBEFD5]/60" : "border-ok/30 bg-[#E3F1EA]/40"}`}>
               <div className="flex items-start gap-3">
-                <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${cashPending ? "bg-amber-100" : "bg-emerald-100"}`}>
+                <div className={`w-10 h-10 rounded-card flex items-center justify-center shrink-0 ${cashPending ? "bg-[#FBEFD5]" : "bg-[#E3F1EA]"}`}>
                   {cashPending ? (
-                    <Banknote className="w-5 h-5 text-amber-600" />
+                    <Banknote className="w-5 h-5 text-low" />
                   ) : (
-                    <BadgeCheck className="w-5 h-5 text-emerald-600" />
+                    <BadgeCheck className="w-5 h-5 text-ok" />
                   )}
                 </div>
                 <div className="min-w-0">
-                  <h3 className="font-semibold text-slate-800">
+                  <h3 className="font-semibold text-ink">
                     {cashPending ? "Collect Cash & Complete Order" : "Complete Order"}
                   </h3>
-                  <p className="text-xs text-slate-500 mt-0.5">
+                  <p className="text-xs text-ink-2 mt-0.5">
                     {cashPending
                       ? `Delivered (COD). ${partnerName} collected ₹${amount} from the buyer and must submit it to you.`
                       : "The order has been delivered and needs no cash handover."}
@@ -567,22 +573,22 @@ export function SupervisorOrderDetails() {
 
               {cashPending && (
                 <label
-                  className={`mt-4 flex items-start gap-3 p-4 rounded-xl border-2 cursor-pointer transition-colors ${
-                    cashReceived ? "border-emerald-400 bg-emerald-50" : "border-amber-300 bg-white"
+                  className={`mt-4 flex items-start gap-3 p-4 rounded-card border-2 cursor-pointer transition-colors ${
+                    cashReceived ? "border-ok/30 bg-[#E3F1EA]" : "border-low/30 bg-surface"
                   }`}
                 >
                   <input
                     type="checkbox"
                     checked={cashReceived}
                     onChange={(e) => setCashReceived(e.target.checked)}
-                    className="mt-0.5 w-5 h-5 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 shrink-0"
+                    className="mt-0.5 w-5 h-5 rounded border-line text-ok focus:ring-ok/30 shrink-0"
                     disabled={actionLoading}
                   />
                   <span className="text-sm">
-                    <span className="font-bold text-slate-800 block">
+                    <span className="font-bold text-ink block">
                       I have received ₹{amount} cash from {partnerName}.
                     </span>
-                    <span className="text-slate-500">
+                    <span className="text-ink-2">
                       This marks the order as paid and completed, and notifies the buyer and the partner.
                     </span>
                   </span>
@@ -592,7 +598,7 @@ export function SupervisorOrderDetails() {
               <Button
                 onClick={handleCompleteOrder}
                 disabled={actionLoading || (cashPending && !cashReceived)}
-                className="mt-4 w-full sm:w-auto bg-gradient-to-r from-emerald-500 to-green-500 hover:from-emerald-600 hover:to-green-600 text-white border-0"
+                className="mt-4 w-full sm:w-auto bg-ok hover:from-ok hover:to-ok text-white border-0"
               >
                 <BadgeCheck className="w-4 h-4 mr-2" />
                 {actionLoading ? "Completing..." : "Mark Order as Complete"}
@@ -602,7 +608,7 @@ export function SupervisorOrderDetails() {
         })()}
 
         {order.orderStatus === "completed" && order.cashHandoverStatus === "collected" && (
-          <Card className="p-4 border border-emerald-200 bg-emerald-50/40 text-sm text-emerald-800 flex items-center gap-2">
+          <Card className="p-4 border border-ok/30 bg-[#E3F1EA]/40 text-sm text-[#1B5A3F] flex items-center gap-2">
             <BadgeCheck className="w-4 h-4 shrink-0" />
             Cash received from the delivery partner
             {order.cashHandoverAt ? ` on ${new Date(order.cashHandoverAt).toLocaleString("en-IN")}` : ""}.
@@ -611,9 +617,9 @@ export function SupervisorOrderDetails() {
 
         {/* Assign Delivery Panel */}
         {showAssignPanel && (
-          <Card className="p-6 border-2 border-violet-200 bg-violet-50/30">
+          <Card className="p-6 border-2 border-info/30 bg-[#E3ECF3]/30">
             <div className="flex items-center justify-between mb-4">
-              <h3 className="font-semibold text-slate-800">
+              <h3 className="font-semibold text-ink">
                 Assign Delivery Partner
               </h3>
               <Button
@@ -627,11 +633,11 @@ export function SupervisorOrderDetails() {
 
             {partners.length === 0 ? (
               <div className="text-center py-6">
-                <Truck className="w-10 h-10 text-slate-300 mx-auto mb-2" />
-                <p className="text-sm text-slate-500">
+                <Truck className="w-10 h-10 text-ink-3 mx-auto mb-2" />
+                <p className="text-sm text-ink-2">
                   No active delivery partners available
                 </p>
-                <p className="text-xs text-slate-400 mt-1">
+                <p className="text-xs text-ink-3 mt-1">
                   Partners will be notified when they come online
                 </p>
               </div>
@@ -640,7 +646,7 @@ export function SupervisorOrderDetails() {
                 <select
                   value={selectedPartner}
                   onChange={(e) => setSelectedPartner(e.target.value)}
-                  className="w-full px-4 py-3 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-transparent bg-white"
+                  className="w-full px-4 py-3 border border-line rounded-card text-sm focus:outline-none focus:ring-2 focus:ring-forest/30 focus:border-transparent bg-surface"
                 >
                   <option value="">Select a delivery partner...</option>
                   {partners.map((p) => (
@@ -652,7 +658,7 @@ export function SupervisorOrderDetails() {
                 <Button
                   onClick={handleAssignDelivery}
                   disabled={actionLoading || !selectedPartner}
-                  className="bg-gradient-to-r from-violet-500 to-purple-500 hover:from-violet-600 hover:to-purple-600 text-white border-0"
+                  className="bg-info hover:bg-info/90"
                 >
                   <UserCheck className="w-4 h-4 mr-2" />
                   {actionLoading ? "Assigning..." : "Assign Partner"}
@@ -664,7 +670,7 @@ export function SupervisorOrderDetails() {
 
         {/* Order Summary */}
         <Card className="p-6">
-          <h3 className="font-semibold text-slate-800 mb-4">Order Summary</h3>
+          <h3 className="font-semibold text-ink mb-4">Order Summary</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-3">
               <DetailRow label="Order Number" value={order.orderNumber || "—"} />
@@ -717,30 +723,30 @@ export function SupervisorOrderDetails() {
         {/* Order Items */}
         {order.items && order.items.length > 0 && (
           <Card className="p-6">
-            <h3 className="font-semibold text-slate-800 mb-4">
+            <h3 className="font-semibold text-ink mb-4">
               Items ({order.items.length})
             </h3>
-            <div className="divide-y divide-slate-100">
+            <div className="divide-y divide-line">
               {order.items.map((item: any, idx: number) => (
                 <div
                   key={idx}
                   className="py-3 flex items-center justify-between"
                 >
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-lg bg-slate-100 flex items-center justify-center">
-                      <Package className="w-5 h-5 text-slate-400" />
+                    <div className="w-10 h-10 rounded-lg bg-sunk flex items-center justify-center">
+                      <Package className="w-5 h-5 text-ink-3" />
                     </div>
                     <div>
-                      <p className="font-medium text-slate-800 text-sm">
+                      <p className="font-medium text-ink text-sm">
                         {item.productName || item.name || "Product"}
                       </p>
-                      <p className="text-xs text-slate-500">
+                      <p className="text-xs text-ink-2">
                         Qty: {item.quantity}{" "}
                         {item.unit && `× ${item.unit}`}
                       </p>
                     </div>
                   </div>
-                  <p className="font-semibold text-slate-800">
+                  <p className="font-semibold text-ink">
                     ₹{(item.subtotal || item.price * item.quantity)?.toFixed?.(2)}
                   </p>
                 </div>
@@ -752,10 +758,10 @@ export function SupervisorOrderDetails() {
         {/* Delivery Address */}
         {order.deliveryAddress && (
           <Card className="p-6">
-            <h3 className="font-semibold text-slate-800 mb-3">
+            <h3 className="font-semibold text-ink mb-3">
               Delivery Address
             </h3>
-            <p className="text-sm text-slate-600">
+            <p className="text-sm text-ink-2">
               {typeof order.deliveryAddress === "string"
                 ? order.deliveryAddress
                 : [
@@ -784,8 +790,8 @@ function DetailRow({
 }) {
   return (
     <div className="flex items-start justify-between gap-2">
-      <span className="text-sm text-slate-500 shrink-0">{label}</span>
-      <span className="text-sm font-medium text-slate-800 text-right">
+      <span className="text-sm text-ink-2 shrink-0">{label}</span>
+      <span className="text-sm font-medium text-ink text-right">
         {value}
       </span>
     </div>
