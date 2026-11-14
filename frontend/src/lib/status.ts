@@ -59,3 +59,35 @@ export function getOrderStatus(status: string): OrderStatusInfo {
   if (known) return { key, ...known };
   return { key, label: key ? titleCase(key) : 'Unknown', tone: 'neutral', step: null };
 }
+
+/** Resolves legacy status colour names to token classes (Tailwind cannot see `bg-${name}-100`). */
+export function colorClasses(color: string): {
+  bg: string;
+  text: string;
+  variant: 'neutral' | 'warning' | 'info' | 'success' | 'danger';
+} {
+  switch (color) {
+    case 'yellow':
+    case 'amber':
+    case 'orange':
+      return { bg: 'bg-[#FBEFD5]', text: 'text-low', variant: 'warning' };
+    case 'blue':
+      return { bg: 'bg-forest-tint', text: 'text-forest', variant: 'info' };
+    case 'purple':
+    case 'violet':
+      return { bg: 'bg-[#E3ECF3]', text: 'text-info', variant: 'info' };
+    case 'green':
+    case 'emerald':
+      return { bg: 'bg-[#E3F1EA]', text: 'text-ok', variant: 'success' };
+    case 'red':
+      return { bg: 'bg-[#F6E1DC]', text: 'text-bad', variant: 'danger' };
+    default:
+      return { bg: 'bg-sunk', text: 'text-ink-2', variant: 'neutral' };
+  }
+}
+
+/** Badge variant (existing Badge component) for a legacy status colour name. */
+export function statusBadgeVariant(color: string): 'warning' | 'success' | 'danger' | 'secondary' {
+  const v = colorClasses(color).variant;
+  return v === 'warning' || v === 'success' || v === 'danger' ? v : 'secondary';
+}

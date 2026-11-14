@@ -24,6 +24,7 @@ import { formatCoordinatesWithLabels } from '../../utils/geolocation';
 import { formatDateTime } from '../../utils/date';
 import { showSuccessToast, showErrorToast } from '../../utils/toast';
 import { usePageMeta } from '../../hooks/usePageMeta';
+import { colorClasses, statusBadgeVariant } from '../../lib/status';
 
 const ORDER_STATUS_CONFIG: Record<string, { label: string; color: string; icon: any }> = {
   pending: { label: 'Pending', color: 'yellow', icon: Clock },
@@ -202,7 +203,7 @@ export function OrderDetails() {
             </p>
           </div>
           <div className="text-right">
-            <Badge variant={statusConfig.color as any} className="mb-2">
+            <Badge variant={statusBadgeVariant(statusConfig.color)} className="mb-2">
               {statusConfig.label}
             </Badge>
             <p className="text-sm text-ink-2">
@@ -419,8 +420,8 @@ export function OrderDetails() {
               </div>
               <div className="p-6">
                 <div className="flex items-center gap-3 mb-4">
-                  <div className={`w-12 h-12 rounded-card bg-${statusConfig.color}-100 flex items-center justify-center`}>
-                    <StatusIcon className={`w-6 h-6 text-${statusConfig.color}-600`} />
+                  <div className={`w-12 h-12 rounded-card ${colorClasses(statusConfig.color).bg} flex items-center justify-center`}>
+                    <StatusIcon className={`w-6 h-6 ${colorClasses(statusConfig.color).text}`} />
                   </div>
                   <div>
                     <p className="font-semibold text-ink">{statusConfig.label}</p>

@@ -16,11 +16,13 @@ import {
   User,
   RefreshCw,
   Banknote,
+  Phone,
+  Navigation,
 } from "lucide-react";
 import { DashboardLayout } from "../../components/layout";
 import { useDeliveries } from "../../hooks/useDeliveries";
 import { useAuth } from "../../context/AuthContext";
-import { Button, Card, Badge, Skeleton } from "../../components/ui";
+import { Button, Card, Badge, Skeleton, StatusBadge } from "../../components/ui";
 import {
   deliveryService,
   isCashPendingReturn,
@@ -33,16 +35,31 @@ import {
   listContainerVariants,
   listItemVariants,
 } from "../../utils/animations";
+import { usePageMeta } from "../../hooks/usePageMeta";
 
 const STATUS_COLORS: Record<string, string> = {
-  assigned: "from-amber-500 to-orange-500",
-  accepted: "from-blue-500 to-indigo-500",
-  in_transit: "from-violet-500 to-purple-500",
-  delivered: "from-emerald-500 to-green-500",
-  cash_pending: "from-amber-500 to-orange-600",
+  assigned: "bg-low",
+  accepted: "bg-forest",
+  in_transit: "bg-info",
+  delivered: "bg-ok",
+  cash_pending: "bg-low",
 };
 
+function mapsUrl(d: { deliveryAddress: { lat?: number; lng?: number; addressLine1: string; city: string; state: string; postalCode: string } }): string {
+  const a = d.deliveryAddress;
+  const dest =
+    typeof a.lat === "number" && typeof a.lng === "number"
+      ? `${a.lat},${a.lng}`
+      : [a.addressLine1, a.city, a.state, a.postalCode].filter(Boolean).join(", ");
+  return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(dest)}`;
+}
+
 export function DeliveryDashboard() {
+  usePageMeta({
+    title: "Today's deliveries",
+    description: "See your next stop, progress and pending deliveries for today.",
+    noindex: true,
+  });
   const navigate = useNavigate();
   const { user } = useAuth();
   const { deliveries, loading, loadDeliveries } = useDeliveries({
@@ -120,6 +137,16 @@ export function DeliveryDashboard() {
     );
   }, [deliveries]);
 
+  // In-transit first, then accepted, then assigned (cash-return-only items are not a stop).
+  const nextStop = useMemo(() => {
+    const order = ["in_transit", "accepted", "assigned"];
+    return (
+      [...pendingActions]
+        .filter((d) => order.includes(d.status) && !isCashPendingReturn(d))
+        .sort((a, b) => order.indexOf(a.status) - order.indexOf(b.status))[0] ?? null
+    );
+  }, [pendingActions]);
+
   if (loading && deliveries.length === 0) {
     return (
       <DashboardLayout title="Dashboard" subtitle="Your delivery overview">
@@ -145,15 +172,14 @@ export function DeliveryDashboard() {
         animate="visible"
       >
         {/* Welcome Banner */}
-        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 p-5 sm:p-8 text-white">
-          <div className="absolute top-0 right-0 w-64 h-64 bg-blue-500/10 rounded-full -translate-y-1/2 translate-x-1/2" />
-          <div className="absolute bottom-0 left-0 w-48 h-48 bg-purple-500/10 rounded-full translate-y-1/2 -translate-x-1/2" />
+        <div className="relative overflow-hidden rounded-card bg-forest p-5 sm:p-8 text-gold-tint">
+          <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full border border-gold/40" />
           <div className="relative z-10">
-            <p className="text-slate-400 text-sm font-medium">{greeting}</p>
-            <h1 className="text-2xl md:text-3xl font-bold mt-1">
+            <p className="text-gold text-sm font-medium">{greeting}</p>
+            <h1 className="font-display text-3xl font-semibold mt-1 text-white">
               {user?.name || user?.email?.split("@")[0] || "Delivery Partner"}
             </h1>
-            <p className="text-slate-300 mt-2 text-sm">
+            <p className="text-gold-tint/85 mt-2 text-sm">
               You have{" "}
               <span className="text-white font-semibold">
                 {stats.assigned + stats.accepted + stats.inTransit}
@@ -164,7 +190,7 @@ export function DeliveryDashboard() {
           <div className="relative z-10 mt-4 flex flex-col sm:flex-row gap-3">
             <Button
               size="sm"
-              className="w-full sm:w-auto bg-white/10 hover:bg-white/20 text-white border-white/20"
+              className="w-full sm:w-auto bg-surface/10 hover:bg-surface/20 text-white border-white/20"
               variant="outline"
               onClick={() => navigate("/delivery/deliveries")}
             >
@@ -173,7 +199,7 @@ export function DeliveryDashboard() {
             </Button>
             <Button
               size="sm"
-              className="w-full sm:w-auto bg-white/10 hover:bg-white/20 text-white border-white/20"
+              className="w-full sm:w-auto bg-surface/10 hover:bg-surface/20 text-white border-white/20"
               variant="outline"
               onClick={refreshAll}
             >
@@ -183,17 +209,90 @@ export function DeliveryDashboard() {
           </div>
         </div>
 
+        {/* Today's progress + next stop */}
+        <section aria-label="Today's progress" className="space-y-4">
+          <div className="rounded-card border border-line bg-surface p-4">
+            <div className="flex items-baseline justify-between">
+              <h2 className="font-display text-lg font-semibold text-ink">Today's progress</h2>
+              <p className="font-mono text-sm tabular-nums text-ink-2">
+                {stats.successful} of {stats.total} done
+              </p>
+            </div>
+            <div
+              className="mt-3 h-2 overflow-hidden rounded-full bg-sunk"
+              role="progressbar"
+              aria-valuemin={0}
+              aria-valuemax={stats.total}
+              aria-valuenow={Math.min(stats.successful, stats.total)}
+              aria-label="Deliveries completed"
+            >
+              <div
+                className="h-full rounded-full bg-forest transition-[width] duration-500"
+                style={{ width: `${stats.total > 0 ? Math.min(100, (stats.successful / stats.total) * 100) : 0}%` }}
+              />
+            </div>
+          </div>
+
+          {nextStop && (
+            <div className="rounded-card border border-gold bg-surface p-4">
+              <div className="flex items-center justify-between gap-2">
+                <StatusBadge status={nextStop.status} variant={nextStop.status === "accepted" ? "info" : undefined} />
+                <span className="font-mono text-sm text-ink-2">
+                  {nextStop.orderNumber ? `#${nextStop.orderNumber}` : `#${nextStop.id.slice(0, 8)}`}
+                </span>
+              </div>
+              <p className="mt-2 text-xs font-semibold uppercase tracking-[0.14em] text-gold-ink">Next stop</p>
+              <p className="mt-1 text-lg font-semibold text-ink">{nextStop.customerName}</p>
+              <p className="text-sm text-ink-2">
+                {nextStop.deliveryAddress.addressLine1}
+                {nextStop.deliveryAddress.addressLine2 ? `, ${nextStop.deliveryAddress.addressLine2}` : ""},{" "}
+                {nextStop.deliveryAddress.city}
+              </p>
+              <div className="mt-3 grid grid-cols-2 gap-3">
+                {nextStop.customerPhone ? (
+                  <a
+                    href={`tel:${nextStop.customerPhone}`}
+                    className="flex h-12 items-center justify-center gap-2 rounded-ctl border border-line bg-surface text-sm font-semibold text-ink hover:bg-sunk"
+                  >
+                    <Phone className="h-4 w-4" aria-hidden="true" />
+                    Call
+                  </a>
+                ) : (
+                  <span />
+                )}
+                <a
+                  href={mapsUrl(nextStop)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex h-12 items-center justify-center gap-2 rounded-ctl bg-gold-btn text-sm font-semibold text-white hover:bg-gold-ink"
+                >
+                  <Navigation className="h-4 w-4" aria-hidden="true" />
+                  Navigate
+                </a>
+              </div>
+              <button
+                type="button"
+                onClick={() => navigate(`/delivery/deliveries/${nextStop.id}`)}
+                className="mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-ctl bg-forest text-sm font-semibold text-white hover:bg-forest-2"
+              >
+                Open delivery
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+          )}
+        </section>
+
         {/* Cash to return to the supervisor */}
         {stats.cashPending > 0 && (
-          <Card className="p-5 border-2 border-amber-300 bg-amber-50 flex items-center gap-4">
-            <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center shrink-0">
+          <Card className="p-5 border-2 border-low/30 bg-[#FBEFD5] flex items-center gap-4">
+            <div className="w-12 h-12 rounded-card bg-low flex items-center justify-center shrink-0">
               <Banknote className="w-6 h-6 text-white" />
             </div>
             <div className="min-w-0 flex-1">
-              <p className="font-bold text-amber-900">
+              <p className="font-bold text-[#7A4E0C]">
                 Return ₹{stats.cashPendingAmount.toLocaleString("en-IN")} cash to your supervisor
               </p>
-              <p className="text-sm text-amber-800/80">
+              <p className="text-sm text-[#7A4E0C]/80">
                 {stats.cashPending} {stats.cashPending === 1 ? "delivery is" : "deliveries are"} pending.
                 They count as successful once the supervisor confirms receiving the cash.
               </p>
@@ -244,18 +343,18 @@ export function DeliveryDashboard() {
               >
                 <Card className="relative overflow-hidden p-4 sm:p-5 border-0 shadow-lg">
                   <div
-                    className={`absolute inset-0 bg-gradient-to-br ${stat.gradient} opacity-5`}
+                    className={`absolute inset-0 ${stat.gradient} opacity-5`}
                   />
                   <div className="relative z-10">
                     <div
-                      className={`w-10 h-10 rounded-xl bg-gradient-to-br ${stat.gradient} flex items-center justify-center mb-3`}
+                      className={`w-10 h-10 rounded-card ${stat.gradient} flex items-center justify-center mb-3`}
                     >
                       <Icon className="w-5 h-5 text-white" />
                     </div>
-                    <p className="text-2xl sm:text-3xl font-bold text-slate-800">
+                    <p className="text-2xl sm:text-3xl font-bold text-ink">
                       {stat.value}
                     </p>
-                    <p className="text-xs text-slate-500 mt-1 font-medium">
+                    <p className="text-xs text-ink-2 mt-1 font-medium">
                       {stat.label}
                     </p>
                   </div>
@@ -268,7 +367,7 @@ export function DeliveryDashboard() {
         {/* Pending Actions */}
         <div>
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-lg font-bold text-slate-800">
+            <h2 className="text-lg font-bold text-ink">
               Pending Actions
             </h2>
             {pendingActions.length > 0 && (
@@ -278,13 +377,13 @@ export function DeliveryDashboard() {
 
           {pendingActions.length === 0 ? (
             <Card className="p-8 text-center">
-              <div className="w-16 h-16 rounded-2xl bg-green-100 flex items-center justify-center mx-auto mb-4">
-                <CheckCircle className="w-8 h-8 text-green-600" />
+              <div className="w-16 h-16 rounded-card bg-[#E3F1EA] flex items-center justify-center mx-auto mb-4">
+                <CheckCircle className="w-8 h-8 text-ok" />
               </div>
-              <h3 className="font-semibold text-slate-800 text-lg">
+              <h3 className="font-semibold text-ink text-lg">
                 All caught up!
               </h3>
-              <p className="text-sm text-slate-500 mt-1">
+              <p className="text-sm text-ink-2 mt-1">
                 No pending deliveries right now.
               </p>
             </Card>
@@ -301,12 +400,12 @@ export function DeliveryDashboard() {
                     className="p-4 hover:shadow-md transition-all cursor-pointer group border-l-4"
                     style={{
                       borderLeftColor: isCashPendingReturn(delivery)
-                        ? "#ea580c"
+                        ? "#935F10"
                         : delivery.status === "assigned"
-                          ? "#f59e0b"
+                          ? "#B8893B"
                           : delivery.status === "accepted"
-                            ? "#3b82f6"
-                            : "#8b5cf6",
+                            ? "#1F3D36"
+                            : "#3E6A8A",
                     }}
                     onClick={() =>
                       navigate(`/delivery/deliveries/${delivery.id}`)
@@ -315,7 +414,7 @@ export function DeliveryDashboard() {
                     <div className="flex items-center justify-between">
                       <div className="flex-1 min-w-0">
                         <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-                          <h3 className="font-semibold text-slate-800 truncate min-w-0">
+                          <h3 className="font-semibold text-ink truncate min-w-0">
                             {delivery.orderNumber
                               ? `Order #${delivery.orderNumber}`
                               : `#${delivery.id.slice(0, 8)}`}
@@ -327,23 +426,13 @@ export function DeliveryDashboard() {
                               supervisor
                             </Badge>
                           ) : (
-                            <Badge
-                              variant={
-                                delivery.status === "assigned"
-                                  ? ("yellow" as any)
-                                  : delivery.status === "accepted"
-                                    ? ("blue" as any)
-                                    : ("purple" as any)
-                              }
-                            >
-                              {delivery.status === "in_transit"
-                                ? "In Transit"
-                                : delivery.status.charAt(0).toUpperCase() +
-                                  delivery.status.slice(1)}
-                            </Badge>
+                            <StatusBadge
+                              status={delivery.status}
+                              variant={delivery.status === "accepted" ? "info" : undefined}
+                            />
                           )}
                         </div>
-                        <div className="flex items-center gap-4 mt-2 text-sm text-slate-500">
+                        <div className="flex items-center gap-4 mt-2 text-sm text-ink-2">
                           <span className="flex items-center gap-1">
                             <User className="w-3.5 h-3.5" />
                             {delivery.customerName}
@@ -354,7 +443,7 @@ export function DeliveryDashboard() {
                           </span>
                         </div>
                       </div>
-                      <ArrowRight className="w-5 h-5 text-slate-400 group-hover:text-blue-600 transition-colors flex-shrink-0" />
+                      <ArrowRight className="w-5 h-5 text-ink-3 group-hover:text-forest transition-colors flex-shrink-0" />
                     </div>
                   </Card>
                 </motion.div>
@@ -375,18 +464,18 @@ export function DeliveryDashboard() {
         </div>
 
         {/* Quick Stats Summary */}
-        <Card className="p-6 bg-slate-50 border-slate-200">
+        <Card className="p-6 bg-paper border-line">
           <div className="flex items-center gap-3 mb-1">
-            <Package className="w-5 h-5 text-slate-600" />
-            <h3 className="font-semibold text-slate-800">Total Deliveries</h3>
+            <Package className="w-5 h-5 text-ink-2" />
+            <h3 className="font-semibold text-ink">Total Deliveries</h3>
           </div>
-          <p className="text-sm text-slate-500">
+          <p className="text-sm text-ink-2">
             You have successfully completed{" "}
-            <span className="font-semibold text-slate-800">
+            <span className="font-semibold text-ink">
               {stats.successful}
             </span>{" "}
             out of{" "}
-            <span className="font-semibold text-slate-800">{stats.total}</span>{" "}
+            <span className="font-semibold text-ink">{stats.total}</span>{" "}
             total deliveries assigned to you.
           </p>
         </Card>

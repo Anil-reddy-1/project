@@ -20,6 +20,7 @@ import { fadeVariants, listContainerVariants, listItemVariants } from '../../uti
 import { formatDate } from '../../utils/date';
 import { showErrorToast } from '../../utils/toast';
 import { usePageMeta } from '../../hooks/usePageMeta';
+import { colorClasses, statusBadgeVariant } from '../../lib/status';
 
 const ORDER_STATUS_CONFIG: Record<string, { label: string; color: string; icon: any }> = {
   pending: { label: 'Pending', color: 'yellow', icon: Clock },
@@ -303,8 +304,8 @@ export function Orders() {
                   >
                     <div className="flex items-start gap-4">
                       {/* Order Icon */}
-                      <div className={`w-12 h-12 rounded-card bg-${statusConfig.color}-100 flex items-center justify-center flex-shrink-0`}>
-                        <StatusIcon className={`w-6 h-6 text-${statusConfig.color}-600`} />
+                      <div className={`w-12 h-12 rounded-card ${colorClasses(statusConfig.color).bg} flex items-center justify-center flex-shrink-0`}>
+                        <StatusIcon className={`w-6 h-6 ${colorClasses(statusConfig.color).text}`} />
                       </div>
 
                       {/* Order Details */}
@@ -345,7 +346,7 @@ export function Orders() {
 
                         {/* Status Badges */}
                         <div className="flex flex-wrap gap-2 mt-4">
-                          <Badge variant={statusConfig.color as any}>
+                          <Badge variant={statusBadgeVariant(statusConfig.color)}>
                             {statusConfig.label}
                           </Badge>
                           <Badge variant={paymentConfig.color as any}>

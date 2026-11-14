@@ -32,6 +32,7 @@ import { showErrorToast, showSuccessToast } from "../../utils/toast";
 import { deliveryService, isCashPendingReturn, type Delivery } from "../../services/delivery.service";
 import { useSocketEvent } from "../../context/SocketContext";
 import type { Notification } from "../../services/notification.service";
+import { usePageMeta } from "../../hooks/usePageMeta";
 
 const DELIVERY_STATUS_CONFIG: Record<
   string,
@@ -41,37 +42,37 @@ const DELIVERY_STATUS_CONFIG: Record<
     label: "Pending",
     color: "gray",
     icon: Clock,
-    gradient: "from-slate-400 to-slate-500",
+    gradient: "bg-ink-3",
   },
   assigned: {
     label: "Assigned to You",
     color: "yellow",
     icon: Clock,
-    gradient: "from-amber-400 to-orange-500",
+    gradient: "bg-low",
   },
   accepted: {
     label: "Accepted",
     color: "blue",
     icon: CheckCircle,
-    gradient: "from-blue-400 to-indigo-500",
+    gradient: "bg-forest",
   },
   in_transit: {
     label: "In Transit",
     color: "purple",
     icon: Truck,
-    gradient: "from-violet-400 to-purple-500",
+    gradient: "bg-info",
   },
   delivered: {
     label: "Delivered",
     color: "green",
     icon: CheckCircle,
-    gradient: "from-emerald-400 to-green-500",
+    gradient: "bg-ok",
   },
   failed: {
     label: "Failed",
     color: "red",
     icon: Clock,
-    gradient: "from-red-400 to-red-500",
+    gradient: "bg-bad",
   },
 };
 
@@ -96,6 +97,11 @@ export function DeliveryDetails() {
     });
 
   const [delivery, setDelivery] = useState<Delivery | null>(null);
+  usePageMeta({
+    title: delivery?.orderNumber ? `Delivery #${delivery.orderNumber}` : "Delivery details",
+    description: "Customer details, items, OTP handover and cash collection for this delivery.",
+    noindex: true,
+  });
   const [loading, setLoading] = useState(true);
   const [updating, setUpdating] = useState(false);
   const [notes, setNotes] = useState("");
@@ -267,7 +273,7 @@ export function DeliveryDetails() {
         label: "Pending · Return Cash",
         color: "yellow",
         icon: HourglassIcon,
-        gradient: "from-amber-500 to-orange-600",
+        gradient: "bg-low",
       }
     : DELIVERY_STATUS_CONFIG[delivery.status] || DELIVERY_STATUS_CONFIG.pending;
   const StatusIcon = statusConfig.icon;
@@ -313,19 +319,19 @@ export function DeliveryDetails() {
               <ArrowLeft className="w-4 h-4 mr-1" />
               Back
             </Button>
-            <h1 className="text-2xl font-bold text-slate-800">
+            <h1 className="text-2xl font-bold text-ink">
               {delivery.orderNumber
                 ? `Order #${delivery.orderNumber}`
                 : `Delivery #${delivery.id.slice(0, 8)}`}
             </h1>
-            <p className="text-sm text-slate-500 mt-0.5">
+            <p className="text-sm text-ink-2 mt-0.5">
               {delivery.assignedAt
                 ? `Assigned on ${formatDateTime(delivery.assignedAt)}`
                 : "Recently assigned"}
             </p>
           </div>
           <div
-            className={`px-4 sm:px-5 py-2.5 rounded-xl bg-gradient-to-r ${statusConfig.gradient} text-white font-semibold text-sm shadow-lg`}
+            className={`px-4 sm:px-5 py-2.5 rounded-card ${statusConfig.gradient} text-white font-semibold text-sm shadow-lg`}
           >
             <StatusIcon className="w-4 h-4 inline mr-2" />
             {statusConfig.label}
@@ -336,9 +342,9 @@ export function DeliveryDetails() {
         <Card className="p-6">
           <div className="flex items-start sm:items-center justify-between relative overflow-x-auto pb-1">
             {/* Connection line */}
-            <div className="absolute top-5 left-10 right-10 h-0.5 bg-slate-200" />
+            <div className="absolute top-5 left-10 right-10 h-0.5 bg-line" />
             <div
-              className="absolute top-5 left-10 h-0.5 bg-gradient-to-r from-blue-500 to-purple-500 transition-all duration-500"
+              className="absolute top-5 left-10 h-0.5 bg-forest transition-all duration-500"
               style={{
                 width: `${Math.max(0, (currentStep / (STEPS.length - 1)) * (100 - 10))}%`,
               }}
@@ -357,10 +363,10 @@ export function DeliveryDetails() {
                   <div
                     className={`w-10 h-10 rounded-full flex items-center justify-center transition-all duration-300 ${
                       isCurrent
-                        ? "bg-gradient-to-br from-blue-500 to-purple-500 text-white shadow-lg ring-4 ring-blue-100"
+                        ? "bg-forest text-white shadow-lg ring-4 ring-forest/30"
                         : isActive
-                          ? "bg-green-500 text-white"
-                          : "bg-slate-100 text-slate-400"
+                          ? "bg-ok text-white"
+                          : "bg-sunk text-ink-3"
                     }`}
                   >
                     <StepIcon className="w-5 h-5" />
@@ -368,10 +374,10 @@ export function DeliveryDetails() {
                   <span
                     className={`text-xs mt-2 font-medium ${
                       isCurrent
-                        ? "text-blue-600"
+                        ? "text-forest"
                         : isActive
-                          ? "text-green-600"
-                          : "text-slate-400"
+                          ? "text-ok"
+                          : "text-ink-3"
                     }`}
                   >
                     {step.label}
@@ -387,12 +393,12 @@ export function DeliveryDetails() {
           <div className="lg:col-span-2 space-y-6">
             {/* Customer Information */}
             <Card>
-              <div className="p-5 border-b border-slate-100">
+              <div className="p-5 border-b border-line">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-blue-50 flex items-center justify-center">
-                    <User className="w-5 h-5 text-blue-600" />
+                  <div className="w-10 h-10 rounded-card bg-forest-tint flex items-center justify-center">
+                    <User className="w-5 h-5 text-forest" />
                   </div>
-                  <h2 className="text-lg font-semibold text-slate-800">
+                  <h2 className="text-lg font-semibold text-ink">
                     Customer
                   </h2>
                 </div>
@@ -400,20 +406,20 @@ export function DeliveryDetails() {
               <div className="p-5">
                 <div className="flex flex-wrap gap-6">
                   <div>
-                    <p className="text-xs text-slate-500 uppercase tracking-wider">
+                    <p className="text-xs text-ink-2 uppercase tracking-wider">
                       Name
                     </p>
-                    <p className="font-semibold text-slate-800 text-lg mt-0.5">
+                    <p className="font-semibold text-ink text-lg mt-0.5">
                       {delivery.customerName}
                     </p>
                   </div>
                   <div>
-                    <p className="text-xs text-slate-500 uppercase tracking-wider">
+                    <p className="text-xs text-ink-2 uppercase tracking-wider">
                       Phone
                     </p>
                     <a
                       href={`tel:${delivery.customerPhone}`}
-                      className="flex items-center gap-2 font-semibold text-blue-600 hover:text-blue-700 text-lg mt-0.5"
+                      className="flex items-center gap-2 font-semibold text-forest hover:text-forest-2 text-lg mt-0.5"
                     >
                       <Phone className="w-4 h-4" />
                       {delivery.customerPhone}
@@ -425,13 +431,13 @@ export function DeliveryDetails() {
 
             {/* Delivery Address */}
             <Card>
-              <div className="p-5 border-b border-slate-100">
+              <div className="p-5 border-b border-line">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-emerald-50 flex items-center justify-center">
-                      <MapPin className="w-5 h-5 text-emerald-600" />
+                    <div className="w-10 h-10 rounded-card bg-[#E3F1EA] flex items-center justify-center">
+                      <MapPin className="w-5 h-5 text-ok" />
                     </div>
-                    <h2 className="text-lg font-semibold text-slate-800">
+                    <h2 className="text-lg font-semibold text-ink">
                       Delivery Address
                     </h2>
                   </div>
@@ -441,7 +447,7 @@ export function DeliveryDetails() {
                         href={mapsCoordinatesUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-purple-50 text-purple-600 hover:bg-purple-100 rounded-xl text-sm font-semibold transition-colors"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#E3ECF3] text-info hover:bg-[#E3ECF3] rounded-card text-sm font-semibold transition-colors"
                         title="Navigate to exact coordinates"
                       >
                         <Navigation className="w-4 h-4" />
@@ -452,7 +458,7 @@ export function DeliveryDetails() {
                       href={mapsAddressUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-blue-50 text-blue-600 hover:bg-blue-100 rounded-xl text-sm font-semibold transition-colors"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-forest-tint text-forest hover:bg-forest-tint rounded-card text-sm font-semibold transition-colors"
                       title="Navigate to address"
                     >
                       <MapPin className="w-4 h-4" />
@@ -463,33 +469,33 @@ export function DeliveryDetails() {
               </div>
               <div className="p-5">
                 <div className="space-y-1">
-                  <p className="font-semibold text-slate-800">
+                  <p className="font-semibold text-ink">
                     {delivery.deliveryAddress.name}
                   </p>
-                  <p className="text-sm text-slate-600">
+                  <p className="text-sm text-ink-2">
                     {delivery.deliveryAddress.phone}
                   </p>
                   <Separator className="my-3" />
-                  <p className="text-sm text-slate-600">
+                  <p className="text-sm text-ink-2">
                     {delivery.deliveryAddress.addressLine1}
                   </p>
                   {delivery.deliveryAddress.addressLine2 && (
-                    <p className="text-sm text-slate-600">
+                    <p className="text-sm text-ink-2">
                       {delivery.deliveryAddress.addressLine2}
                     </p>
                   )}
-                  <p className="text-sm text-slate-600">
+                  <p className="text-sm text-ink-2">
                     {delivery.deliveryAddress.city},{" "}
                     {delivery.deliveryAddress.state}{" "}
                     {delivery.deliveryAddress.postalCode}
                   </p>
                   
                   {hasCoordinates && (
-                    <div className="mt-3 pt-3 border-t border-slate-100">
-                      <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">
+                    <div className="mt-3 pt-3 border-t border-line">
+                      <p className="text-xs font-semibold text-ink-2 uppercase tracking-wider mb-1">
                         Exact Coordinates
                       </p>
-                      <p className="text-sm text-slate-700 font-mono bg-slate-50 p-2 rounded border border-slate-100 inline-block">
+                      <p className="text-sm text-ink font-mono bg-paper p-2 rounded border border-line inline-block">
                         {delivery.deliveryAddress.lat}, {delivery.deliveryAddress.lng}
                       </p>
                     </div>
@@ -501,44 +507,44 @@ export function DeliveryDetails() {
             {/* Order Items */}
             {delivery.orderItems && delivery.orderItems.length > 0 && (
               <Card>
-                <div className="p-5 border-b border-slate-100 flex items-center justify-between flex-wrap gap-2">
+                <div className="p-5 border-b border-line flex items-center justify-between flex-wrap gap-2">
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-indigo-50 flex items-center justify-center">
-                      <ShoppingBag className="w-5 h-5 text-indigo-600" />
+                    <div className="w-10 h-10 rounded-card bg-forest-tint flex items-center justify-center">
+                      <ShoppingBag className="w-5 h-5 text-forest" />
                     </div>
                     <div>
-                      <h2 className="text-lg font-semibold text-slate-800">
+                      <h2 className="text-lg font-semibold text-ink">
                         Order Items
                       </h2>
-                      <p className="text-xs text-slate-500">
+                      <p className="text-xs text-ink-2">
                         {delivery.orderItems.length} {delivery.orderItems.length === 1 ? 'item' : 'items'} in this order
                       </p>
                     </div>
                   </div>
                   {delivery.totalAmount !== undefined && (
-                    <span className="font-bold text-slate-800 text-lg">
+                    <span className="font-bold text-ink text-lg">
                       Total: ₹{delivery.totalAmount.toLocaleString('en-IN')}
                     </span>
                   )}
                 </div>
-                <div className="divide-y divide-slate-100">
+                <div className="divide-y divide-line">
                   {delivery.orderItems.map((item) => (
                     <div key={item.id} className="p-4 flex items-center justify-between gap-4">
                       <div className="min-w-0 flex-1">
-                        <p className="font-semibold text-slate-800 text-sm truncate">
+                        <p className="font-semibold text-ink text-sm truncate">
                           {item.productName}
                         </p>
                         {item.productSku && (
-                          <p className="text-xs text-slate-400 font-mono mt-0.5">
+                          <p className="text-xs text-ink-3 font-mono mt-0.5">
                             SKU: {item.productSku}
                           </p>
                         )}
-                        <p className="text-xs text-slate-500 mt-1">
-                          Qty: <span className="font-semibold text-slate-700">{item.quantity}</span> × ₹{item.unitPrice.toLocaleString('en-IN')}
+                        <p className="text-xs text-ink-2 mt-1">
+                          Qty: <span className="font-semibold text-ink">{item.quantity}</span> × ₹{item.unitPrice.toLocaleString('en-IN')}
                         </p>
                       </div>
                       <div className="text-right flex-shrink-0">
-                        <p className="font-bold text-slate-800 text-sm">
+                        <p className="font-bold text-ink text-sm">
                           ₹{item.totalPrice.toLocaleString('en-IN')}
                         </p>
                       </div>
@@ -551,18 +557,18 @@ export function DeliveryDetails() {
             {/* Delivery Notes */}
             {delivery.notes && (
               <Card>
-                <div className="p-5 border-b border-slate-100">
+                <div className="p-5 border-b border-line">
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-amber-50 flex items-center justify-center">
-                      <FileText className="w-5 h-5 text-amber-600" />
+                    <div className="w-10 h-10 rounded-card bg-[#FBEFD5] flex items-center justify-center">
+                      <FileText className="w-5 h-5 text-low" />
                     </div>
-                    <h2 className="text-lg font-semibold text-slate-800">
+                    <h2 className="text-lg font-semibold text-ink">
                       Delivery Notes
                     </h2>
                   </div>
                 </div>
                 <div className="p-5">
-                  <p className="text-sm text-slate-600 leading-relaxed">
+                  <p className="text-sm text-ink-2 leading-relaxed">
                     {delivery.notes}
                   </p>
                 </div>
@@ -573,7 +579,7 @@ export function DeliveryDetails() {
           {/* Right Column - Actions & Timeline */}
           <div className="lg:col-span-1 space-y-6">
             {/* Amount to Collect / Payment Info Card */}
-            <Card className="overflow-hidden border border-slate-200 shadow-sm">
+            <Card className="overflow-hidden border border-line shadow-sm">
               {(() => {
                 const total = delivery.totalAmount ?? delivery.orderAmount ?? 0;
                 const isCOD = (delivery.paymentMethod || '').toLowerCase() === 'cod' || 
@@ -585,10 +591,10 @@ export function DeliveryDetails() {
                   <div>
                     <div className={`p-5 ${
                       needCollection 
-                        ? 'bg-gradient-to-br from-amber-500 to-orange-600 text-white shadow-inner' 
+                        ? 'bg-low text-white shadow-inner' 
                         : isPaid 
-                          ? 'bg-gradient-to-br from-emerald-600 to-teal-700 text-white shadow-inner' 
-                          : 'bg-gradient-to-br from-slate-800 to-slate-900 text-white'
+                          ? 'bg-ok text-white shadow-inner' 
+                          : 'bg-forest text-white'
                     }`}>
                       <div className="flex items-center justify-between">
                         <span className="text-xs uppercase tracking-wider font-semibold opacity-90 flex items-center gap-1.5">
@@ -604,7 +610,7 @@ export function DeliveryDetails() {
                             </>
                           )}
                         </span>
-                        <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-white/20 uppercase tracking-wide">
+                        <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-surface/20 uppercase tracking-wide">
                           {delivery.paymentMethod || 'COD'}
                         </span>
                       </div>
@@ -622,19 +628,19 @@ export function DeliveryDetails() {
                       </p>
                     </div>
 
-                    <div className="p-4 bg-slate-50 divide-y divide-slate-100 text-xs">
-                      <div className="pb-2.5 flex items-center justify-between text-slate-600">
+                    <div className="p-4 bg-paper divide-y divide-line text-xs">
+                      <div className="pb-2.5 flex items-center justify-between text-ink-2">
                         <span>Payment Mode</span>
-                        <span className="font-bold text-slate-800 uppercase">
+                        <span className="font-bold text-ink uppercase">
                           {delivery.paymentMethod || 'COD'}
                         </span>
                       </div>
-                      <div className="pt-2.5 flex items-center justify-between text-slate-600">
+                      <div className="pt-2.5 flex items-center justify-between text-ink-2">
                         <span>Payment Status</span>
                         <span className={`font-bold uppercase px-2 py-0.5 rounded ${
                           isPaid 
-                            ? 'bg-emerald-100 text-emerald-800' 
-                            : 'bg-amber-100 text-amber-800'
+                            ? 'bg-[#E3F1EA] text-[#1B5A3F]' 
+                            : 'bg-[#FBEFD5] text-[#7A4E0C]'
                         }`}>
                           {delivery.paymentStatus || 'Pending'}
                         </span>
@@ -649,7 +655,7 @@ export function DeliveryDetails() {
             {!isCompleted && (canAccept || canStart || canComplete) && (
               <Card className="overflow-hidden">
                 <div
-                  className={`p-5 bg-gradient-to-r ${statusConfig.gradient} text-white`}
+                  className={`p-5 ${statusConfig.gradient} text-white`}
                 >
                   <h2 className="text-lg font-bold">
                     {canAccept
@@ -673,14 +679,14 @@ export function DeliveryDetails() {
                 <div className="p-5 space-y-4">
                   {/* Notes Input */}
                   <div>
-                    <label className="block text-sm font-medium text-slate-700 mb-2">
+                    <label className="block text-sm font-medium text-ink mb-2">
                       Notes (Optional)
                     </label>
                     <textarea
                       value={notes}
                       onChange={(e) => setNotes(e.target.value)}
                       placeholder="Add any notes..."
-                      className="w-full px-4 py-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 resize-none text-sm"
+                      className="w-full px-4 py-3 border border-line rounded-card focus:ring-2 focus:ring-forest/30 focus:border-forest resize-none text-sm"
                       rows={2}
                       disabled={updating}
                     />
@@ -691,19 +697,19 @@ export function DeliveryDetails() {
                     <Button
                       onClick={() => handleAction("accept")}
                       disabled={updating}
-                      className="w-full h-12 text-base bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 border-0"
+                      className="w-full h-12 text-base bg-low hover:bg-low/90 border-0"
                     >
                       {updating ? "Accepting..." : "✓ Accept Delivery"}
                     </Button>
                   )}
 
                   {canStart && (
-                    <div className="space-y-4 pt-2 border-t border-slate-100">
+                    <div className="space-y-4 pt-2 border-t border-line">
                       <div>
-                        <label className="block text-sm font-bold text-slate-700 mb-2">
+                        <label className="block text-sm font-bold text-ink mb-2">
                           Pickup OTP
                         </label>
-                        <p className="text-xs text-slate-500 mb-2">
+                        <p className="text-xs text-ink-2 mb-2">
                           Ask the supervisor for the 6-digit Pickup OTP.
                         </p>
                         <input
@@ -712,14 +718,14 @@ export function DeliveryDetails() {
                           onChange={(e) => setPickupOtp(e.target.value)}
                           placeholder="Enter 6-digit OTP"
                           maxLength={6}
-                          className="w-full px-4 py-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-center text-xl tracking-[0.5em] font-mono"
+                          className="w-full px-4 py-3 border border-line rounded-card focus:ring-2 focus:ring-forest/30 focus:border-forest text-center text-xl tracking-[0.5em] font-mono"
                           disabled={updating}
                         />
                       </div>
                       <Button
                         onClick={() => handleAction("start")}
                         disabled={updating || pickupOtp.length < 6}
-                        className="w-full h-12 text-base bg-gradient-to-r from-blue-500 to-indigo-500 hover:from-blue-600 hover:to-indigo-600 border-0"
+                        className="w-full h-12 text-base bg-forest hover:bg-forest/90 border-0"
                       >
                         {updating ? "Verifying..." : "🚚 Verify OTP & Start"}
                       </Button>
@@ -727,12 +733,12 @@ export function DeliveryDetails() {
                   )}
 
                   {canComplete && !otpVerified && (
-                    <div className="space-y-4 pt-2 border-t border-slate-100">
+                    <div className="space-y-4 pt-2 border-t border-line">
                       <div>
-                        <label className="block text-sm font-bold text-slate-700 mb-1">
+                        <label className="block text-sm font-bold text-ink mb-1">
                           Buyer Delivery OTP
                         </label>
-                        <p className="text-xs text-slate-500 mb-2">
+                        <p className="text-xs text-ink-2 mb-2">
                           Ask the buyer for the 6-digit OTP shown on their order screen. If it expired,
                           the buyer can regenerate it from their order page.
                         </p>
@@ -744,14 +750,14 @@ export function DeliveryDetails() {
                           onChange={(e) => setDeliveryOtp(e.target.value.replace(/\D/g, ""))}
                           placeholder="Enter 6-digit OTP"
                           maxLength={6}
-                          className="w-full px-4 py-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 text-center text-xl tracking-[0.5em] font-mono font-bold"
+                          className="w-full px-4 py-3 border border-line rounded-card focus:ring-2 focus:ring-ok/30 focus:border-ok text-center text-xl tracking-[0.5em] font-mono font-bold"
                           disabled={updating}
                         />
                       </div>
                       <Button
                         onClick={handleVerifyOtp}
                         disabled={updating || deliveryOtp.length < 6}
-                        className="w-full h-12 text-base bg-gradient-to-r from-emerald-500 to-green-500 hover:from-emerald-600 hover:to-green-600 border-0 shadow-md"
+                        className="w-full h-12 text-base bg-ok hover:bg-ok/90 border-0 shadow-md"
                       >
                         <ShieldCheck className="w-5 h-5 mr-2" />
                         {updating
@@ -764,13 +770,13 @@ export function DeliveryDetails() {
                   )}
 
                   {canComplete && otpVerified && (
-                    <div className="space-y-4 pt-2 border-t border-slate-100">
-                      <div className="flex items-center gap-2 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-sm text-emerald-700">
+                    <div className="space-y-4 pt-2 border-t border-line">
+                      <div className="flex items-center gap-2 p-3 rounded-card bg-[#E3F1EA] border border-ok/30 text-sm text-[#1B5A3F]">
                         <ShieldCheck className="w-4 h-4 shrink-0" />
                         Buyer OTP verified
                       </div>
 
-                      <div className="rounded-2xl bg-gradient-to-br from-amber-500 to-orange-600 text-white p-5 text-center shadow-inner">
+                      <div className="rounded-card bg-low text-white p-5 text-center shadow-inner">
                         <p className="text-xs uppercase tracking-wider font-semibold opacity-90 flex items-center justify-center gap-1.5">
                           <Banknote className="w-4 h-4" />
                           Collect from customer
@@ -782,24 +788,24 @@ export function DeliveryDetails() {
                       </div>
 
                       <label
-                        className={`flex items-start gap-3 p-4 rounded-xl border-2 cursor-pointer transition-colors ${
+                        className={`flex items-start gap-3 p-4 rounded-card border-2 cursor-pointer transition-colors ${
                           cashCollected
-                            ? "border-emerald-400 bg-emerald-50"
-                            : "border-amber-300 bg-amber-50"
+                            ? "border-ok/30 bg-[#E3F1EA]"
+                            : "border-low/30 bg-[#FBEFD5]"
                         }`}
                       >
                         <input
                           type="checkbox"
                           checked={cashCollected}
                           onChange={(e) => setCashCollected(e.target.checked)}
-                          className="mt-0.5 w-5 h-5 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 shrink-0"
+                          className="mt-0.5 w-5 h-5 rounded border-line text-ok focus:ring-ok/30 shrink-0"
                           disabled={updating}
                         />
                         <span className="text-sm">
-                          <span className="font-bold text-slate-800 block">
+                          <span className="font-bold text-ink block">
                             I have collected ₹{amountToCollect.toLocaleString("en-IN")} cash from the customer.
                           </span>
-                          <span className="text-slate-500">
+                          <span className="text-ink-2">
                             Hand this cash over to your supervisor. They will mark the order complete
                             once they receive it.
                           </span>
@@ -809,7 +815,7 @@ export function DeliveryDetails() {
                       <Button
                         onClick={handleConfirmCashCollected}
                         disabled={updating || !cashCollected}
-                        className="w-full h-12 text-base bg-gradient-to-r from-emerald-500 to-green-500 hover:from-emerald-600 hover:to-green-600 border-0 shadow-md"
+                        className="w-full h-12 text-base bg-ok hover:bg-ok/90 border-0 shadow-md"
                       >
                         <CheckCircle className="w-5 h-5 mr-2" />
                         {updating ? "Completing..." : "Cash Collected · Complete Delivery"}
@@ -824,8 +830,8 @@ export function DeliveryDetails() {
             {isCompleted && (
               <Card className="overflow-hidden">
                 {cashPendingReturn ? (
-                  <div className="p-6 bg-gradient-to-br from-amber-500 to-orange-600 text-white text-center">
-                    <div className="w-16 h-16 rounded-2xl bg-white/20 flex items-center justify-center mx-auto mb-3">
+                  <div className="p-6 bg-low text-white text-center">
+                    <div className="w-16 h-16 rounded-card bg-surface/20 flex items-center justify-center mx-auto mb-3">
                       <HourglassIcon className="w-8 h-8" />
                     </div>
                     <h3 className="font-bold text-xl">
@@ -837,8 +843,8 @@ export function DeliveryDetails() {
                     </p>
                   </div>
                 ) : (
-                  <div className="p-6 bg-gradient-to-br from-emerald-500 to-green-500 text-white text-center">
-                    <div className="w-16 h-16 rounded-2xl bg-white/20 flex items-center justify-center mx-auto mb-3">
+                  <div className="p-6 bg-ok text-white text-center">
+                    <div className="w-16 h-16 rounded-card bg-surface/20 flex items-center justify-center mx-auto mb-3">
                       <CheckCircle className="w-8 h-8" />
                     </div>
                     <h3 className="font-bold text-xl">Delivery Completed!</h3>
@@ -847,8 +853,8 @@ export function DeliveryDetails() {
                 )}
                 {delivery.deliveredAt && (
                   <div className="p-4 text-center">
-                    <p className="text-xs text-slate-500">Delivered at</p>
-                    <p className="text-sm font-semibold text-slate-800">
+                    <p className="text-xs text-ink-2">Delivered at</p>
+                    <p className="text-sm font-semibold text-ink">
                       {formatDateTime(delivery.deliveredAt)}
                     </p>
                   </div>
@@ -858,12 +864,12 @@ export function DeliveryDetails() {
 
             {/* Timeline */}
             <Card>
-              <div className="p-5 border-b border-slate-100">
+              <div className="p-5 border-b border-line">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-slate-100 flex items-center justify-center">
-                    <Clock className="w-5 h-5 text-slate-600" />
+                  <div className="w-10 h-10 rounded-card bg-sunk flex items-center justify-center">
+                    <Clock className="w-5 h-5 text-ink-2" />
                   </div>
-                  <h2 className="text-lg font-semibold text-slate-800">
+                  <h2 className="text-lg font-semibold text-ink">
                     Timeline
                   </h2>
                 </div>
@@ -874,22 +880,22 @@ export function DeliveryDetails() {
                     {
                       time: delivery.assignedAt,
                       label: "Assigned",
-                      color: "bg-amber-500",
+                      color: "bg-low",
                     },
                     {
                       time: delivery.acceptedAt,
                       label: "Accepted",
-                      color: "bg-blue-500",
+                      color: "bg-forest",
                     },
                     {
                       time: delivery.startedAt,
                       label: "Started",
-                      color: "bg-purple-500",
+                      color: "bg-info",
                     },
                     {
                       time: delivery.deliveredAt,
                       label: "Delivered",
-                      color: "bg-green-500",
+                      color: "bg-ok",
                     },
                   ]
                     .filter((item) => item.time)
@@ -900,14 +906,14 @@ export function DeliveryDetails() {
                             className={`w-3 h-3 rounded-full ${item.color} ring-4 ring-white`}
                           />
                           {idx < arr.length - 1 && (
-                            <div className="w-0.5 h-8 bg-slate-200" />
+                            <div className="w-0.5 h-8 bg-line" />
                           )}
                         </div>
                         <div className="pb-6">
-                          <p className="text-sm font-semibold text-slate-800">
+                          <p className="text-sm font-semibold text-ink">
                             {item.label}
                           </p>
-                          <p className="text-xs text-slate-500">
+                          <p className="text-xs text-ink-2">
                             {formatDateTime(item.time!)}
                           </p>
                         </div>

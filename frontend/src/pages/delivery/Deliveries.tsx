@@ -19,6 +19,8 @@ import {
 import { fadeVariants, listContainerVariants, listItemVariants } from '../../utils/animations';
 import { formatDate } from '../../utils/date';
 import { isCashPendingReturn, type Delivery } from '../../services/delivery.service';
+import { usePageMeta } from "../../hooks/usePageMeta";
+import { colorClasses, statusBadgeVariant } from '../../lib/status';
 
 // Delivered COD orders aren't successful until the supervisor confirms the cash handover
 const CASH_PENDING_CONFIG = { label: 'Pending · Return Cash', color: 'yellow', icon: Banknote };
@@ -35,6 +37,11 @@ const DELIVERY_STATUS_CONFIG = {
 };
 
 export function Deliveries() {
+  usePageMeta({
+    title: "My deliveries",
+    description: "View and manage your assigned, in-transit and completed deliveries.",
+    noindex: true,
+  });
   const navigate = useNavigate();
   const [statusFilter, setStatusFilter] = useState<string>('all');
   
@@ -125,21 +132,21 @@ export function Deliveries() {
           <button
             type="button"
             onClick={() => setStatusFilter('cash_pending')}
-            className="w-full text-left rounded-2xl border-2 border-amber-300 bg-amber-50 p-4 sm:p-5 flex items-center gap-4 hover:bg-amber-100/70 transition-colors"
+            className="w-full text-left rounded-card border-2 border-low/30 bg-[#FBEFD5] p-4 sm:p-5 flex items-center gap-4 hover:bg-[#FBEFD5]/70 transition-colors"
           >
-            <div className="w-12 h-12 rounded-xl bg-amber-100 flex items-center justify-center shrink-0">
-              <Banknote className="w-6 h-6 text-amber-700" />
+            <div className="w-12 h-12 rounded-card bg-[#FBEFD5] flex items-center justify-center shrink-0">
+              <Banknote className="w-6 h-6 text-[#7A4E0C]" />
             </div>
             <div className="min-w-0">
-              <p className="font-bold text-amber-900">
+              <p className="font-bold text-[#7A4E0C]">
                 Return ₹{stats.cashPendingAmount.toLocaleString('en-IN')} cash to your supervisor
               </p>
-              <p className="text-sm text-amber-800/80">
+              <p className="text-sm text-[#7A4E0C]/80">
                 {stats.cashPendingCount} {stats.cashPendingCount === 1 ? 'delivery is' : 'deliveries are'} pending
                 until the supervisor confirms receiving the cash.
               </p>
             </div>
-            <ChevronRight className="w-5 h-5 text-amber-700 ml-auto shrink-0" />
+            <ChevronRight className="w-5 h-5 text-[#7A4E0C] ml-auto shrink-0" />
           </button>
         )}
 
@@ -148,23 +155,11 @@ export function Deliveries() {
           <Card className="p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-slate-500">Total</p>
-                <p className="text-2xl font-bold text-slate-800 mt-1">{stats.totalDeliveries}</p>
+                <p className="text-sm text-ink-2">Total</p>
+                <p className="text-2xl font-bold text-ink mt-1">{stats.totalDeliveries}</p>
               </div>
-              <div className="w-12 h-12 rounded-xl bg-blue-100 flex items-center justify-center">
-                <Package className="w-6 h-6 text-blue-600" />
-              </div>
-            </div>
-          </Card>
-          
-          <Card className="p-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-slate-500">Assigned</p>
-                <p className="text-2xl font-bold text-yellow-600 mt-1">{stats.assignedCount}</p>
-              </div>
-              <div className="w-12 h-12 rounded-xl bg-yellow-100 flex items-center justify-center">
-                <AlertCircle className="w-6 h-6 text-yellow-600" />
+              <div className="w-12 h-12 rounded-card bg-forest-tint flex items-center justify-center">
+                <Package className="w-6 h-6 text-forest" />
               </div>
             </div>
           </Card>
@@ -172,23 +167,11 @@ export function Deliveries() {
           <Card className="p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-slate-500">Accepted</p>
-                <p className="text-2xl font-bold text-blue-600 mt-1">{stats.acceptedCount}</p>
+                <p className="text-sm text-ink-2">Assigned</p>
+                <p className="text-2xl font-bold text-low mt-1">{stats.assignedCount}</p>
               </div>
-              <div className="w-12 h-12 rounded-xl bg-blue-100 flex items-center justify-center">
-                <CheckCircle className="w-6 h-6 text-blue-600" />
-              </div>
-            </div>
-          </Card>
-          
-          <Card className="p-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-slate-500">In Transit</p>
-                <p className="text-2xl font-bold text-purple-600 mt-1">{stats.inTransitCount}</p>
-              </div>
-              <div className="w-12 h-12 rounded-xl bg-purple-100 flex items-center justify-center">
-                <Truck className="w-6 h-6 text-purple-600" />
+              <div className="w-12 h-12 rounded-card bg-[#FBEFD5] flex items-center justify-center">
+                <AlertCircle className="w-6 h-6 text-low" />
               </div>
             </div>
           </Card>
@@ -196,11 +179,35 @@ export function Deliveries() {
           <Card className="p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-slate-500">Successful</p>
-                <p className="text-2xl font-bold text-green-600 mt-1">{stats.successfulCount}</p>
+                <p className="text-sm text-ink-2">Accepted</p>
+                <p className="text-2xl font-bold text-forest mt-1">{stats.acceptedCount}</p>
               </div>
-              <div className="w-12 h-12 rounded-xl bg-green-100 flex items-center justify-center">
-                <CheckCircle className="w-6 h-6 text-green-600" />
+              <div className="w-12 h-12 rounded-card bg-forest-tint flex items-center justify-center">
+                <CheckCircle className="w-6 h-6 text-forest" />
+              </div>
+            </div>
+          </Card>
+          
+          <Card className="p-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm text-ink-2">In Transit</p>
+                <p className="text-2xl font-bold text-info mt-1">{stats.inTransitCount}</p>
+              </div>
+              <div className="w-12 h-12 rounded-card bg-[#E3ECF3] flex items-center justify-center">
+                <Truck className="w-6 h-6 text-info" />
+              </div>
+            </div>
+          </Card>
+          
+          <Card className="p-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm text-ink-2">Successful</p>
+                <p className="text-2xl font-bold text-ok mt-1">{stats.successfulCount}</p>
+              </div>
+              <div className="w-12 h-12 rounded-card bg-[#E3F1EA] flex items-center justify-center">
+                <CheckCircle className="w-6 h-6 text-ok" />
               </div>
             </div>
           </Card>
@@ -208,11 +215,11 @@ export function Deliveries() {
           <Card className="p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-slate-500">Cash to Return</p>
-                <p className="text-2xl font-bold text-amber-600 mt-1">{stats.cashPendingCount}</p>
+                <p className="text-sm text-ink-2">Cash to Return</p>
+                <p className="text-2xl font-bold text-low mt-1">{stats.cashPendingCount}</p>
               </div>
-              <div className="w-12 h-12 rounded-xl bg-amber-100 flex items-center justify-center">
-                <Banknote className="w-6 h-6 text-amber-600" />
+              <div className="w-12 h-12 rounded-card bg-[#FBEFD5] flex items-center justify-center">
+                <Banknote className="w-6 h-6 text-low" />
               </div>
             </div>
           </Card>
@@ -221,11 +228,11 @@ export function Deliveries() {
         {/* Filter */}
         <Card className="p-4">
           <div className="flex items-center gap-4">
-            <Filter className="w-4 h-4 text-slate-400" />
+            <Filter className="w-4 h-4 text-ink-3" />
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="flex-1 px-4 py-2 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+              className="flex-1 px-4 py-2 border border-line rounded-card focus:ring-2 focus:ring-forest/30 focus:border-forest"
             >
               <option value="all">All Deliveries</option>
               <option value="assigned">Assigned</option>
@@ -277,45 +284,45 @@ export function Deliveries() {
                   >
                     <div className="flex items-start gap-4">
                       {/* Delivery Icon */}
-                      <div className={`w-12 h-12 rounded-xl bg-${statusConfig.color}-100 flex items-center justify-center flex-shrink-0`}>
-                        <StatusIcon className={`w-6 h-6 text-${statusConfig.color}-600`} />
+                      <div className={`w-12 h-12 rounded-card ${colorClasses(statusConfig.color).bg} flex items-center justify-center flex-shrink-0`}>
+                        <StatusIcon className={`w-6 h-6 ${colorClasses(statusConfig.color).text}`} />
                       </div>
 
                       {/* Delivery Details */}
                       <div className="flex-1 min-w-0">
                         <div className="flex items-start justify-between gap-4 mb-2">
                           <div>
-                            <h3 className="font-semibold text-slate-800 group-hover:text-blue-600 transition-colors">
+                            <h3 className="font-semibold text-ink group-hover:text-forest transition-colors">
                               {delivery.orderNumber ? `Order #${delivery.orderNumber}` : `Delivery #${delivery.id.slice(0, 8)}`}
                             </h3>
-                            <p className="text-sm text-slate-500 mt-0.5">
+                            <p className="text-sm text-ink-2 mt-0.5">
                               {delivery.assignedAt ? `Assigned ${formatDate(delivery.assignedAt)}` : 'Recently assigned'}
                             </p>
                           </div>
-                          <ChevronRight className="w-5 h-5 text-slate-400 group-hover:text-blue-600 transition-colors" />
+                          <ChevronRight className="w-5 h-5 text-ink-3 group-hover:text-forest transition-colors" />
                         </div>
 
                         {/* Customer & Address Info */}
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
                           <div className="flex items-center gap-2">
-                            <User className="w-4 h-4 text-slate-400" />
+                            <User className="w-4 h-4 text-ink-3" />
                             <div>
-                              <p className="text-xs text-slate-500">Customer</p>
-                              <p className="text-sm font-semibold text-slate-800">{delivery.customerName}</p>
+                              <p className="text-xs text-ink-2">Customer</p>
+                              <p className="text-sm font-semibold text-ink">{delivery.customerName}</p>
                             </div>
                           </div>
                           <div className="flex items-center gap-2">
-                            <Phone className="w-4 h-4 text-slate-400" />
+                            <Phone className="w-4 h-4 text-ink-3" />
                             <div>
-                              <p className="text-xs text-slate-500">Phone</p>
-                              <p className="text-sm font-semibold text-slate-800">{delivery.customerPhone}</p>
+                              <p className="text-xs text-ink-2">Phone</p>
+                              <p className="text-sm font-semibold text-ink">{delivery.customerPhone}</p>
                             </div>
                           </div>
                           <div className="flex items-center gap-2">
-                            <MapPin className="w-4 h-4 text-slate-400" />
+                            <MapPin className="w-4 h-4 text-ink-3" />
                             <div>
-                              <p className="text-xs text-slate-500">Location</p>
-                              <p className="text-sm font-semibold text-slate-800 truncate">
+                              <p className="text-xs text-ink-2">Location</p>
+                              <p className="text-sm font-semibold text-ink truncate">
                                 {delivery.deliveryAddress.city}, {delivery.deliveryAddress.state}
                               </p>
                             </div>
@@ -324,7 +331,7 @@ export function Deliveries() {
 
                         {/* Status Badge */}
                         <div className="mt-4 flex flex-wrap items-center gap-2">
-                          <Badge variant={statusConfig.color as any}>
+                          <Badge variant={statusBadgeVariant(statusConfig.color)}>
                             {statusConfig.label}
                           </Badge>
                           {delivery.status === 'in_transit' && delivery.deliveryOtpVerifiedAt && (
@@ -349,7 +356,7 @@ export function Deliveries() {
 
         {/* Results Count */}
         {filteredDeliveries.length > 0 && (
-          <p className="text-sm text-slate-500 text-center">
+          <p className="text-sm text-ink-2 text-center">
             Showing {filteredDeliveries.length} of {deliveries.length} deliveries
           </p>
         )}
