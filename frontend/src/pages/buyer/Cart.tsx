@@ -6,7 +6,7 @@
 import { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ShoppingCart, Trash2, AlertCircle } from 'lucide-react';
+import { ShoppingCart, Trash2 } from 'lucide-react';
 import { DashboardLayout } from '../../components/layout';
 import { useCart } from '../../context/CartContext';
 import {
@@ -17,10 +17,12 @@ import {
   CartLoadingSkeleton,
 } from '../../components/cart';
 import { CartStockSummary, calculateStockStats } from '../../components/cart/StockWarning';
-import { Alert } from '../../components/ui';
 import { showSuccessToast, showErrorToast } from '../../utils/toast';
 import { listContainerVariants, fadeVariants, transitions } from '../../utils/animations';
 import { usePageMeta } from '../../hooks/usePageMeta';
+import { calculateTotal } from '../../utils/cartCalculations';
+import { formatINR } from '../../components/ui/PriceBlock';
+import { ErrorState } from '../../components/ui/ErrorState';
 
 export function Cart() {
   usePageMeta({
@@ -41,6 +43,7 @@ export function Cart() {
     moveToCart,
     removeSavedItem,
     moveToWishlist,
+    refreshCart,
   } = useCart();
 
   const [clearingCart, setClearingCart] = useState(false);
@@ -124,15 +127,7 @@ export function Cart() {
   if (error) {
     return (
       <DashboardLayout title="Store" subtitle="My Cart">
-        <div className="max-w-2xl">
-          <Alert variant="destructive" className="rounded-card">
-            <AlertCircle className="h-4 w-4" />
-            <div>
-              <h3 className="font-display text-base font-medium">Failed to load cart</h3>
-              <p className="text-sm mt-1">{error}</p>
-            </div>
-          </Alert>
-        </div>
+        <ErrorState title="Failed to load cart" message={error} onRetry={refreshCart} />
       </DashboardLayout>
     );
   }
@@ -149,7 +144,7 @@ export function Cart() {
   // Main cart view
   return (
     <DashboardLayout title="Store" subtitle="My Cart">
-      <div className="w-full">
+      <div className="w-full pb-24 lg:pb-0">
         {/* Page Header */}
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between pb-6 mb-8 border-b border-line">
           <div>
@@ -278,6 +273,20 @@ export function Cart() {
           )}
         </div>
       </div>
+      {/* Sticky checkout bar (phones) — above the bottom tab bar */}
+      {cartItems.length > 0 && (
+        <div className="fixed inset-x-0 bottom-[calc(56px+env(safe-area-inset-bottom))] z-30 border-t border-line bg-surface/95 px-4 py-3 backdrop-blur lg:hidden">
+          <div className="mx-auto flex max-w-2xl items-center justify-between gap-3">
+            <div>
+              <p className="text-xs text-ink-2">Total</p>
+              <p className="font-mono text-lg font-medium tabular-nums text-ink">{formatINR(calculateTotal(cartItems))}</p>
+            </div>
+            <button type="button" onClick={handleCheckout} className="shop-btn-primary px-8">
+              Checkout
+            </button>
+          </div>
+        </div>
+      )}
     </DashboardLayout>
   );
 }

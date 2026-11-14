@@ -12,6 +12,8 @@ import { LoadingSpinner } from '../../components/ui';
 import { productService } from '../../services';
 import { useWishlistStatus } from '../../hooks/useWishlist';
 import { useCart } from '../../context/CartContext';
+import { usePageMeta } from '../../hooks/usePageMeta';
+import { PriceBlock } from '../../components/ui/PriceBlock';
 import type { Product } from '../../types';
 import {
   formatPrice,
@@ -46,6 +48,15 @@ export function ProductDetails() {
     useWishlistStatus(id || '');
   
   const { addToCart, isInCart, cartItems } = useCart();
+
+  usePageMeta({
+    title: product?.name ?? 'Product',
+    description: product
+      ? (product.description?.trim().slice(0, 155) ||
+        `Buy ${product.name} wholesale from Ganga Jamuna Wholesale. Bulk pricing, live stock and doorstep delivery.`)
+      : 'View product details, wholesale pricing and stock at Ganga Jamuna Wholesale.',
+    noindex: true,
+  });
 
   // Get current cart quantity for this product
   const cartQuantity = cartItems.find(item => item.product.id === id)?.quantity || 0;
@@ -156,7 +167,7 @@ export function ProductDetails() {
 
   return (
     <DashboardLayout>
-      <div className="max-w-7xl mx-auto space-y-8">
+      <div className="max-w-7xl mx-auto space-y-8 pb-20 md:pb-0">
         {/* Back Button */}
         <button
           type="button"
@@ -473,6 +484,31 @@ export function ProductDetails() {
           </div>
         </div>
       </div>
+      {/* Sticky add-to-cart bar (phones) — sits above the bottom tab bar */}
+      {!isOutOfStock && (
+        <div className="fixed inset-x-0 bottom-[calc(56px+env(safe-area-inset-bottom))] z-30 border-t border-line bg-surface/95 px-4 py-3 backdrop-blur md:hidden">
+          <div className="mx-auto flex max-w-2xl items-center gap-3">
+            <div className="min-w-0 flex-1">
+              <PriceBlock price={product.sellingPrice ?? product.price} mrp={product.displayPrice ?? undefined} unit={product.unit} size="sm" />
+            </div>
+            {productIsInCart ? (
+              <button type="button" onClick={handleViewCart} className="shop-btn-outline shrink-0">
+                View cart ({cartQuantity})
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={handleAddToCart}
+                disabled={addingToCart}
+                className="shop-btn-primary shrink-0"
+              >
+                <ShoppingCart className="h-4 w-4" aria-hidden="true" />
+                {addingToCart ? 'Adding…' : `Add ${quantity}`}
+              </button>
+            )}
+          </div>
+        </div>
+      )}
     </DashboardLayout>
   );
 }
