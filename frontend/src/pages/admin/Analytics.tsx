@@ -28,6 +28,7 @@ import {
 
 // Import from dashboard service
 import type { TrendDataPoint } from '../../services/dashboard.service';
+import { usePageMeta } from '../../hooks/usePageMeta';
 
 interface AnalyticsMetric {
   label: string;
@@ -69,6 +70,11 @@ interface AnalyticsData {
 }
 
 export function Analytics() {
+  usePageMeta({
+    title: 'Analytics',
+    description: 'Sales trends, top products and business reports.',
+    noindex: true,
+  });
   const [loading, setLoading] = useState(true);
   const [loadingTrend, setLoadingTrend] = useState(true);
   const [dateRange, setDateRange] = useState<'7d' | '30d' | '90d'>('30d');
@@ -177,8 +183,8 @@ export function Analytics() {
       change: `${(analyticsData.dashboardStats?.revenue?.change ?? 0) >= 0 ? '+' : ''}${analyticsData.dashboardStats?.revenue?.change ?? 0}%`,
       changeType: (analyticsData.dashboardStats?.revenue?.change ?? 0) >= 0 ? 'increase' : 'decrease',
       icon: DollarSign,
-      iconBg: 'bg-emerald-50',
-      iconColor: 'text-emerald-600',
+      iconBg: 'bg-[#E3F1EA]',
+      iconColor: 'text-ok',
     },
     {
       label: 'Total Orders',
@@ -186,8 +192,8 @@ export function Analytics() {
       change: `${(analyticsData.dashboardStats?.orders?.change ?? 0) >= 0 ? '+' : ''}${analyticsData.dashboardStats?.orders?.change ?? 0}%`,
       changeType: (analyticsData.dashboardStats?.orders?.change ?? 0) >= 0 ? 'increase' : 'decrease',
       icon: ShoppingCart,
-      iconBg: 'bg-blue-50',
-      iconColor: 'text-blue-600',
+      iconBg: 'bg-forest-tint',
+      iconColor: 'text-forest',
     },
     {
       label: 'Active Deliveries',
@@ -195,8 +201,8 @@ export function Analytics() {
       change: '0%',
       changeType: 'neutral',
       icon: Truck,
-      iconBg: 'bg-purple-50',
-      iconColor: 'text-purple-600',
+      iconBg: 'bg-[#E3ECF3]',
+      iconColor: 'text-info',
     },
     {
       label: 'Stock Value',
@@ -204,8 +210,8 @@ export function Analytics() {
       change: '0%',
       changeType: 'neutral',
       icon: Package,
-      iconBg: 'bg-indigo-50',
-      iconColor: 'text-indigo-600',
+      iconBg: 'bg-forest-tint',
+      iconColor: 'text-forest',
     },
   ];
 
@@ -259,21 +265,21 @@ export function Analytics() {
         {/* Header with Date Range Selector */}
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-[22px] font-bold text-slate-800">Business Analytics</h1>
-            <p className="text-sm text-slate-500 mt-0.5">
+            <h1 className="text-[22px] font-bold text-ink">Business Analytics</h1>
+            <p className="text-sm text-ink-2 mt-0.5">
               Comprehensive overview of sales, deliveries, and stock performance
             </p>
           </div>
           <div className="flex items-center gap-2">
-            <div className="flex bg-white border border-slate-200 rounded-lg p-1 shadow-sm">
+            <div className="flex bg-surface border border-line rounded-lg p-1 shadow-sm">
               {(['7d', '30d', '90d'] as const).map((range) => (
                 <button
                   key={range}
                   onClick={() => setDateRange(range)}
                   className={`px-4 py-1.5 text-sm font-medium rounded-md transition-all ${
                     dateRange === range
-                      ? 'bg-blue-600 text-white shadow-sm'
-                      : 'text-slate-600 hover:text-slate-900'
+                      ? 'bg-forest text-white shadow-sm'
+                      : 'text-ink-2 hover:text-ink'
                   }`}
                 >
                   {range === '7d' && 'Last 7 Days'}
@@ -293,42 +299,42 @@ export function Analytics() {
             return (
               <div
                 key={i}
-                className="bg-white rounded-xl border border-slate-100 shadow-sm p-5 hover:shadow-md transition-shadow"
+                className="bg-surface rounded-card border border-line shadow-sm p-5 hover:shadow-md transition-shadow"
               >
                 <div className="flex items-center justify-between mb-3">
-                  <div className={`w-12 h-12 rounded-xl ${metric.iconBg} flex items-center justify-center`}>
+                  <div className={`w-12 h-12 rounded-card ${metric.iconBg} flex items-center justify-center`}>
                     <Icon className={`w-6 h-6 ${metric.iconColor}`} />
                   </div>
                   <div
                     className={`flex items-center gap-1 px-2 py-1 rounded-full text-xs font-semibold ${
                       metric.changeType === 'increase'
-                        ? 'bg-emerald-50 text-emerald-600'
+                        ? 'bg-[#E3F1EA] text-ok'
                         : metric.changeType === 'decrease'
-                        ? 'bg-red-50 text-red-600'
-                        : 'bg-slate-50 text-slate-600'
+                        ? 'bg-[#F6E1DC] text-bad'
+                        : 'bg-paper text-ink-2'
                     }`}
                   >
                     <ChangeIcon className="w-3 h-3" />
                     {metric.change}
                   </div>
                 </div>
-                <p className="text-sm text-slate-600 mb-1">{metric.label}</p>
-                <p className="text-2xl font-bold text-slate-900">{metric.value}</p>
+                <p className="text-sm text-ink-2 mb-1">{metric.label}</p>
+                <p className="text-2xl font-bold text-ink">{metric.value}</p>
               </div>
             );
           })}
         </div>
 
         {/* 5-Day Performance Trend */}
-        <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
-          <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 bg-gradient-to-r from-blue-50/50 to-white">
+        <div className="bg-surface rounded-card border border-line shadow-sm overflow-hidden">
+          <div className="flex items-center justify-between px-6 py-4 border-b border-line bg-forest-tint/50">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-blue-50 flex items-center justify-center">
-                <Activity className="w-5 h-5 text-blue-600" />
+              <div className="w-10 h-10 rounded-card bg-forest-tint flex items-center justify-center">
+                <Activity className="w-5 h-5 text-forest" />
               </div>
               <div>
-                <h3 className="text-base font-semibold text-slate-800">5-Day Performance Trend</h3>
-                <p className="text-xs text-slate-500">Orders and successful deliveries over the past 5 days</p>
+                <h3 className="text-base font-semibold text-ink">5-Day Performance Trend</h3>
+                <p className="text-xs text-ink-2">Orders and successful deliveries over the past 5 days</p>
               </div>
             </div>
           </div>
@@ -345,15 +351,15 @@ export function Analytics() {
                 dataKeyRight="successful_deliveries"
                 leftLabel="Orders"
                 rightLabel="Successful Deliveries"
-                leftColor="#3b82f6"
-                rightColor="#10b981"
+                leftColor="#1F3D36"
+                rightColor="#2F7D5B"
                 height={300}
               />
             ) : (
               <div className="flex flex-col items-center justify-center h-[300px] text-center">
-                <BarChart3 className="w-16 h-16 text-slate-300 mb-3" />
-                <p className="text-sm font-medium text-slate-600">No trend data available</p>
-                <p className="text-xs text-slate-400 mt-1">Data will appear once orders and deliveries are recorded</p>
+                <BarChart3 className="w-16 h-16 text-ink-3 mb-3" />
+                <p className="text-sm font-medium text-ink-2">No trend data available</p>
+                <p className="text-xs text-ink-3 mt-1">Data will appear once orders and deliveries are recorded</p>
               </div>
             )}
           </div>
@@ -364,20 +370,20 @@ export function Analytics() {
           {/* Sales Analytics */}
           <div className="lg:col-span-2 space-y-6">
             {/* Top Products */}
-            <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
-              <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 bg-gradient-to-r from-emerald-50/50 to-white">
+            <div className="bg-surface rounded-card border border-line shadow-sm overflow-hidden">
+              <div className="flex items-center justify-between px-6 py-4 border-b border-line bg-[#E3F1EA]/50">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-emerald-50 flex items-center justify-center">
-                    <BarChart3 className="w-5 h-5 text-emerald-600" />
+                  <div className="w-10 h-10 rounded-card bg-[#E3F1EA] flex items-center justify-center">
+                    <BarChart3 className="w-5 h-5 text-ok" />
                   </div>
                   <div>
-                    <h3 className="text-base font-semibold text-slate-800">Sales Performance</h3>
-                    <p className="text-xs text-slate-500">Top selling products</p>
+                    <h3 className="text-base font-semibold text-ink">Sales Performance</h3>
+                    <p className="text-xs text-ink-2">Top selling products</p>
                   </div>
                 </div>
                 <Link
                   to="/admin/sales"
-                  className="text-sm font-medium text-blue-600 hover:text-blue-700 flex items-center gap-1"
+                  className="text-sm font-medium text-forest hover:text-forest-2 flex items-center gap-1"
                 >
                   View All
                   <ArrowUpRight className="w-4 h-4" />
@@ -389,22 +395,22 @@ export function Analytics() {
                   {topProducts.map((product, i) => (
                     <div
                       key={i}
-                      className="flex items-center justify-between p-4 bg-slate-50 rounded-xl hover:bg-slate-100 transition-colors"
+                      className="flex items-center justify-between p-4 bg-paper rounded-card hover:bg-sunk transition-colors"
                     >
                       <div className="flex items-center gap-4 flex-1">
-                        <div className="w-8 h-8 rounded-lg bg-white flex items-center justify-center font-bold text-slate-600 text-sm">
+                        <div className="w-8 h-8 rounded-lg bg-surface flex items-center justify-center font-bold text-ink-2 text-sm">
                           #{i + 1}
                         </div>
                         <div className="flex-1">
-                          <p className="font-semibold text-slate-800 text-sm">{product.name}</p>
-                          <p className="text-xs text-slate-500 mt-0.5">{product.sales} units sold</p>
+                          <p className="font-semibold text-ink text-sm">{product.name}</p>
+                          <p className="text-xs text-ink-2 mt-0.5">{product.sales} units sold</p>
                         </div>
                       </div>
                       <div className="text-right">
-                        <p className="font-bold text-slate-900">{formatCurrency(product.revenue)}</p>
+                        <p className="font-bold text-ink">{formatCurrency(product.revenue)}</p>
                         <p
                           className={`text-xs font-semibold flex items-center gap-1 justify-end ${
-                            product.trend >= 0 ? 'text-emerald-600' : 'text-red-600'
+                            product.trend >= 0 ? 'text-ok' : 'text-bad'
                           }`}
                         >
                           {product.trend >= 0 ? (
@@ -422,15 +428,15 @@ export function Analytics() {
             </div>
 
             {/* Sales by Category */}
-            <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
-              <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 bg-gradient-to-r from-blue-50/50 to-white">
+            <div className="bg-surface rounded-card border border-line shadow-sm overflow-hidden">
+              <div className="flex items-center justify-between px-6 py-4 border-b border-line bg-forest-tint/50">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-blue-50 flex items-center justify-center">
-                    <PieChart className="w-5 h-5 text-blue-600" />
+                  <div className="w-10 h-10 rounded-card bg-forest-tint flex items-center justify-center">
+                    <PieChart className="w-5 h-5 text-forest" />
                   </div>
                   <div>
-                    <h3 className="text-base font-semibold text-slate-800">Sales by Category</h3>
-                    <p className="text-xs text-slate-500">Revenue distribution</p>
+                    <h3 className="text-base font-semibold text-ink">Sales by Category</h3>
+                    <p className="text-xs text-ink-2">Revenue distribution</p>
                   </div>
                 </div>
               </div>
@@ -440,15 +446,15 @@ export function Analytics() {
                   {salesByCategory.map((item, i) => (
                     <div key={i}>
                       <div className="flex items-center justify-between mb-2">
-                        <span className="text-sm font-medium text-slate-700">{item.category}</span>
+                        <span className="text-sm font-medium text-ink">{item.category}</span>
                         <div className="text-right">
-                          <span className="text-sm font-bold text-slate-900">{formatCurrency(item.amount)}</span>
-                          <span className="text-xs text-slate-500 ml-2">({item.percentage}%)</span>
+                          <span className="text-sm font-bold text-ink">{formatCurrency(item.amount)}</span>
+                          <span className="text-xs text-ink-2 ml-2">({item.percentage}%)</span>
                         </div>
                       </div>
-                      <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                      <div className="w-full h-2 bg-sunk rounded-full overflow-hidden">
                         <div
-                          className="h-full bg-gradient-to-r from-blue-500 to-blue-600 rounded-full transition-all"
+                          className="h-full bg-forest rounded-full transition-all"
                           style={{ width: `${item.percentage}%` }}
                         />
                       </div>
@@ -462,20 +468,20 @@ export function Analytics() {
           {/* Right Column - Deliveries & Stock */}
           <div className="space-y-6">
             {/* Delivery Performance */}
-            <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
-              <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 bg-gradient-to-r from-purple-50/50 to-white">
+            <div className="bg-surface rounded-card border border-line shadow-sm overflow-hidden">
+              <div className="flex items-center justify-between px-6 py-4 border-b border-line bg-[#E3ECF3]/50">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-purple-50 flex items-center justify-center">
-                    <Truck className="w-5 h-5 text-purple-600" />
+                  <div className="w-10 h-10 rounded-card bg-[#E3ECF3] flex items-center justify-center">
+                    <Truck className="w-5 h-5 text-info" />
                   </div>
                   <div>
-                    <h3 className="text-base font-semibold text-slate-800">Deliveries</h3>
-                    <p className="text-xs text-slate-500">Partner performance</p>
+                    <h3 className="text-base font-semibold text-ink">Deliveries</h3>
+                    <p className="text-xs text-ink-2">Partner performance</p>
                   </div>
                 </div>
                 <Link
                   to="/admin/deliveries"
-                  className="text-sm font-medium text-blue-600 hover:text-blue-700 flex items-center gap-1"
+                  className="text-sm font-medium text-forest hover:text-forest-2 flex items-center gap-1"
                 >
                   Details
                   <ArrowUpRight className="w-4 h-4" />
@@ -485,26 +491,26 @@ export function Analytics() {
               <div className="p-6">
                 <div className="space-y-4">
                   {deliveryMetrics.map((partner, i) => (
-                    <div key={i} className="p-4 bg-slate-50 rounded-xl">
+                    <div key={i} className="p-4 bg-paper rounded-card">
                       <div className="flex items-center justify-between mb-3">
-                        <p className="font-semibold text-slate-800 text-sm">{partner.partner}</p>
+                        <p className="font-semibold text-ink text-sm">{partner.partner}</p>
                         <div className="flex items-center gap-1">
-                          <Activity className="w-4 h-4 text-amber-500" />
-                          <span className="text-sm font-bold text-slate-700">{partner.rating}</span>
+                          <Activity className="w-4 h-4 text-low" />
+                          <span className="text-sm font-bold text-ink">{partner.rating}</span>
                         </div>
                       </div>
                       <div className="grid grid-cols-3 gap-2 text-xs">
                         <div>
-                          <p className="text-slate-500">Completed</p>
-                          <p className="font-bold text-emerald-600">{partner.completed}</p>
+                          <p className="text-ink-2">Completed</p>
+                          <p className="font-bold text-ok">{partner.completed}</p>
                         </div>
                         <div>
-                          <p className="text-slate-500">Pending</p>
-                          <p className="font-bold text-amber-600">{partner.pending}</p>
+                          <p className="text-ink-2">Pending</p>
+                          <p className="font-bold text-low">{partner.pending}</p>
                         </div>
                         <div>
-                          <p className="text-slate-500">Avg Time</p>
-                          <p className="font-bold text-slate-700">{partner.avgTime}</p>
+                          <p className="text-ink-2">Avg Time</p>
+                          <p className="font-bold text-ink">{partner.avgTime}</p>
                         </div>
                       </div>
                     </div>
@@ -514,20 +520,20 @@ export function Analytics() {
             </div>
 
             {/* Stock Alerts */}
-            <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
-              <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 bg-gradient-to-r from-amber-50/50 to-white">
+            <div className="bg-surface rounded-card border border-line shadow-sm overflow-hidden">
+              <div className="flex items-center justify-between px-6 py-4 border-b border-line bg-[#FBEFD5]/50">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-amber-50 flex items-center justify-center">
-                    <AlertTriangle className="w-5 h-5 text-amber-600" />
+                  <div className="w-10 h-10 rounded-card bg-[#FBEFD5] flex items-center justify-center">
+                    <AlertTriangle className="w-5 h-5 text-low" />
                   </div>
                   <div>
-                    <h3 className="text-base font-semibold text-slate-800">Stock Alerts</h3>
-                    <p className="text-xs text-slate-500">Low inventory items</p>
+                    <h3 className="text-base font-semibold text-ink">Stock Alerts</h3>
+                    <p className="text-xs text-ink-2">Low inventory items</p>
                   </div>
                 </div>
                 <Link
                   to="/admin/stock"
-                  className="text-sm font-medium text-blue-600 hover:text-blue-700 flex items-center gap-1"
+                  className="text-sm font-medium text-forest hover:text-forest-2 flex items-center gap-1"
                 >
                   Manage
                   <ArrowUpRight className="w-4 h-4" />
@@ -539,28 +545,28 @@ export function Analytics() {
                   {stockAlerts.map((alert, i) => (
                     <div
                       key={i}
-                      className={`p-3 rounded-xl border-2 ${
+                      className={`p-3 rounded-card border-2 ${
                         alert.status === 'critical'
-                          ? 'bg-red-50 border-red-200'
+                          ? 'bg-[#F6E1DC] border-bad/30'
                           : alert.status === 'out'
-                          ? 'bg-red-50 border-red-300'
-                          : 'bg-amber-50 border-amber-200'
+                          ? 'bg-[#F6E1DC] border-bad/30'
+                          : 'bg-[#FBEFD5] border-low/30'
                       }`}
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div className="flex-1 min-w-0">
-                          <p className="font-semibold text-slate-800 text-sm truncate">{alert.product}</p>
-                          <p className="text-xs text-slate-600 mt-0.5">{alert.category}</p>
+                          <p className="font-semibold text-ink text-sm truncate">{alert.product}</p>
+                          <p className="text-xs text-ink-2 mt-0.5">{alert.category}</p>
                         </div>
                         <div className="text-right shrink-0">
                           <p
                             className={`text-sm font-bold ${
-                              alert.status === 'out' ? 'text-red-600' : 'text-amber-600'
+                              alert.status === 'out' ? 'text-bad' : 'text-low'
                             }`}
                           >
                             {alert.stock} units
                           </p>
-                          <p className="text-[10px] font-semibold text-slate-500 uppercase">
+                          <p className="text-[10px] font-semibold text-ink-2 uppercase">
                             {alert.status === 'out' ? 'Out of Stock' : alert.status}
                           </p>
                         </div>
@@ -577,44 +583,44 @@ export function Analytics() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <Link
             to="/admin/orders"
-            className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-xl p-6 border-2 border-blue-200 hover:shadow-lg transition-all group"
+            className="bg-forest-tint rounded-card p-6 border-2 border-forest/30 hover:shadow-lg transition-all group"
           >
             <div className="flex items-center justify-between mb-3">
-              <div className="w-12 h-12 rounded-xl bg-blue-600 flex items-center justify-center">
+              <div className="w-12 h-12 rounded-card bg-forest flex items-center justify-center">
                 <ShoppingCart className="w-6 h-6 text-white" />
               </div>
-              <ArrowUpRight className="w-5 h-5 text-blue-600 group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
+              <ArrowUpRight className="w-5 h-5 text-forest group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
             </div>
-            <h3 className="text-lg font-bold text-slate-800 mb-1">Manage Orders</h3>
-            <p className="text-sm text-slate-600">View and process customer orders</p>
+            <h3 className="text-lg font-bold text-ink mb-1">Manage Orders</h3>
+            <p className="text-sm text-ink-2">View and process customer orders</p>
           </Link>
 
           <Link
             to="/admin/deliveries"
-            className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-xl p-6 border-2 border-purple-200 hover:shadow-lg transition-all group"
+            className="bg-[#E3ECF3] rounded-card p-6 border-2 border-info/30 hover:shadow-lg transition-all group"
           >
             <div className="flex items-center justify-between mb-3">
-              <div className="w-12 h-12 rounded-xl bg-purple-600 flex items-center justify-center">
+              <div className="w-12 h-12 rounded-card bg-info flex items-center justify-center">
                 <Truck className="w-6 h-6 text-white" />
               </div>
-              <ArrowUpRight className="w-5 h-5 text-purple-600 group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
+              <ArrowUpRight className="w-5 h-5 text-info group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
             </div>
-            <h3 className="text-lg font-bold text-slate-800 mb-1">Track Deliveries</h3>
-            <p className="text-sm text-slate-600">Monitor delivery status and partners</p>
+            <h3 className="text-lg font-bold text-ink mb-1">Track Deliveries</h3>
+            <p className="text-sm text-ink-2">Monitor delivery status and partners</p>
           </Link>
 
           <Link
             to="/admin/stock"
-            className="bg-gradient-to-br from-indigo-50 to-indigo-100 rounded-xl p-6 border-2 border-indigo-200 hover:shadow-lg transition-all group"
+            className="bg-forest-tint rounded-card p-6 border-2 border-forest/30 hover:shadow-lg transition-all group"
           >
             <div className="flex items-center justify-between mb-3">
-              <div className="w-12 h-12 rounded-xl bg-indigo-600 flex items-center justify-center">
+              <div className="w-12 h-12 rounded-card bg-forest flex items-center justify-center">
                 <Package className="w-6 h-6 text-white" />
               </div>
-              <ArrowUpRight className="w-5 h-5 text-indigo-600 group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
+              <ArrowUpRight className="w-5 h-5 text-forest group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
             </div>
-            <h3 className="text-lg font-bold text-slate-800 mb-1">Update Stock</h3>
-            <p className="text-sm text-slate-600">Manage inventory and restocking</p>
+            <h3 className="text-lg font-bold text-ink mb-1">Update Stock</h3>
+            <p className="text-sm text-ink-2">Manage inventory and restocking</p>
           </Link>
         </div>
       </div>

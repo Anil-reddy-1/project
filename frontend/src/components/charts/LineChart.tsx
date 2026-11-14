@@ -27,12 +27,12 @@ export interface LineChartProps {
 }
 
 const DEFAULT_COLORS = [
-  '#3b82f6', // blue
-  '#10b981', // green
-  '#f59e0b', // amber
-  '#ef4444', // red
-  '#8b5cf6', // purple
-  '#ec4899', // pink
+  '#1F3D36', // blue
+  '#2F7D5B', // green
+  '#B8893B', // amber
+  '#A3382A', // red
+  '#3E6A8A', // purple
+  '#7A9A8E', // pink
 ];
 
 export const LineChart: React.FC<LineChartProps> = ({
@@ -51,15 +51,15 @@ export const LineChart: React.FC<LineChartProps> = ({
         data={data}
         margin={{ top: 5, right: 20, left: 10, bottom: 5 }}
       >
-        {showGrid && <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />}
+        {showGrid && <CartesianGrid strokeDasharray="3 3" stroke="#E7E1D5" />}
         <XAxis
           dataKey={xAxisKey}
-          stroke="#6b7280"
+          stroke="#5A6762"
           fontSize={12}
           tickLine={false}
         />
         <YAxis
-          stroke="#6b7280"
+          stroke="#5A6762"
           fontSize={12}
           tickLine={false}
           tickFormatter={formatYAxis}
@@ -67,7 +67,7 @@ export const LineChart: React.FC<LineChartProps> = ({
         <Tooltip
           contentStyle={{
             backgroundColor: '#ffffff',
-            border: '1px solid #e5e7eb',
+            border: '1px solid #E7E1D5',
             borderRadius: '8px',
             padding: '8px 12px',
           }}

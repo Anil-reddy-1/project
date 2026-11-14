@@ -13,6 +13,7 @@ import {
 } from '../../components/ui';
 import { roleService } from '../../services';
 import type { Role, Permission, CreateRolePayload, UpdateRolePayload } from '../../services/role.service';
+import { usePageMeta } from '../../hooks/usePageMeta';
 
 // Permission categories for organized display
 const PERMISSION_CATEGORIES = {
@@ -60,6 +61,11 @@ const PERMISSION_CATEGORIES = {
 };
 
 export function RoleManagement() {
+  usePageMeta({
+    title: 'Roles',
+    description: 'Manage roles and permissions.',
+    noindex: true,
+  });
   const [roles, setRoles] = useState<Role[]>([]);
   const [permissions, setPermissions] = useState<Permission[]>([]);
   const [loading, setLoading] = useState(true);
@@ -239,14 +245,14 @@ export function RoleManagement() {
       label: 'Role Name',
       render: (role: Role) => (
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-100 text-blue-600">
+          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-forest-tint text-forest">
             <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
             </svg>
           </div>
           <div>
-            <div className="font-medium text-gray-900">{role.name}</div>
-            <div className="text-sm text-gray-500">{role.description || 'No description'}</div>
+            <div className="font-medium text-ink">{role.name}</div>
+            <div className="text-sm text-ink-2">{role.description || 'No description'}</div>
           </div>
         </div>
       ),
@@ -256,10 +262,10 @@ export function RoleManagement() {
       label: 'Permissions',
       render: (role: Role) => (
         <div>
-          <div className="text-sm font-medium text-gray-900">
+          <div className="text-sm font-medium text-ink">
             {role.permissions.length} {role.permissions.length === 1 ? 'Permission' : 'Permissions'}
           </div>
-          <div className="text-sm text-gray-500">
+          <div className="text-sm text-ink-2">
             {role.permissions.slice(0, 3).map((p) => p.name).join(', ')}
             {role.permissions.length > 3 && ` +${role.permissions.length - 3} more`}
           </div>
@@ -400,8 +406,8 @@ export function RoleManagement() {
         >
           <div className="space-y-6">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Role Name <span className="text-red-500">*</span>
+              <label className="block text-sm font-medium text-ink mb-2">
+                Role Name <span className="text-bad">*</span>
               </label>
               <input
                 type="text"
@@ -411,17 +417,17 @@ export function RoleManagement() {
                   if (formErrors.name) setFormErrors({ ...formErrors, name: '' });
                 }}
                 placeholder="e.g., Store Manager"
-                className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
-                  formErrors.name ? 'border-red-500' : 'border-gray-300'
+                className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-forest/30 focus:border-transparent ${
+                  formErrors.name ? 'border-bad' : 'border-line'
                 }`}
               />
               {formErrors.name && (
-                <p className="mt-1 text-sm text-red-500">{formErrors.name}</p>
+                <p className="mt-1 text-sm text-bad">{formErrors.name}</p>
               )}
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label className="block text-sm font-medium text-ink mb-2">
                 Description
               </label>
               <textarea
@@ -429,15 +435,15 @@ export function RoleManagement() {
                 onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                 placeholder="Brief description of the role"
                 rows={3}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="w-full px-4 py-2 border border-line rounded-lg focus:ring-2 focus:ring-forest/30 focus:border-transparent"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-3">
-                Permissions <span className="text-red-500">*</span>
+              <label className="block text-sm font-medium text-ink mb-3">
+                Permissions <span className="text-bad">*</span>
               </label>
-              <div className="space-y-4 max-h-96 overflow-y-auto border border-gray-200 rounded-lg p-4">
+              <div className="space-y-4 max-h-96 overflow-y-auto border border-line rounded-lg p-4">
                 {Object.entries(PERMISSION_CATEGORIES).map(([category, categoryPerms]) => {
                   const availablePerms = categoryPerms.filter((p) =>
                     permissions.some((perm) => perm.name === p)
@@ -463,10 +469,10 @@ export function RoleManagement() {
                           <div
                             className={`h-5 w-5 rounded border-2 flex items-center justify-center transition-colors ${
                               allSelected
-                                ? 'bg-blue-600 border-blue-600'
+                                ? 'bg-forest border-forest'
                                 : someSelected
-                                ? 'bg-blue-200 border-blue-600'
-                                : 'border-gray-300'
+                                ? 'bg-forest-tint border-forest'
+                                : 'border-line'
                             }`}
                           >
                             {allSelected && (
@@ -475,9 +481,9 @@ export function RoleManagement() {
                               </svg>
                             )}
                           </div>
-                          <span className="font-medium text-gray-900">{category}</span>
+                          <span className="font-medium text-ink">{category}</span>
                         </button>
-                        <span className="text-sm text-gray-500">
+                        <span className="text-sm text-ink-2">
                           ({availablePerms.length} {availablePerms.length === 1 ? 'permission' : 'permissions'})
                         </span>
                       </div>
@@ -499,8 +505,8 @@ export function RoleManagement() {
                                 <div
                                   className={`h-4 w-4 rounded border-2 flex items-center justify-center transition-colors ${
                                     formData.permissions.includes(permission.name)
-                                      ? 'bg-blue-600 border-blue-600'
-                                      : 'border-gray-300'
+                                      ? 'bg-forest border-forest'
+                                      : 'border-line'
                                   }`}
                                 >
                                   {formData.permissions.includes(permission.name) && (
@@ -509,7 +515,7 @@ export function RoleManagement() {
                                     </svg>
                                   )}
                                 </div>
-                                <span className="text-sm text-gray-700">{permission.description || permission.name}</span>
+                                <span className="text-sm text-ink">{permission.description || permission.name}</span>
                               </button>
                             </label>
                           );
@@ -520,13 +526,13 @@ export function RoleManagement() {
                 })}
               </div>
               {formErrors.permissions && (
-                <p className="mt-1 text-sm text-red-500">{formErrors.permissions}</p>
+                <p className="mt-1 text-sm text-bad">{formErrors.permissions}</p>
               )}
             </div>
 
             {formErrors.submit && (
-              <div className="p-4 bg-red-50 border border-red-200 rounded-lg">
-                <p className="text-sm text-red-600">{formErrors.submit}</p>
+              <div className="p-4 bg-[#F6E1DC] border border-bad/30 rounded-lg">
+                <p className="text-sm text-bad">{formErrors.submit}</p>
               </div>
             )}
 
@@ -558,8 +564,8 @@ export function RoleManagement() {
         >
           <div className="space-y-6">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Role Name <span className="text-red-500">*</span>
+              <label className="block text-sm font-medium text-ink mb-2">
+                Role Name <span className="text-bad">*</span>
               </label>
               <input
                 type="text"
@@ -569,17 +575,17 @@ export function RoleManagement() {
                   if (formErrors.name) setFormErrors({ ...formErrors, name: '' });
                 }}
                 placeholder="e.g., Store Manager"
-                className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
-                  formErrors.name ? 'border-red-500' : 'border-gray-300'
+                className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-forest/30 focus:border-transparent ${
+                  formErrors.name ? 'border-bad' : 'border-line'
                 }`}
               />
               {formErrors.name && (
-                <p className="mt-1 text-sm text-red-500">{formErrors.name}</p>
+                <p className="mt-1 text-sm text-bad">{formErrors.name}</p>
               )}
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label className="block text-sm font-medium text-ink mb-2">
                 Description
               </label>
               <textarea
@@ -587,15 +593,15 @@ export function RoleManagement() {
                 onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                 placeholder="Brief description of the role"
                 rows={3}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="w-full px-4 py-2 border border-line rounded-lg focus:ring-2 focus:ring-forest/30 focus:border-transparent"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-3">
-                Permissions <span className="text-red-500">*</span>
+              <label className="block text-sm font-medium text-ink mb-3">
+                Permissions <span className="text-bad">*</span>
               </label>
-              <div className="space-y-4 max-h-96 overflow-y-auto border border-gray-200 rounded-lg p-4">
+              <div className="space-y-4 max-h-96 overflow-y-auto border border-line rounded-lg p-4">
                 {Object.entries(PERMISSION_CATEGORIES).map(([category, categoryPerms]) => {
                   const availablePerms = categoryPerms.filter((p) =>
                     permissions.some((perm) => perm.name === p)
@@ -621,10 +627,10 @@ export function RoleManagement() {
                           <div
                             className={`h-5 w-5 rounded border-2 flex items-center justify-center transition-colors ${
                               allSelected
-                                ? 'bg-blue-600 border-blue-600'
+                                ? 'bg-forest border-forest'
                                 : someSelected
-                                ? 'bg-blue-200 border-blue-600'
-                                : 'border-gray-300'
+                                ? 'bg-forest-tint border-forest'
+                                : 'border-line'
                             }`}
                           >
                             {allSelected && (
@@ -633,9 +639,9 @@ export function RoleManagement() {
                               </svg>
                             )}
                           </div>
-                          <span className="font-medium text-gray-900">{category}</span>
+                          <span className="font-medium text-ink">{category}</span>
                         </button>
-                        <span className="text-sm text-gray-500">
+                        <span className="text-sm text-ink-2">
                           ({availablePerms.length} {availablePerms.length === 1 ? 'permission' : 'permissions'})
                         </span>
                       </div>
@@ -657,8 +663,8 @@ export function RoleManagement() {
                                 <div
                                   className={`h-4 w-4 rounded border-2 flex items-center justify-center transition-colors ${
                                     formData.permissions.includes(permission.name)
-                                      ? 'bg-blue-600 border-blue-600'
-                                      : 'border-gray-300'
+                                      ? 'bg-forest border-forest'
+                                      : 'border-line'
                                   }`}
                                 >
                                   {formData.permissions.includes(permission.name) && (
@@ -667,7 +673,7 @@ export function RoleManagement() {
                                     </svg>
                                   )}
                                 </div>
-                                <span className="text-sm text-gray-700">{permission.description || permission.name}</span>
+                                <span className="text-sm text-ink">{permission.description || permission.name}</span>
                               </button>
                             </label>
                           );
@@ -678,13 +684,13 @@ export function RoleManagement() {
                 })}
               </div>
               {formErrors.permissions && (
-                <p className="mt-1 text-sm text-red-500">{formErrors.permissions}</p>
+                <p className="mt-1 text-sm text-bad">{formErrors.permissions}</p>
               )}
             </div>
 
             {formErrors.submit && (
-              <div className="p-4 bg-red-50 border border-red-200 rounded-lg">
-                <p className="text-sm text-red-600">{formErrors.submit}</p>
+              <div className="p-4 bg-[#F6E1DC] border border-bad/30 rounded-lg">
+                <p className="text-sm text-bad">{formErrors.submit}</p>
               </div>
             )}
 

@@ -75,7 +75,7 @@ export class ErrorBoundary extends Component<Props, State> {
 
       // Default error UI
       return (
-        <div className="min-h-screen flex items-center justify-center p-4 bg-gray-50">
+        <div className="min-h-screen flex items-center justify-center p-4 bg-paper">
           <div className="max-w-lg w-full">
             <Alert variant="destructive" className="mb-4">
               <AlertCircle className="h-5 w-5" />
@@ -89,7 +89,7 @@ export class ErrorBoundary extends Component<Props, State> {
                     <summary className="cursor-pointer font-medium">
                       Error details (development only)
                     </summary>
-                    <pre className="mt-2 p-2 bg-red-50 rounded text-xs overflow-auto">
+                    <pre className="mt-2 p-2 bg-[#F6E1DC] rounded text-xs overflow-auto">
                       {this.state.error.toString()}
                       {this.state.errorInfo?.componentStack}
                     </pre>

@@ -14,8 +14,14 @@ import {
 } from '../../components/ui';
 import { deliveryService } from '../../services';
 import type { Delivery, AssignDeliveryPayload } from '../../services/delivery.service';
+import { usePageMeta } from '../../hooks/usePageMeta';
 
 export function DeliveryManagement() {
+  usePageMeta({
+    title: 'Deliveries',
+    description: 'Assign delivery partners and track deliveries.',
+    noindex: true,
+  });
   const [deliveries, setDeliveries] = useState<Delivery[]>([]);
   const [availablePartners, setAvailablePartners] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -103,7 +109,7 @@ export function DeliveryManagement() {
       key: 'deliveryId',
       label: 'NUMBER',
       render: (delivery: Delivery) => (
-        <div className="font-mono text-sm font-medium text-gray-900">{delivery.deliveryId}</div>
+        <div className="font-mono text-sm font-medium text-ink">{delivery.deliveryId}</div>
       ),
     },
     {
@@ -123,8 +129,8 @@ export function DeliveryManagement() {
       label: 'ORIGIN TO DESTINATION',
       render: (delivery: Delivery) => (
         <div className="text-sm">
-          <div className="font-medium text-gray-900">{delivery.origin || 'Store'}</div>
-          <div className="text-gray-500 max-w-xs truncate">{delivery.destination}</div>
+          <div className="font-medium text-ink">{delivery.origin || 'Store'}</div>
+          <div className="text-ink-2 max-w-xs truncate">{delivery.destination}</div>
         </div>
       ),
     },
@@ -133,8 +139,8 @@ export function DeliveryManagement() {
       label: 'CARRIED PACKAGES',
       render: (delivery: Delivery) => (
         <div className="text-sm">
-          <div className="font-medium text-gray-900">{delivery.customerName}</div>
-          <div className="text-gray-500">{delivery.packageCount || 1} package(s)</div>
+          <div className="font-medium text-ink">{delivery.customerName}</div>
+          <div className="text-ink-2">{delivery.packageCount || 1} package(s)</div>
         </div>
       ),
     },
@@ -145,18 +151,18 @@ export function DeliveryManagement() {
         <div className="flex items-center gap-2">
           {delivery.partnerName ? (
             <>
-              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-blue-100 text-blue-600 text-xs font-semibold">
+              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-forest-tint text-forest text-xs font-semibold">
                 {delivery.partnerName.charAt(0).toUpperCase()}
               </div>
               <div className="text-sm">
-                <div className="font-medium text-gray-900">{delivery.partnerName}</div>
-                <div className="text-gray-500">
+                <div className="font-medium text-ink">{delivery.partnerName}</div>
+                <div className="text-ink-2">
                   {delivery.partnerContact || delivery.partnerPhone || 'No contact'}
                 </div>
               </div>
             </>
           ) : (
-            <span className="text-sm text-gray-500">Unassigned</span>
+            <span className="text-sm text-ink-2">Unassigned</span>
           )}
         </div>
       ),
@@ -165,7 +171,7 @@ export function DeliveryManagement() {
       key: 'schedule',
       label: 'DELIVERY TIMELINE',
       render: (delivery: Delivery) => (
-        <div className="text-sm text-gray-700">
+        <div className="text-sm text-ink">
           {delivery.scheduledDate
             ? new Date(delivery.scheduledDate).toLocaleDateString()
             : 'Not scheduled'}
@@ -365,22 +371,22 @@ export function DeliveryManagement() {
         >
           <div className="space-y-4">
             {selectedDelivery && (
-              <div className="p-4 bg-gray-50 rounded-lg space-y-2">
+              <div className="p-4 bg-paper rounded-lg space-y-2">
                 <div className="flex justify-between">
-                  <span className="text-sm text-gray-600">Delivery ID:</span>
-                  <span className="font-mono text-sm font-medium text-gray-900">
+                  <span className="text-sm text-ink-2">Delivery ID:</span>
+                  <span className="font-mono text-sm font-medium text-ink">
                     {selectedDelivery.deliveryId}
                   </span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-sm text-gray-600">Customer:</span>
-                  <span className="text-sm font-medium text-gray-900">
+                  <span className="text-sm text-ink-2">Customer:</span>
+                  <span className="text-sm font-medium text-ink">
                     {selectedDelivery.customerName}
                   </span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-sm text-gray-600">Destination:</span>
-                  <span className="text-sm text-gray-700 text-right max-w-xs truncate">
+                  <span className="text-sm text-ink-2">Destination:</span>
+                  <span className="text-sm text-ink text-right max-w-xs truncate">
                     {selectedDelivery.destination}
                   </span>
                 </div>
@@ -388,8 +394,8 @@ export function DeliveryManagement() {
             )}
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Select Delivery Partner <span className="text-red-500">*</span>
+              <label className="block text-sm font-medium text-ink mb-2">
+                Select Delivery Partner <span className="text-bad">*</span>
               </label>
               <select
                 value={selectedPartner}
@@ -397,8 +403,8 @@ export function DeliveryManagement() {
                   setSelectedPartner(e.target.value);
                   if (formErrors.partner) setFormErrors({ ...formErrors, partner: '' });
                 }}
-                className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
-                  formErrors.partner ? 'border-red-500' : 'border-gray-300'
+                className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-forest/30 focus:border-transparent ${
+                  formErrors.partner ? 'border-bad' : 'border-line'
                 }`}
               >
                 <option value="">Choose a delivery partner</option>
@@ -410,12 +416,12 @@ export function DeliveryManagement() {
                   </option>
                 ))}
               </select>
-              {formErrors.partner && <p className="mt-1 text-sm text-red-500">{formErrors.partner}</p>}
+              {formErrors.partner && <p className="mt-1 text-sm text-bad">{formErrors.partner}</p>}
             </div>
 
             {(availablePartners || []).length > 0 && selectedPartner && (
-              <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg">
-                <p className="text-sm text-blue-800">
+              <div className="p-4 bg-forest-tint border border-forest/30 rounded-lg">
+                <p className="text-sm text-forest-2">
                   <strong>Partner Info:</strong>{' '}
                   {(availablePartners || []).find((p) => p.id === selectedPartner)?.name}
                   {' - '}
@@ -425,8 +431,8 @@ export function DeliveryManagement() {
             )}
 
             {formErrors.submit && (
-              <div className="p-4 bg-red-50 border border-red-200 rounded-lg">
-                <p className="text-sm text-red-600">{formErrors.submit}</p>
+              <div className="p-4 bg-[#F6E1DC] border border-bad/30 rounded-lg">
+                <p className="text-sm text-bad">{formErrors.submit}</p>
               </div>
             )}
 

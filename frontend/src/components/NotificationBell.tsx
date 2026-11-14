@@ -130,11 +130,11 @@ export function NotificationBell() {
       {/* Bell Button */}
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="relative p-2 rounded-lg hover:bg-slate-100 transition-colors"
+        className="relative p-2 rounded-lg hover:bg-sunk transition-colors"
       >
-        <Bell className="w-5 h-5 text-slate-600" />
+        <Bell className="w-5 h-5 text-ink-2" />
         {unreadCount > 0 && (
-          <span className="absolute top-0 right-0 w-5 h-5 bg-red-500 text-white text-xs font-bold rounded-full flex items-center justify-center">
+          <span className="absolute top-0 right-0 w-5 h-5 bg-bad text-white text-xs font-bold rounded-full flex items-center justify-center">
             {unreadCount > 9 ? '9+' : unreadCount}
           </span>
         )}
@@ -148,14 +148,14 @@ export function NotificationBell() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
             transition={{ duration: 0.2 }}
-            className="absolute right-0 mt-2 w-96 bg-white rounded-xl shadow-2xl border border-slate-200 overflow-hidden z-50"
+            className="absolute right-0 mt-2 w-96 bg-surface rounded-card shadow-2xl border border-line overflow-hidden z-50"
           >
             {/* Header */}
-            <div className="p-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+            <div className="p-4 border-b border-line flex items-center justify-between bg-paper">
               <div>
-                <h3 className="font-semibold text-slate-800">Notifications</h3>
+                <h3 className="font-semibold text-ink">Notifications</h3>
                 {unreadCount > 0 && (
-                  <p className="text-xs text-slate-500">{unreadCount} unread</p>
+                  <p className="text-xs text-ink-2">{unreadCount} unread</p>
                 )}
               </div>
               {unreadCount > 0 && (
@@ -175,20 +175,20 @@ export function NotificationBell() {
             <div className="max-h-96 overflow-y-auto">
               {loading ? (
                 <div className="p-8 text-center">
-                  <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto"></div>
-                  <p className="text-sm text-slate-500 mt-2">Loading...</p>
+                  <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-forest mx-auto"></div>
+                  <p className="text-sm text-ink-2 mt-2">Loading...</p>
                 </div>
               ) : notifications.length === 0 ? (
                 <div className="p-8 text-center">
-                  <Bell className="w-12 h-12 text-slate-300 mx-auto mb-2" />
-                  <p className="text-sm text-slate-500">No notifications</p>
+                  <Bell className="w-12 h-12 text-ink-3 mx-auto mb-2" />
+                  <p className="text-sm text-ink-2">No notifications</p>
                 </div>
               ) : (
                 notifications.map((notification) => (
                   <div
                     key={notification.id}
-                    className={`p-4 border-b border-slate-100 hover:bg-slate-50 transition-colors ${
-                      !notification.readAt ? 'bg-blue-50' : ''
+                    className={`p-4 border-b border-line hover:bg-paper transition-colors ${
+                      !notification.readAt ? 'bg-forest-tint' : ''
                     }`}
                   >
                     <div className="flex gap-3">
@@ -197,21 +197,21 @@ export function NotificationBell() {
                       </div>
                       <div className="flex-1 min-w-0">
                         <div className="flex items-start justify-between gap-2">
-                          <h4 className="text-sm font-semibold text-slate-800">
+                          <h4 className="text-sm font-semibold text-ink">
                             {notification.title}
                           </h4>
                           {!notification.readAt && (
                             <button
                               onClick={() => handleMarkAsRead(notification.id)}
-                              className="flex-shrink-0 p-1 hover:bg-slate-200 rounded transition-colors"
+                              className="flex-shrink-0 p-1 hover:bg-line rounded transition-colors"
                               title="Mark as read"
                             >
-                              <X className="w-3 h-3 text-slate-500" />
+                              <X className="w-3 h-3 text-ink-2" />
                             </button>
                           )}
                         </div>
-                        <p className="text-sm text-slate-600 mt-1">{notification.message}</p>
-                        <p className="text-xs text-slate-400 mt-2">
+                        <p className="text-sm text-ink-2 mt-1">{notification.message}</p>
+                        <p className="text-xs text-ink-3 mt-2">
                           {formatRelativeTime(notification.createdAt)}
                         </p>
                       </div>
@@ -223,10 +223,10 @@ export function NotificationBell() {
 
             {/* Footer */}
             {notifications.length > 0 && (
-              <div className="p-3 border-t border-slate-200 bg-slate-50 text-center">
+              <div className="p-3 border-t border-line bg-paper text-center">
                 <button
                   onClick={() => setIsOpen(false)}
-                  className="text-sm text-blue-600 hover:text-blue-700 font-semibold"
+                  className="text-sm text-forest hover:text-forest-2 font-semibold"
                 >
                   Close
                 </button>

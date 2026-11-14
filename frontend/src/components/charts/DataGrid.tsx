@@ -70,12 +70,12 @@ export const DataGrid = <T extends Record<string, any>>({
 
   const getSortIcon = (columnKey: string) => {
     if (sortKey !== columnKey) {
-      return <ArrowUpDown className="w-4 h-4 text-gray-400" />;
+      return <ArrowUpDown className="w-4 h-4 text-ink-3" />;
     }
     return sortOrder === 'asc' ? (
-      <ChevronUp className="w-4 h-4 text-blue-600" />
+      <ChevronUp className="w-4 h-4 text-forest" />
     ) : (
-      <ChevronDown className="w-4 h-4 text-blue-600" />
+      <ChevronDown className="w-4 h-4 text-forest" />
     );
   };
 
@@ -92,24 +92,24 @@ export const DataGrid = <T extends Record<string, any>>({
 
   if (data.length === 0) {
     return (
-      <div className="bg-white border border-gray-200 rounded-lg p-8">
-        <p className="text-center text-gray-500">{emptyMessage}</p>
+      <div className="bg-surface border border-line rounded-lg p-8">
+        <p className="text-center text-ink-2">{emptyMessage}</p>
       </div>
     );
   }
 
   return (
-    <div className={`bg-white border border-gray-200 rounded-lg overflow-hidden ${className}`}>
+    <div className={`bg-surface border border-line rounded-lg overflow-hidden ${className}`}>
       <div className="overflow-x-auto">
         <table className="w-full">
-          <thead className="bg-gray-50 border-b border-gray-200">
+          <thead className="bg-paper border-b border-line">
             <tr>
               {columns.map((column) => (
                 <th
                   key={column.key}
-                  className={`px-6 py-3 text-xs font-medium text-gray-700 uppercase tracking-wider ${getAlignmentClass(
+                  className={`px-6 py-3 text-xs font-medium text-ink uppercase tracking-wider ${getAlignmentClass(
                     column.align
-                  )} ${column.sortable ? 'cursor-pointer hover:bg-gray-100' : ''}`}
+                  )} ${column.sortable ? 'cursor-pointer hover:bg-sunk' : ''}`}
                   style={{ width: column.width }}
                   onClick={() => column.sortable && handleSort(column.key)}
                 >
@@ -121,13 +121,13 @@ export const DataGrid = <T extends Record<string, any>>({
               ))}
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-200">
+          <tbody className="divide-y divide-line">
             {sortedData.map((row, rowIndex) => (
               <tr
                 key={rowIndex}
                 className={`${
                   onRowClick
-                    ? 'cursor-pointer hover:bg-gray-50 transition-colors'
+                    ? 'cursor-pointer hover:bg-paper transition-colors'
                     : ''
                 }`}
                 onClick={() => onRowClick?.(row)}
@@ -141,7 +141,7 @@ export const DataGrid = <T extends Record<string, any>>({
                   return (
                     <td
                       key={column.key}
-                      className={`px-6 py-4 text-sm text-gray-900 ${getAlignmentClass(
+                      className={`px-6 py-4 text-sm text-ink ${getAlignmentClass(
                         column.align
                       )}`}
                     >

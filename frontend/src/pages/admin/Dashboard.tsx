@@ -18,8 +18,14 @@ import { dashboardService } from '../../services';
 import type { DashboardStats } from '../../services';
 import toast from 'react-hot-toast';
 import { Link } from 'react-router-dom';
+import { usePageMeta } from '../../hooks/usePageMeta';
 
 export function Dashboard() {
+  usePageMeta({
+    title: 'Dashboard',
+    description: 'Sales, open orders, low-stock alerts and receivables at a glance.',
+    noindex: true,
+  });
   const [_stats, setStats] = useState<DashboardStats | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -67,16 +73,16 @@ export function Dashboard() {
     return (
       <DashboardLayout title="OPS HUB" subtitle="Dashboard">
         <div className="flex flex-col items-center justify-center h-96 gap-4">
-          <div className="w-16 h-16 rounded-full bg-red-50 flex items-center justify-center">
-            <AlertTriangle className="w-8 h-8 text-red-600" />
+          <div className="w-16 h-16 rounded-full bg-[#F6E1DC] flex items-center justify-center">
+            <AlertTriangle className="w-8 h-8 text-bad" />
           </div>
           <div className="text-center">
-            <h3 className="text-lg font-semibold text-slate-800 mb-1">Failed to Load Dashboard</h3>
-            <p className="text-sm text-slate-500">{error}</p>
+            <h3 className="text-lg font-semibold text-ink mb-1">Failed to Load Dashboard</h3>
+            <p className="text-sm text-ink-2">{error}</p>
           </div>
           <button
             onClick={fetchDashboardStats}
-            className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-lg transition-colors flex items-center gap-2"
+            className="px-4 py-2 bg-forest hover:bg-forest-2 text-white text-sm font-semibold rounded-lg transition-colors flex items-center gap-2"
           >
             <Clock className="w-4 h-4" />
             Retry
@@ -125,8 +131,8 @@ export function Dashboard() {
       label: "Today's Revenue",
       value: _stats ? formatCurrency(_stats.revenue.total) : '₹0',
       icon: DollarSign,
-      iconBg: 'bg-emerald-50',
-      iconColor: 'text-emerald-600',
+      iconBg: 'bg-[#E3F1EA]',
+      iconColor: 'text-ok',
       trend: _stats?.revenue.change ? `${_stats.revenue.change > 0 ? '+' : ''}${_stats.revenue.change}%` : undefined,
       trendUp: _stats ? _stats.revenue.change >= 0 : true,
     },
@@ -134,8 +140,8 @@ export function Dashboard() {
       label: 'Orders',
       value: _stats ? _stats.orders.total.toString() : '0',
       icon: ShoppingCart,
-      iconBg: 'bg-blue-50',
-      iconColor: 'text-blue-600',
+      iconBg: 'bg-forest-tint',
+      iconColor: 'text-forest',
       trend: _stats?.orders.change ? `${_stats.orders.change > 0 ? '+' : ''}${_stats.orders.change}%` : undefined,
       trendUp: _stats ? _stats.orders.change >= 0 : true,
     },
@@ -143,31 +149,31 @@ export function Dashboard() {
       label: 'Low Stock',
       value: _stats ? _stats.lowStockItems.toString() : '0',
       icon: AlertTriangle,
-      iconBg: 'bg-red-50',
-      iconColor: 'text-red-600',
+      iconBg: 'bg-[#F6E1DC]',
+      iconColor: 'text-bad',
       highlight: _stats ? _stats.lowStockItems > 0 : false,
     },
     {
       label: 'Out of Stock',
       value: _stats ? _stats.outOfStockItems.toString() : '0',
       icon: Package,
-      iconBg: 'bg-amber-50',
-      iconColor: 'text-amber-600',
+      iconBg: 'bg-[#FBEFD5]',
+      iconColor: 'text-low',
       highlight: _stats ? _stats.outOfStockItems > 0 : false,
     },
     {
       label: 'Deliveries',
       value: _stats ? _stats.activeDeliveries.toString() : '0',
       icon: Package,
-      iconBg: 'bg-purple-50',
-      iconColor: 'text-purple-600',
+      iconBg: 'bg-[#E3ECF3]',
+      iconColor: 'text-info',
     },
     {
       label: 'Pending Debts',
       value: _stats ? formatCurrency(_stats.pendingDebts) : '₹0',
       icon: TrendingDown,
-      iconBg: 'bg-amber-50',
-      iconColor: 'text-amber-600',
+      iconBg: 'bg-[#FBEFD5]',
+      iconColor: 'text-low',
       highlight: _stats ? _stats.pendingDebts > 0 : false,
     }
   ];
@@ -177,13 +183,13 @@ export function Dashboard() {
       <div className="flex flex-col gap-6">
         {/* Alert Banner */}
         {alertVisible && criticalCount > 0 && (
-          <div className="flex flex-col sm:flex-row items-start gap-3 bg-red-50 border border-red-200 rounded-xl px-4 py-3.5">
-            <div className="w-8 h-8 rounded-lg bg-red-100 flex items-center justify-center shrink-0 mt-0.5">
-              <AlertTriangle className="w-4 h-4 text-red-600" />
+          <div className="flex flex-col sm:flex-row items-start gap-3 bg-[#F6E1DC] border border-bad/30 rounded-card px-4 py-3.5">
+            <div className="w-8 h-8 rounded-lg bg-[#F6E1DC] flex items-center justify-center shrink-0 mt-0.5">
+              <AlertTriangle className="w-4 h-4 text-bad" />
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-sm font-semibold text-red-800">Store Critical Restock Alert</p>
-              <p className="text-sm text-red-700 mt-0.5">
+              <p className="text-sm font-semibold text-[#8F2F22]">Store Critical Restock Alert</p>
+              <p className="text-sm text-bad mt-0.5">
                 {criticalCount} products are critically low or out of stock.{' '}
                 <Link to="/admin/stock" className="font-semibold underline underline-offset-2">
                   Prioritize Action →
@@ -193,13 +199,13 @@ export function Dashboard() {
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 shrink-0 w-full sm:w-auto">
               <Link
                 to="/admin/stock"
-                className="px-3 py-1.5 bg-red-600 hover:bg-red-700 text-white text-xs font-semibold rounded-lg transition-colors text-center"
+                className="px-3 py-1.5 bg-bad hover:bg-bad text-white text-xs font-semibold rounded-lg transition-colors text-center"
               >
                 Review Now
               </Link>
               <button
                 onClick={() => setAlertVisible(false)}
-                className="p-1 text-red-400 hover:text-red-600 rounded-lg hover:bg-red-100 transition-colors self-center sm:self-auto"
+                className="p-1 text-bad hover:text-bad rounded-lg hover:bg-[#F6E1DC] transition-colors self-center sm:self-auto"
                 type="button"
               >
                 <X className="w-4 h-4" />
@@ -211,20 +217,20 @@ export function Dashboard() {
         {/* Page Header */}
         <section className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="min-w-0">
-            <h1 className="text-xl sm:text-[22px] font-bold text-slate-800">Store Operations & Floor Execution</h1>
-            <p className="text-sm text-slate-400 mt-0.5 flex items-center gap-2">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block"></span>
+            <h1 className="text-xl sm:text-[22px] font-bold text-ink">Store Operations & Floor Execution</h1>
+            <p className="text-sm text-ink-3 mt-0.5 flex items-center gap-2">
+              <span className="w-1.5 h-1.5 rounded-full bg-ok inline-block"></span>
               FLOOR_ACTION: Active
-              <span className="text-slate-300">·</span>
+              <span className="text-ink-3">·</span>
               <span>Last sync: 12:43 PM</span>
             </p>
           </div>
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
-            <button className="h-10 sm:h-9 px-4 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-sm font-medium rounded-lg flex items-center justify-center gap-2 transition-all shadow-sm">
-              <Package className="w-4 h-4 text-slate-500" />
+            <button className="h-10 sm:h-9 px-4 bg-surface border border-line hover:bg-paper text-ink text-sm font-medium rounded-lg flex items-center justify-center gap-2 transition-all shadow-sm">
+              <Package className="w-4 h-4 text-ink-2" />
               Add Product
             </button>
-            <button className="h-10 sm:h-9 px-4 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-lg flex items-center justify-center gap-2 transition-all shadow-sm shadow-blue-200">
+            <button className="h-10 sm:h-9 px-4 bg-forest hover:bg-forest-2 text-white text-sm font-semibold rounded-lg flex items-center justify-center gap-2 transition-all shadow-sm shadow-blue-200">
               <CheckCircle className="w-4 h-4" />
               Mark Payment
             </button>
@@ -238,14 +244,14 @@ export function Dashboard() {
             return (
               <div
                 key={i}
-                className={`bg-white rounded-xl border p-3 hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 sm:p-3.5 ${
+                className={`bg-surface rounded-card border p-3 hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 sm:p-3.5 ${
                   metric.highlight
-                    ? 'border-amber-200 shadow-amber-50/80 shadow-sm'
-                    : 'border-slate-100 shadow-sm'
+                    ? 'border-low/30 shadow-amber-50/80 shadow-sm'
+                    : 'border-line shadow-sm'
                 }`}
               >
                 <div className="flex items-center justify-between mb-2">
-                  <span className="text-[10px] uppercase font-semibold tracking-wider text-slate-400 line-clamp-1">
+                  <span className="text-[10px] uppercase font-semibold tracking-wider text-ink-3 line-clamp-1">
                     {metric.label}
                   </span>
                   <div className={`w-6 h-6 rounded-lg ${metric.iconBg} flex items-center justify-center`}>
@@ -253,17 +259,17 @@ export function Dashboard() {
                   </div>
                 </div>
                 <div className="flex items-baseline gap-1.5 mb-0.5">
-                  <span className={`text-[22px] font-bold tabular-nums ${metric.highlight ? 'text-amber-600' : 'text-slate-800'}`}>
+                  <span className={`text-[22px] font-bold tabular-nums ${metric.highlight ? 'text-low' : 'text-ink'}`}>
                     {metric.value}
                   </span>
                   {metric.trend && (
-                    <span className={`text-[11px] font-semibold flex items-center gap-0.5 ${metric.trendUp ? 'text-emerald-600' : 'text-red-500'}`}>
+                    <span className={`text-[11px] font-semibold flex items-center gap-0.5 ${metric.trendUp ? 'text-ok' : 'text-bad'}`}>
                       {metric.trendUp ? <TrendingUp className="w-3 h-3" /> : <TrendingDown className="w-3 h-3" />}
                       {metric.trend}
                     </span>
                   )}
                 </div>
-                <p className="text-[11px] text-slate-400">{metric.sub}</p>
+                <p className="text-[11px] text-ink-3">{metric.sub}</p>
                 {metric.badge && (
                   <span className={`mt-2 inline-block px-1.5 py-0.5 text-[10px] font-semibold rounded-full border ${metric.badgeColor}`}>
                     {metric.badge}
@@ -277,20 +283,20 @@ export function Dashboard() {
         {/* Main Content */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
           {/* Left — Product Inventory Table */}
-          <div className="lg:col-span-2 bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+          <div className="lg:col-span-2 bg-surface rounded-card border border-line shadow-sm overflow-hidden">
             {/* Card Header */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 sm:px-5 py-4 border-b border-slate-100">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 sm:px-5 py-4 border-b border-line">
               <div>
-                <h2 className="text-[15px] font-semibold text-slate-800">
+                <h2 className="text-[15px] font-semibold text-ink">
                   Critical Retail Status / Inventory
                 </h2>
-                <p className="text-xs text-slate-400 mt-0.5">Live floor stock levels</p>
+                <p className="text-xs text-ink-3 mt-0.5">Live floor stock levels</p>
               </div>
               <div className="flex flex-wrap items-center gap-2">
-                <button className="text-xs text-blue-600 hover:text-blue-700 font-medium px-2 py-1 hover:bg-blue-50 rounded-lg transition-colors">
+                <button className="text-xs text-forest hover:text-forest-2 font-medium px-2 py-1 hover:bg-forest-tint rounded-lg transition-colors">
                   Export
                 </button>
-                <button className="text-xs text-slate-500 hover:text-slate-700 font-medium px-2 py-1 hover:bg-slate-50 rounded-lg transition-colors">
+                <button className="text-xs text-ink-2 hover:text-ink font-medium px-2 py-1 hover:bg-paper rounded-lg transition-colors">
                   Configure Alerts
                 </button>
               </div>
@@ -298,9 +304,9 @@ export function Dashboard() {
 
             {/* Table Header */}
             <div className="overflow-x-auto">
-            <div className="min-w-[700px] grid grid-cols-[2fr_1fr_1.2fr_1fr_auto_auto] gap-3 px-5 py-3 bg-slate-50 border-b border-slate-100">
+            <div className="hidden md:grid grid-cols-[2fr_1fr_1.2fr_1fr_auto_auto] gap-3 px-5 py-3 bg-paper border-b border-line">
               {['Product & SKU', 'Category', 'Qty / Trigger', 'Location', 'Status', ''].map((h, i) => (
-                <div key={i} className="text-[10.5px] font-semibold text-slate-400 uppercase tracking-wider">
+                <div key={i} className="text-[10.5px] font-semibold text-ink-3 uppercase tracking-wider">
                   {h}
                 </div>
               ))}
@@ -309,37 +315,37 @@ export function Dashboard() {
 
             {/* Product Rows */}
             <div className="overflow-x-auto">
-            <div className="min-w-[700px] divide-y divide-slate-50">
+            <div className="divide-y divide-line">
               {loading ? (
                 // Skeleton loader
                 [...Array(4)].map((_, i) => (
                   <div
                     key={i}
-                    className="grid grid-cols-[2fr_1fr_1.2fr_1fr_auto_auto] gap-3 px-5 py-3.5 items-center animate-pulse"
+                    className="grid grid-cols-1 md:grid-cols-[2fr_1fr_1.2fr_1fr_auto_auto] gap-2 md:gap-3 px-5 py-3.5 items-center animate-pulse"
                   >
                     <div>
-                      <div className="h-4 bg-slate-200 rounded w-3/4 mb-2"></div>
-                      <div className="h-3 bg-slate-100 rounded w-1/2"></div>
+                      <div className="h-4 bg-line rounded w-3/4 mb-2"></div>
+                      <div className="h-3 bg-sunk rounded w-1/2"></div>
                     </div>
                     <div>
-                      <div className="h-6 bg-slate-200 rounded-full w-20"></div>
+                      <div className="h-6 bg-line rounded-full w-20"></div>
                     </div>
                     <div>
-                      <div className="h-4 bg-slate-200 rounded w-16 mb-2"></div>
-                      <div className="h-1 bg-slate-100 rounded w-full"></div>
+                      <div className="h-4 bg-line rounded w-16 mb-2"></div>
+                      <div className="h-1 bg-sunk rounded w-full"></div>
                     </div>
                     <div>
-                      <div className="h-3 bg-slate-200 rounded w-24"></div>
+                      <div className="h-3 bg-line rounded w-24"></div>
                     </div>
-                    <div className="h-6 bg-slate-200 rounded-full w-16"></div>
-                    <div className="h-8 bg-slate-200 rounded w-20"></div>
+                    <div className="h-6 bg-line rounded-full w-16"></div>
+                    <div className="h-8 bg-line rounded w-20"></div>
                   </div>
                 ))
               ) : products.length === 0 ? (
                 <div className="px-5 py-8 text-center">
-                  <CheckCircle className="w-12 h-12 text-emerald-500 mx-auto mb-3" />
-                  <p className="text-sm font-medium text-slate-700">All products are adequately stocked</p>
-                  <p className="text-xs text-slate-400 mt-1">No critical inventory alerts at this time</p>
+                  <CheckCircle className="w-12 h-12 text-ok mx-auto mb-3" />
+                  <p className="text-sm font-medium text-ink">All products are adequately stocked</p>
+                  <p className="text-xs text-ink-3 mt-1">No critical inventory alerts at this time</p>
                 </div>
               ) : (
                 products.map((product, i) => {
@@ -347,38 +353,38 @@ export function Dashboard() {
                   return (
                     <div
                       key={i}
-                      className="grid grid-cols-[2fr_1fr_1.2fr_1fr_auto_auto] gap-3 px-5 py-3.5 items-center hover:bg-slate-50/70 transition-colors"
+                      className="grid grid-cols-1 md:grid-cols-[2fr_1fr_1.2fr_1fr_auto_auto] gap-2 md:gap-3 px-5 py-3.5 items-center hover:bg-paper/70 transition-colors"
                     >
                       <div>
-                        <p className="text-sm font-semibold text-slate-700 truncate">{product.name}</p>
-                        <p className="text-xs text-slate-400 font-mono mt-0.5">{product.sku}</p>
+                        <p className="text-sm font-semibold text-ink truncate">{product.name}</p>
+                        <p className="text-xs text-ink-3 font-mono mt-0.5">{product.sku}</p>
                       </div>
                       <div>
-                        <span className="text-xs text-slate-600 bg-slate-100 px-2 py-0.5 rounded-full font-medium">
+                        <span className="text-xs text-ink-2 bg-sunk px-2 py-0.5 rounded-full font-medium">
                           {product.category}
                         </span>
                       </div>
                       <div>
                         <p className={`text-sm font-mono font-bold tabular-nums ${
-                          product.qty === 0 ? 'text-red-600' : product.qty < 10 ? 'text-amber-600' : 'text-slate-700'
+                          product.qty === 0 ? 'text-bad' : product.qty < 10 ? 'text-low' : 'text-ink'
                         }`}>
                           {product.qty} / {product.trigger}
                         </p>
                         {/* Mini stock bar */}
-                        <div className="w-full h-1 bg-slate-100 rounded-full mt-1.5 overflow-hidden">
+                        <div className="w-full h-1 bg-sunk rounded-full mt-1.5 overflow-hidden">
                           <div
                             className={`h-full rounded-full transition-all ${
-                              pct === 0 ? 'bg-red-500' : pct < 25 ? 'bg-amber-400' : 'bg-emerald-400'
+                              pct === 0 ? 'bg-bad' : pct < 25 ? 'bg-low' : 'bg-ok'
                             }`}
                             style={{ width: `${Math.min(pct, 100)}%` }}
                           />
                         </div>
                       </div>
                       <div>
-                        <p className="text-xs text-slate-500 leading-tight">{product.location}</p>
+                        <p className="text-xs text-ink-2 leading-tight">{product.location}</p>
                       </div>
                       <StatusBadge status={product.status} variant={product.statusVariant} dot size="sm" />
-                      <button className="px-2.5 py-1 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-lg transition-colors shrink-0 shadow-sm shadow-blue-200">
+                      <button className="px-2.5 py-1 bg-forest hover:bg-forest-2 text-white text-xs font-semibold rounded-lg transition-colors shrink-0 shadow-sm shadow-blue-200">
                         Restock
                       </button>
                     </div>
@@ -387,8 +393,8 @@ export function Dashboard() {
               )}
             </div>
 
-            <div className="px-5 py-3 border-t border-slate-100 flex items-center justify-end">
-              <Link to="/admin/stock" className="text-xs text-blue-600 hover:text-blue-700 font-semibold flex items-center gap-1 transition-colors">
+            <div className="px-5 py-3 border-t border-line flex items-center justify-end">
+              <Link to="/admin/stock" className="text-xs text-forest hover:text-forest-2 font-semibold flex items-center gap-1 transition-colors">
                 View all inventory <ArrowRight className="w-3.5 h-3.5" />
               </Link>
             </div>
@@ -398,72 +404,72 @@ export function Dashboard() {
           {/* Right Column */}
           <div className="flex flex-col gap-4">
             {/* Accountability Requirements */}
-            <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-5">
+            <div className="bg-surface rounded-card border border-line shadow-sm p-5">
               <div className="flex items-center gap-2 mb-4">
-                <div className="w-7 h-7 rounded-lg bg-purple-50 flex items-center justify-center">
-                  <Zap className="w-3.5 h-3.5 text-purple-600" />
+                <div className="w-7 h-7 rounded-lg bg-[#E3ECF3] flex items-center justify-center">
+                  <Zap className="w-3.5 h-3.5 text-info" />
                 </div>
-                <h3 className="text-[14px] font-semibold text-slate-800">Accountability Queue</h3>
+                <h3 className="text-[14px] font-semibold text-ink">Accountability Queue</h3>
               </div>
               <div className="space-y-3.5">
-                <div className="flex items-start gap-3 p-3 rounded-xl bg-emerald-50 border border-emerald-100">
-                  <CheckCircle className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                <div className="flex items-start gap-3 p-3 rounded-card bg-[#E3F1EA] border border-ok/30">
+                  <CheckCircle className="w-4 h-4 text-ok shrink-0 mt-0.5" />
                   <div>
-                    <p className="text-sm font-semibold text-emerald-800">Dispatch Received</p>
-                    <p className="text-xs text-emerald-600 mt-0.5">Tony Martin · 10:34am · 04:27 Sec</p>
+                    <p className="text-sm font-semibold text-[#1B5A3F]">Dispatch Received</p>
+                    <p className="text-xs text-ok mt-0.5">Tony Martin · 10:34am · 04:27 Sec</p>
                   </div>
                 </div>
-                <div className="flex items-start gap-3 p-3 rounded-xl bg-amber-50 border border-amber-100">
-                  <Clock className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                <div className="flex items-start gap-3 p-3 rounded-card bg-[#FBEFD5] border border-low/30">
+                  <Clock className="w-4 h-4 text-low shrink-0 mt-0.5" />
                   <div>
-                    <p className="text-sm font-semibold text-amber-800">On-site Payment Pending</p>
-                    <p className="text-xs text-amber-600 mt-0.5">Client Pay: ₹12,843 · Accept or Reject</p>
+                    <p className="text-sm font-semibold text-[#7A4E0C]">On-site Payment Pending</p>
+                    <p className="text-xs text-low mt-0.5">Client Pay: ₹12,843 · Accept or Reject</p>
                   </div>
                 </div>
-                <div className="flex items-start gap-3 p-3 rounded-xl bg-red-50 border border-red-100">
-                  <AlertTriangle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
+                <div className="flex items-start gap-3 p-3 rounded-card bg-[#F6E1DC] border border-bad/30">
+                  <AlertTriangle className="w-4 h-4 text-bad shrink-0 mt-0.5" />
                   <div>
-                    <p className="text-sm font-semibold text-red-800">Open Register Shift</p>
-                    <p className="text-xs text-red-600 mt-0.5">Manager action needed. Confirm ending time.</p>
+                    <p className="text-sm font-semibold text-[#8F2F22]">Open Register Shift</p>
+                    <p className="text-xs text-bad mt-0.5">Manager action needed. Confirm ending time.</p>
                   </div>
                 </div>
               </div>
             </div>
 
             {/* Register & Cashier Audit */}
-            <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-5">
+            <div className="bg-surface rounded-card border border-line shadow-sm p-5">
               <div className="flex items-center justify-between mb-4">
-                <h3 className="text-[14px] font-semibold text-slate-800">Register Audit</h3>
+                <h3 className="text-[14px] font-semibold text-ink">Register Audit</h3>
                 <StatusBadge status="Active" variant="success" dot size="sm" />
               </div>
               <div className="flex items-center gap-3 mb-3">
-                <div className="w-9 h-9 rounded-xl bg-slate-100 flex items-center justify-center font-bold text-sm text-slate-600">
+                <div className="w-9 h-9 rounded-card bg-sunk flex items-center justify-center font-bold text-sm text-ink-2">
                   #4
                 </div>
                 <div>
-                  <p className="text-sm font-semibold text-slate-700">Station ID #4</p>
-                  <p className="text-xs text-slate-400">Cashier: Maria Gonzalez</p>
+                  <p className="text-sm font-semibold text-ink">Station ID #4</p>
+                  <p className="text-xs text-ink-3">Cashier: Maria Gonzalez</p>
                 </div>
               </div>
-              <div className="grid grid-cols-2 gap-3 pt-3 border-t border-slate-100">
-                <div className="bg-slate-50 rounded-xl p-3">
-                  <p className="text-[10px] text-slate-400 font-semibold uppercase tracking-wide mb-1">Float In</p>
-                  <p className="font-mono font-bold text-slate-700 text-sm">₹5,000</p>
+              <div className="grid grid-cols-2 gap-3 pt-3 border-t border-line">
+                <div className="bg-paper rounded-card p-3">
+                  <p className="text-[10px] text-ink-3 font-semibold uppercase tracking-wide mb-1">Float In</p>
+                  <p className="font-mono font-bold text-ink text-sm">₹5,000</p>
                 </div>
-                <div className="bg-blue-50 rounded-xl p-3">
-                  <p className="text-[10px] text-blue-400 font-semibold uppercase tracking-wide mb-1">Current Total</p>
-                  <p className="font-mono font-bold text-blue-700 text-sm">₹42,650</p>
+                <div className="bg-forest-tint rounded-card p-3">
+                  <p className="text-[10px] text-forest font-semibold uppercase tracking-wide mb-1">Current Total</p>
+                  <p className="font-mono font-bold text-forest-2 text-sm">₹42,650</p>
                 </div>
               </div>
             </div>
 
             {/* Wholesale Desk Discounts */}
-            <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-5">
+            <div className="bg-surface rounded-card border border-line shadow-sm p-5">
               <div className="flex items-center justify-between mb-1">
-                <h3 className="text-[14px] font-semibold text-slate-800">Wholesale Discounts</h3>
-                <span className="text-[11px] text-slate-400 font-medium">Desk #6</span>
+                <h3 className="text-[14px] font-semibold text-ink">Wholesale Discounts</h3>
+                <span className="text-[11px] text-ink-3 font-medium">Desk #6</span>
               </div>
-              <p className="text-xs text-slate-400 mb-4">8.6 avg discount applied today</p>
+              <p className="text-xs text-ink-3 mb-4">8.6 avg discount applied today</p>
               <div className="space-y-2.5">
                 {[
                   { name: 'Valley Dairy Co.', discount: 15, amount: 18240 },
@@ -472,15 +478,15 @@ export function Dashboard() {
                 ].map((item, i) => (
                   <div
                     key={i}
-                    className="flex items-center justify-between py-2.5 border-b border-slate-50 last:border-0"
+                    className="flex items-center justify-between py-2.5 border-b border-line last:border-0"
                   >
                     <div>
-                      <p className="text-sm font-semibold text-slate-700">{item.name}</p>
-                      <p className="text-xs text-slate-400 mt-0.5">
-                        <span className="text-emerald-600 font-semibold">{item.discount}%</span> tier discount
+                      <p className="text-sm font-semibold text-ink">{item.name}</p>
+                      <p className="text-xs text-ink-3 mt-0.5">
+                        <span className="text-ok font-semibold">{item.discount}%</span> tier discount
                       </p>
                     </div>
-                    <p className="text-sm font-mono font-bold text-slate-700">
+                    <p className="text-sm font-mono font-bold text-ink">
                       {formatCurrency(item.amount)}
                     </p>
                   </div>

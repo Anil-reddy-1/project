@@ -25,6 +25,7 @@ import {
 import { userService } from '../../services';
 import type { User, CreateUserPayload, UpdateUserPayload } from '../../services';
 import toast from 'react-hot-toast';
+import { usePageMeta } from '../../hooks/usePageMeta';
 
 /* ─── Reusable form field ─── */
 function FormField({
@@ -38,17 +39,22 @@ function FormField({
 }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <label className="text-sm font-semibold text-slate-700">{label}</label>
+      <label className="text-sm font-semibold text-ink">{label}</label>
       {children}
-      {error && <p className="text-xs text-red-600 mt-0.5">{error}</p>}
+      {error && <p className="text-xs text-bad mt-0.5">{error}</p>}
     </div>
   );
 }
 
 const inputCls =
-  'w-full h-10 px-3.5 bg-white border border-slate-200 text-slate-700 rounded-lg text-sm placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-400 transition-all disabled:bg-slate-50 disabled:text-slate-400 shadow-sm';
+  'w-full h-10 px-3.5 bg-surface border border-line text-ink rounded-lg text-sm placeholder:text-ink-3 focus:outline-none focus:ring-2 focus:ring-forest/30 focus:border-forest/30 transition-all disabled:bg-paper disabled:text-ink-3 shadow-sm';
 
 export function UserManagement() {
+  usePageMeta({
+    title: 'Users',
+    description: 'Manage buyer and staff accounts, status and access.',
+    noindex: true,
+  });
   const [users, setUsers] = useState<User[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
@@ -218,12 +224,12 @@ export function UserManagement() {
       header: 'Associate',
       render: (user: User) => (
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-500 to-blue-700 text-white font-bold text-sm flex items-center justify-center shrink-0 shadow-sm">
+          <div className="w-9 h-9 rounded-card bg-forest text-white font-bold text-sm flex items-center justify-center shrink-0 shadow-sm">
             {getInitials(user.name)}
           </div>
           <div className="flex flex-col min-w-0">
-            <span className="font-semibold text-sm text-slate-800 truncate">{user.name}</span>
-            <span className="text-xs text-slate-400 font-mono">EMP-{user.id.slice(0, 5)}</span>
+            <span className="font-semibold text-sm text-ink truncate">{user.name}</span>
+            <span className="text-xs text-ink-3 font-mono">EMP-{user.id.slice(0, 5)}</span>
           </div>
         </div>
       ),
@@ -233,8 +239,8 @@ export function UserManagement() {
       header: 'Contact',
       render: (user: User) => (
         <div className="flex flex-col">
-          <span className="text-sm text-slate-700">{user.email}</span>
-          <span className="text-xs text-slate-400 font-mono">{user.phone}</span>
+          <span className="text-sm text-ink">{user.email}</span>
+          <span className="text-xs text-ink-3 font-mono">{user.phone}</span>
         </div>
       ),
     },
@@ -243,8 +249,8 @@ export function UserManagement() {
       header: 'Station',
       render: (_user: User) => (
         <div className="flex items-center gap-2">
-          <Monitor className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-          <span className="text-sm text-slate-600">Main Store #04</span>
+          <Monitor className="w-3.5 h-3.5 text-ink-3 shrink-0" />
+          <span className="text-sm text-ink-2">Main Store #04</span>
         </div>
       ),
     },
@@ -252,7 +258,7 @@ export function UserManagement() {
       key: 'role',
       header: 'Role',
       render: (user: User) => (
-        <span className="px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 text-xs font-semibold border border-slate-200">
+        <span className="px-2.5 py-1 rounded-full bg-sunk text-ink-2 text-xs font-semibold border border-line">
           {user.role}
         </span>
       ),
@@ -273,7 +279,7 @@ export function UserManagement() {
       key: 'created',
       header: 'Created',
       render: (user: User) => (
-        <span className="text-xs text-slate-500 font-medium">
+        <span className="text-xs text-ink-2 font-medium">
           {formatDate(user.createdAt)}
         </span>
       ),
@@ -286,21 +292,21 @@ export function UserManagement() {
       render: (user: User) => (
         <div className="flex items-center justify-end gap-0.5">
           <button
-            className="p-1.5 hover:bg-slate-100 text-slate-400 hover:text-slate-700 rounded-lg transition-colors"
+            className="p-1.5 hover:bg-sunk text-ink-3 hover:text-ink rounded-lg transition-colors"
             title="View details"
             onClick={() => console.log('View', user.id)}
           >
             <Eye className="w-4 h-4" />
           </button>
           <button
-            className="p-1.5 hover:bg-blue-50 text-slate-400 hover:text-blue-600 rounded-lg transition-colors"
+            className="p-1.5 hover:bg-forest-tint text-ink-3 hover:text-forest rounded-lg transition-colors"
             title="Edit"
             onClick={() => openEditModal(user)}
           >
             <Edit className="w-4 h-4" />
           </button>
           <button
-            className="p-1.5 hover:bg-red-50 text-slate-400 hover:text-red-600 rounded-lg transition-colors"
+            className="p-1.5 hover:bg-[#F6E1DC] text-ink-3 hover:text-bad rounded-lg transition-colors"
             title="Delete"
             onClick={() => handleDeleteUser(user.id)}
           >
@@ -321,12 +327,12 @@ export function UserManagement() {
         <section className="flex flex-col md:flex-row md:items-start justify-between gap-4">
           <div>
             <div className="flex items-center gap-3">
-              <h1 className="text-[26px] font-bold text-slate-800">User Management</h1>
-              <span className="px-2.5 py-1 rounded-full bg-blue-50 border border-blue-100 text-blue-700 text-xs font-mono font-bold">
+              <h1 className="text-[26px] font-bold text-ink">User Management</h1>
+              <span className="px-2.5 py-1 rounded-full bg-forest-tint border border-forest/30 text-forest-2 text-xs font-mono font-bold">
                 {totalUsers} ACCOUNTS
               </span>
             </div>
-            <p className="text-sm text-slate-500 mt-1">
+            <p className="text-sm text-ink-2 mt-1">
               Manage system access, credentials, store associates, and admin accounts.
             </p>
           </div>
@@ -347,18 +353,18 @@ export function UserManagement() {
             value={totalUsers}
             subtitle="Registered Personnel"
             icon={Users}
-            iconColor="text-blue-600"
-            iconBg="bg-blue-50"
+            iconColor="text-forest"
+            iconBg="bg-forest-tint"
           >
             <div className="flex items-center gap-2 flex-wrap text-xs">
-              <span className="inline-flex items-center gap-1.5 px-2 py-1 rounded-full bg-emerald-50 border border-emerald-100 text-emerald-700 font-semibold">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+              <span className="inline-flex items-center gap-1.5 px-2 py-1 rounded-full bg-[#E3F1EA] border border-ok/30 text-[#1B5A3F] font-semibold">
+                <span className="w-1.5 h-1.5 rounded-full bg-ok" />
                 {activeUsers} Active
               </span>
-              <span className="inline-flex items-center gap-1.5 px-2 py-1 rounded-full bg-amber-50 border border-amber-100 text-amber-700 font-semibold">
+              <span className="inline-flex items-center gap-1.5 px-2 py-1 rounded-full bg-[#FBEFD5] border border-low/30 text-[#7A4E0C] font-semibold">
                 3 Pending
               </span>
-              <span className="inline-flex items-center gap-1.5 px-2 py-1 rounded-full bg-red-50 border border-red-100 text-red-600 font-semibold">
+              <span className="inline-flex items-center gap-1.5 px-2 py-1 rounded-full bg-[#F6E1DC] border border-bad/30 text-bad font-semibold">
                 {inactiveUsers} Suspended
               </span>
             </div>
@@ -368,12 +374,12 @@ export function UserManagement() {
             title="Role Profiles"
             value="5 Active Profiles"
             icon={ShieldCheck}
-            iconColor="text-purple-600"
-            iconBg="bg-purple-50"
+            iconColor="text-info"
+            iconBg="bg-[#E3ECF3]"
           >
             <div className="flex flex-wrap items-center gap-1.5 text-xs">
               {['Admin', 'Manager', 'Cashier', 'Inventory', 'Dispatch'].map((r) => (
-                <span key={r} className="bg-slate-100 border border-slate-200 text-slate-600 px-2 py-0.5 rounded-full font-medium">
+                <span key={r} className="bg-sunk border border-line text-ink-2 px-2 py-0.5 rounded-full font-medium">
                   {r}
                 </span>
               ))}
@@ -384,24 +390,24 @@ export function UserManagement() {
             title="Active Sessions"
             value="14"
             icon={Monitor}
-            iconColor="text-emerald-600"
-            iconBg="bg-emerald-50"
+            iconColor="text-ok"
+            iconBg="bg-[#E3F1EA]"
           >
             <div className="flex items-center gap-1.5 text-xs pt-0.5">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-              <span className="font-semibold text-emerald-700">Live On-Shift</span>
+              <span className="w-2 h-2 rounded-full bg-ok animate-pulse" />
+              <span className="font-semibold text-[#1B5A3F]">Live On-Shift</span>
             </div>
-            <div className="flex items-center justify-between text-slate-500 text-xs mt-1.5">
+            <div className="flex items-center justify-between text-ink-2 text-xs mt-1.5">
               <span>4 Hardware POS</span>
-              <span className="font-mono font-semibold text-slate-600">10 Handheld</span>
+              <span className="font-mono font-semibold text-ink-2">10 Handheld</span>
             </div>
           </StatsCard>
         </div>
 
         {/* Table Card */}
-        <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+        <div className="bg-surface rounded-card border border-line shadow-sm overflow-hidden">
           {/* Filters Toolbar */}
-          <div className="px-5 py-4 border-b border-slate-100 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
+          <div className="px-5 py-4 border-b border-line flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
             <div className="flex flex-1 items-center gap-2.5 flex-wrap">
               <SearchBar
                 value={searchQuery}
@@ -432,12 +438,12 @@ export function UserManagement() {
             </div>
             <div className="flex items-center gap-2 shrink-0">
               {selectedRows.size > 0 && (
-                <span className="text-xs text-slate-500 font-medium">
+                <span className="text-xs text-ink-2 font-medium">
                   {selectedRows.size} selected
                 </span>
               )}
-              <button className="h-9 px-3 bg-white border border-slate-200 hover:bg-slate-50 text-slate-600 text-sm rounded-lg flex items-center gap-1.5 transition-all shadow-sm">
-                <SlidersHorizontal className="w-3.5 h-3.5 text-slate-400" />
+              <button className="h-9 px-3 bg-surface border border-line hover:bg-paper text-ink-2 text-sm rounded-lg flex items-center gap-1.5 transition-all shadow-sm">
+                <SlidersHorizontal className="w-3.5 h-3.5 text-ink-3" />
                 Columns
               </button>
             </div>
@@ -473,25 +479,25 @@ export function UserManagement() {
 
           {/* Pagination footer */}
           {!loading && users.length > 0 && (
-            <div className="px-5 py-3.5 border-t border-slate-100 flex items-center justify-between text-sm">
-              <span className="text-slate-400 text-xs">
+            <div className="px-5 py-3.5 border-t border-line flex items-center justify-between text-sm">
+              <span className="text-ink-3 text-xs">
                 Showing {users.length} of {totalUsers} users
               </span>
               <div className="flex items-center gap-1.5">
                 <button
                   disabled={currentPage === 1}
                   onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                  className="h-8 px-3 text-xs font-medium bg-white border border-slate-200 hover:bg-slate-50 text-slate-600 rounded-lg disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                  className="h-8 px-3 text-xs font-medium bg-surface border border-line hover:bg-paper text-ink-2 rounded-lg disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                 >
                   Previous
                 </button>
-                <span className="px-3 py-1 text-xs font-semibold text-slate-700 bg-slate-100 rounded-lg">
+                <span className="px-3 py-1 text-xs font-semibold text-ink bg-sunk rounded-lg">
                   {currentPage} / {totalPages}
                 </span>
                 <button
                   disabled={currentPage === totalPages}
                   onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-                  className="h-8 px-3 text-xs font-medium bg-white border border-slate-200 hover:bg-slate-50 text-slate-600 rounded-lg disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                  className="h-8 px-3 text-xs font-medium bg-surface border border-line hover:bg-paper text-ink-2 rounded-lg disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                 >
                   Next
                 </button>
@@ -518,7 +524,7 @@ export function UserManagement() {
           }
         >
           <div className="space-y-4">
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <FormField label="Full Name">
                 <input
                   type="text"
@@ -556,7 +562,7 @@ export function UserManagement() {
                 placeholder="Enter a strong password"
               />
             </FormField>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <FormField label="Role">
                 <select
                   value={formData.role}
@@ -604,7 +610,7 @@ export function UserManagement() {
           }
         >
           <div className="space-y-4">
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <FormField label="Full Name">
                 <input
                   type="text"
@@ -629,9 +635,9 @@ export function UserManagement() {
                 className={`${inputCls} cursor-not-allowed`}
                 disabled
               />
-              <p className="text-xs text-slate-400">Email cannot be changed after account creation.</p>
+              <p className="text-xs text-ink-3">Email cannot be changed after account creation.</p>
             </FormField>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <FormField label="Role">
                 <select
                   value={formData.role}

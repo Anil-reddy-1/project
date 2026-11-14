@@ -27,8 +27,14 @@ import {
 } from '../../utils/productUtils';
 import { ProductFormModal } from '../../components/products/ProductFormModal';
 import { ProductFilters as ProductFiltersComponent } from '../../components/products/ProductFilters';
+import { usePageMeta } from '../../hooks/usePageMeta';
 
 export function ProductManagement() {
+  usePageMeta({
+    title: 'Products',
+    description: 'Create, edit and manage the product catalogue and images.',
+    noindex: true,
+  });
   // State
   const [filters, setFilters] = useState<ProductFilters>({
     page: 1,
@@ -175,7 +181,7 @@ export function ProductManagement() {
           type="checkbox"
           checked={selectedProducts.size === products.length && products.length > 0}
           onChange={handleSelectAll}
-          className="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+          className="h-4 w-4 rounded border-line text-forest focus:ring-forest/30"
         />
       ),
       render: (product: Product) => (
@@ -183,7 +189,7 @@ export function ProductManagement() {
           type="checkbox"
           checked={selectedProducts.has(product.id)}
           onChange={() => handleSelectProduct(product.id)}
-          className="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+          className="h-4 w-4 rounded border-line text-forest focus:ring-forest/30"
         />
       ),
     },
@@ -198,8 +204,8 @@ export function ProductManagement() {
             className="h-12 w-12 rounded-lg object-cover"
           />
           <div>
-            <div className="font-medium text-gray-900">{product.name}</div>
-            <div className="text-sm text-gray-500">{product.sku}</div>
+            <div className="font-medium text-ink">{product.name}</div>
+            <div className="text-sm text-ink-2">{product.sku}</div>
           </div>
         </div>
       ),
@@ -213,16 +219,16 @@ export function ProductManagement() {
             product.categoryTags.slice(0, 2).map((tag, idx) => (
               <span
                 key={idx}
-                className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-800"
+                className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-sunk text-ink"
               >
                 {tag}
               </span>
             ))
           ) : (
-            <span className="text-sm text-gray-400">No categories</span>
+            <span className="text-sm text-ink-3">No categories</span>
           )}
           {product.categoryTags.length > 2 && (
-            <span className="text-xs text-gray-500">+{product.categoryTags.length - 2}</span>
+            <span className="text-xs text-ink-2">+{product.categoryTags.length - 2}</span>
           )}
         </div>
       ),
@@ -232,12 +238,12 @@ export function ProductManagement() {
       label: 'STOCK',
       render: (product: Product) => (
         <div>
-          <div className="font-semibold text-gray-900">
+          <div className="font-semibold text-ink">
             {formatNumber(product.quantity)}{' '}
-            <span className="text-sm font-normal text-gray-500">{product.unit}</span>
+            <span className="text-sm font-normal text-ink-2">{product.unit}</span>
           </div>
           {product.lowStockPercentage !== null && product.lowStockPercentage !== undefined && (
-            <div className="text-xs text-gray-500">
+            <div className="text-xs text-ink-2">
               {Number(product.lowStockPercentage).toFixed(1)}% of threshold
             </div>
           )}
@@ -248,7 +254,7 @@ export function ProductManagement() {
       key: 'price',
       label: 'PRICE',
       render: (product: Product) => (
-        <div className="font-medium text-gray-900">{formatPrice(product.price)}</div>
+        <div className="font-medium text-ink">{formatPrice(product.price)}</div>
       ),
     },
     {
@@ -495,7 +501,7 @@ export function ProductManagement() {
           {/* Bulk Actions */}
           {selectedProducts.size > 0 && (
             <div className="flex gap-3">
-              <span className="text-sm text-gray-600 self-center">
+              <span className="text-sm text-ink-2 self-center">
                 {selectedProducts.size} selected
               </span>
               <ActionButton size="sm" variant="primary" onClick={() => handleBulkAction('activate')}>
@@ -515,8 +521,8 @@ export function ProductManagement() {
 
         {/* Products Table */}
         {error && (
-          <div className="p-4 bg-red-50 border border-red-200 rounded-lg">
-            <p className="text-sm text-red-600">Error: {error}</p>
+          <div className="p-4 bg-[#F6E1DC] border border-bad/30 rounded-lg">
+            <p className="text-sm text-bad">Error: {error}</p>
           </div>
         )}
 
@@ -544,7 +550,7 @@ export function ProductManagement() {
             
             {/* Pagination */}
             {pagination && pagination.pages > 1 && (
-              <div className="flex items-center justify-between px-4 py-3 bg-white border-t border-gray-200 sm:px-6">
+              <div className="flex items-center justify-between px-4 py-3 bg-surface border-t border-line sm:px-6">
                 <div className="flex justify-between flex-1 sm:hidden">
                   <ActionButton
                     variant="secondary"
@@ -563,7 +569,7 @@ export function ProductManagement() {
                 </div>
                 <div className="hidden sm:flex sm:flex-1 sm:items-center sm:justify-between">
                   <div>
-                    <p className="text-sm text-gray-700">
+                    <p className="text-sm text-ink">
                       Showing <span className="font-medium">{(filters.page! - 1) * filters.limit! + 1}</span> to{' '}
                       <span className="font-medium">
                         {Math.min(filters.page! * filters.limit!, pagination.total)}

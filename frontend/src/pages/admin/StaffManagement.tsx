@@ -14,8 +14,14 @@ import {
 } from '../../components/ui';
 import { staffService } from '../../services';
 import type { Staff, CreateStaffPayload, UpdateStaffPayload } from '../../services/staff.service';
+import { usePageMeta } from '../../hooks/usePageMeta';
 
 export function StaffManagement() {
+  usePageMeta({
+    title: 'Staff',
+    description: 'Manage staff members, roles and permissions.',
+    noindex: true,
+  });
   const [staff, setStaff] = useState<Staff[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
@@ -191,12 +197,12 @@ export function StaffManagement() {
       label: 'Staff Member',
       render: (s: Staff) => (
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-100 text-blue-600 font-semibold">
+          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-forest-tint text-forest font-semibold">
             {s.name.charAt(0).toUpperCase()}
           </div>
           <div>
-            <div className="font-medium text-gray-900">{s.name}</div>
-            <div className="text-sm text-gray-500">{s.email}</div>
+            <div className="font-medium text-ink">{s.name}</div>
+            <div className="text-sm text-ink-2">{s.email}</div>
           </div>
         </div>
       ),
@@ -208,8 +214,8 @@ export function StaffManagement() {
         const displayRole = s.role === 'delivery_partner' ? 'Delivery Partner' : s.role ? s.role.charAt(0).toUpperCase() + s.role.slice(1) : '';
         return (
           <div>
-            <div className="text-sm font-medium text-gray-900">{displayRole}</div>
-            <div className="text-sm text-gray-500">{s.department || 'N/A'}</div>
+            <div className="text-sm font-medium text-ink">{displayRole}</div>
+            <div className="text-sm text-ink-2">{s.department || 'N/A'}</div>
           </div>
         );
       },
@@ -218,7 +224,7 @@ export function StaffManagement() {
       key: 'contact',
       label: 'Contact',
       render: (s: Staff) => (
-        <div className="text-sm text-gray-700">{s.phone}</div>
+        <div className="text-sm text-ink">{s.phone}</div>
       ),
     },
     {
@@ -432,8 +438,8 @@ export function StaffManagement() {
         >
           <div className="space-y-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Full Name <span className="text-red-500">*</span>
+              <label className="block text-sm font-medium text-ink mb-2">
+                Full Name <span className="text-bad">*</span>
               </label>
               <input
                 type="text"
@@ -443,16 +449,16 @@ export function StaffManagement() {
                   if (formErrors.name) setFormErrors({ ...formErrors, name: '' });
                 }}
                 placeholder="e.g., Marcus Vance"
-                className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
-                  formErrors.name ? 'border-red-500' : 'border-gray-300'
+                className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-forest/30 focus:border-transparent ${
+                  formErrors.name ? 'border-bad' : 'border-line'
                 }`}
               />
-              {formErrors.name && <p className="mt-1 text-sm text-red-500">{formErrors.name}</p>}
+              {formErrors.name && <p className="mt-1 text-sm text-bad">{formErrors.name}</p>}
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Email <span className="text-red-500">*</span>
+              <label className="block text-sm font-medium text-ink mb-2">
+                Email <span className="text-bad">*</span>
               </label>
               <input
                 type="email"
@@ -462,16 +468,16 @@ export function StaffManagement() {
                   if (formErrors.email) setFormErrors({ ...formErrors, email: '' });
                 }}
                 placeholder="e.g., marcus@store.com"
-                className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
-                  formErrors.email ? 'border-red-500' : 'border-gray-300'
+                className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-forest/30 focus:border-transparent ${
+                  formErrors.email ? 'border-bad' : 'border-line'
                 }`}
               />
-              {formErrors.email && <p className="mt-1 text-sm text-red-500">{formErrors.email}</p>}
+              {formErrors.email && <p className="mt-1 text-sm text-bad">{formErrors.email}</p>}
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Phone <span className="text-red-500">*</span>
+              <label className="block text-sm font-medium text-ink mb-2">
+                Phone <span className="text-bad">*</span>
               </label>
               <input
                 type="tel"
@@ -481,16 +487,16 @@ export function StaffManagement() {
                   if (formErrors.phone) setFormErrors({ ...formErrors, phone: '' });
                 }}
                 placeholder="e.g., +1 (555) 000-0000"
-                className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
-                  formErrors.phone ? 'border-red-500' : 'border-gray-300'
+                className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-forest/30 focus:border-transparent ${
+                  formErrors.phone ? 'border-bad' : 'border-line'
                 }`}
               />
-              {formErrors.phone && <p className="mt-1 text-sm text-red-500">{formErrors.phone}</p>}
+              {formErrors.phone && <p className="mt-1 text-sm text-bad">{formErrors.phone}</p>}
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Role <span className="text-red-500">*</span>
+              <label className="block text-sm font-medium text-ink mb-2">
+                Role <span className="text-bad">*</span>
               </label>
               <select
                 value={formData.role}
@@ -498,8 +504,8 @@ export function StaffManagement() {
                   setFormData({ ...formData, role: e.target.value });
                   if (formErrors.role) setFormErrors({ ...formErrors, role: '' });
                 }}
-                className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
-                  formErrors.role ? 'border-red-500' : 'border-gray-300'
+                className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-forest/30 focus:border-transparent ${
+                  formErrors.role ? 'border-bad' : 'border-line'
                 }`}
               >
                 <option value="">Select a role</option>
@@ -508,23 +514,23 @@ export function StaffManagement() {
                 <option value="delivery_partner">Delivery Partner</option>
                 <option value="supervisor">Supervisor</option>
               </select>
-              {formErrors.role && <p className="mt-1 text-sm text-red-500">{formErrors.role}</p>}
+              {formErrors.role && <p className="mt-1 text-sm text-bad">{formErrors.role}</p>}
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Department</label>
+              <label className="block text-sm font-medium text-ink mb-2">Department</label>
               <input
                 type="text"
                 value={formData.department}
                 onChange={(e) => setFormData({ ...formData, department: e.target.value })}
                 placeholder="e.g., Store Operations"
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="w-full px-4 py-2 border border-line rounded-lg focus:ring-2 focus:ring-forest/30 focus:border-transparent"
               />
             </div>
 
             {formErrors.submit && (
-              <div className="p-4 bg-red-50 border border-red-200 rounded-lg">
-                <p className="text-sm text-red-600">{formErrors.submit}</p>
+              <div className="p-4 bg-[#F6E1DC] border border-bad/30 rounded-lg">
+                <p className="text-sm text-bad">{formErrors.submit}</p>
               </div>
             )}
 
@@ -552,8 +558,8 @@ export function StaffManagement() {
         >
           <div className="space-y-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Full Name <span className="text-red-500">*</span>
+              <label className="block text-sm font-medium text-ink mb-2">
+                Full Name <span className="text-bad">*</span>
               </label>
               <input
                 type="text"
@@ -563,16 +569,16 @@ export function StaffManagement() {
                   if (formErrors.name) setFormErrors({ ...formErrors, name: '' });
                 }}
                 placeholder="e.g., Marcus Vance"
-                className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
-                  formErrors.name ? 'border-red-500' : 'border-gray-300'
+                className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-forest/30 focus:border-transparent ${
+                  formErrors.name ? 'border-bad' : 'border-line'
                 }`}
               />
-              {formErrors.name && <p className="mt-1 text-sm text-red-500">{formErrors.name}</p>}
+              {formErrors.name && <p className="mt-1 text-sm text-bad">{formErrors.name}</p>}
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Email <span className="text-red-500">*</span>
+              <label className="block text-sm font-medium text-ink mb-2">
+                Email <span className="text-bad">*</span>
               </label>
               <input
                 type="email"
@@ -582,16 +588,16 @@ export function StaffManagement() {
                   if (formErrors.email) setFormErrors({ ...formErrors, email: '' });
                 }}
                 placeholder="e.g., marcus@store.com"
-                className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
-                  formErrors.email ? 'border-red-500' : 'border-gray-300'
+                className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-forest/30 focus:border-transparent ${
+                  formErrors.email ? 'border-bad' : 'border-line'
                 }`}
               />
-              {formErrors.email && <p className="mt-1 text-sm text-red-500">{formErrors.email}</p>}
+              {formErrors.email && <p className="mt-1 text-sm text-bad">{formErrors.email}</p>}
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Phone <span className="text-red-500">*</span>
+              <label className="block text-sm font-medium text-ink mb-2">
+                Phone <span className="text-bad">*</span>
               </label>
               <input
                 type="tel"
@@ -601,16 +607,16 @@ export function StaffManagement() {
                   if (formErrors.phone) setFormErrors({ ...formErrors, phone: '' });
                 }}
                 placeholder="e.g., +1 (555) 000-0000"
-                className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
-                  formErrors.phone ? 'border-red-500' : 'border-gray-300'
+                className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-forest/30 focus:border-transparent ${
+                  formErrors.phone ? 'border-bad' : 'border-line'
                 }`}
               />
-              {formErrors.phone && <p className="mt-1 text-sm text-red-500">{formErrors.phone}</p>}
+              {formErrors.phone && <p className="mt-1 text-sm text-bad">{formErrors.phone}</p>}
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Role <span className="text-red-500">*</span>
+              <label className="block text-sm font-medium text-ink mb-2">
+                Role <span className="text-bad">*</span>
               </label>
               <select
                 value={formData.role}
@@ -618,8 +624,8 @@ export function StaffManagement() {
                   setFormData({ ...formData, role: e.target.value });
                   if (formErrors.role) setFormErrors({ ...formErrors, role: '' });
                 }}
-                className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
-                  formErrors.role ? 'border-red-500' : 'border-gray-300'
+                className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-forest/30 focus:border-transparent ${
+                  formErrors.role ? 'border-bad' : 'border-line'
                 }`}
               >
                 <option value="">Select a role</option>
@@ -628,28 +634,28 @@ export function StaffManagement() {
                 <option value="delivery_partner">Delivery Partner</option>
                 <option value="supervisor">Supervisor</option>
               </select>
-              {formErrors.role && <p className="mt-1 text-sm text-red-500">{formErrors.role}</p>}
+              {formErrors.role && <p className="mt-1 text-sm text-bad">{formErrors.role}</p>}
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Department</label>
+              <label className="block text-sm font-medium text-ink mb-2">Department</label>
               <input
                 type="text"
                 value={formData.department}
                 onChange={(e) => setFormData({ ...formData, department: e.target.value })}
                 placeholder="e.g., Store Operations"
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="w-full px-4 py-2 border border-line rounded-lg focus:ring-2 focus:ring-forest/30 focus:border-transparent"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Status <span className="text-red-500">*</span>
+              <label className="block text-sm font-medium text-ink mb-2">
+                Status <span className="text-bad">*</span>
               </label>
               <select
                 value={formData.status}
                 onChange={(e) => setFormData({ ...formData, status: e.target.value as 'active' | 'inactive' })}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="w-full px-4 py-2 border border-line rounded-lg focus:ring-2 focus:ring-forest/30 focus:border-transparent"
               >
                 <option value="active">Active</option>
                 <option value="inactive">Inactive</option>
@@ -657,8 +663,8 @@ export function StaffManagement() {
             </div>
 
             {formErrors.submit && (
-              <div className="p-4 bg-red-50 border border-red-200 rounded-lg">
-                <p className="text-sm text-red-600">{formErrors.submit}</p>
+              <div className="p-4 bg-[#F6E1DC] border border-bad/30 rounded-lg">
+                <p className="text-sm text-bad">{formErrors.submit}</p>
               </div>
             )}
 

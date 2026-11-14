@@ -15,12 +15,12 @@ export interface MetricCardProps {
 }
 
 const colorStyles = {
-  blue: 'bg-blue-50 text-blue-600 border-blue-200',
-  green: 'bg-green-50 text-green-600 border-green-200',
-  amber: 'bg-amber-50 text-amber-600 border-amber-200',
-  red: 'bg-red-50 text-red-600 border-red-200',
-  purple: 'bg-purple-50 text-purple-600 border-purple-200',
-  gray: 'bg-gray-50 text-gray-600 border-gray-200',
+  blue: 'bg-forest-tint text-forest border-forest/30',
+  green: 'bg-[#E3F1EA] text-ok border-ok/30',
+  amber: 'bg-[#FBEFD5] text-low border-low/30',
+  red: 'bg-[#F6E1DC] text-bad border-bad/30',
+  purple: 'bg-[#E3ECF3] text-info border-info/30',
+  gray: 'bg-paper text-ink-2 border-line',
 };
 
 const formatValue = (value: string | number, format?: 'number' | 'currency' | 'percentage'): string => {
@@ -54,22 +54,22 @@ export const MetricCard: React.FC<MetricCardProps> = ({
   const getTrendIcon = () => {
     if (!trend) return null;
     
-    if (trend.value > 0) return <TrendingUp className="w-4 h-4 text-green-600" />;
-    if (trend.value < 0) return <TrendingDown className="w-4 h-4 text-red-600" />;
-    return <Minus className="w-4 h-4 text-gray-400" />;
+    if (trend.value > 0) return <TrendingUp className="w-4 h-4 text-ok" />;
+    if (trend.value < 0) return <TrendingDown className="w-4 h-4 text-bad" />;
+    return <Minus className="w-4 h-4 text-ink-3" />;
   };
 
   const getTrendColor = () => {
     if (!trend) return '';
-    if (trend.value > 0) return 'text-green-600';
-    if (trend.value < 0) return 'text-red-600';
-    return 'text-gray-400';
+    if (trend.value > 0) return 'text-ok';
+    if (trend.value < 0) return 'text-bad';
+    return 'text-ink-3';
   };
 
   return (
-    <div className="bg-white border border-gray-200 rounded-lg p-6 shadow-sm hover:shadow-md transition-shadow">
+    <div className="bg-surface border border-line rounded-lg p-6 shadow-sm hover:shadow-md transition-shadow">
       <div className="flex items-center justify-between mb-4">
-        <h3 className="text-sm font-medium text-gray-600">{title}</h3>
+        <h3 className="text-sm font-medium text-ink-2">{title}</h3>
         {Icon && (
           <div className={`p-2 rounded-lg border ${colorStyles[color]}`}>
             <Icon className="w-5 h-5" />
@@ -78,7 +78,7 @@ export const MetricCard: React.FC<MetricCardProps> = ({
       </div>
       
       <div className="space-y-2">
-        <p className="text-3xl font-bold text-gray-900">
+        <p className="text-3xl font-bold text-ink">
           {formatValue(value, format)}
         </p>
         
@@ -91,13 +91,13 @@ export const MetricCard: React.FC<MetricCardProps> = ({
                   {Math.abs(trend.value)}%
                 </span>
                 {trend.label && (
-                  <span className="text-gray-500 font-normal">{trend.label}</span>
+                  <span className="text-ink-2 font-normal">{trend.label}</span>
                 )}
               </div>
             )}
             
             {!trend && subtitle && (
-              <span className="text-gray-500">{subtitle}</span>
+              <span className="text-ink-2">{subtitle}</span>
             )}
           </div>
         )}

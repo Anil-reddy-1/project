@@ -182,8 +182,8 @@ export function ImageUploadZone({
         <div
           className={`relative border-2 border-dashed rounded-lg p-8 text-center transition-colors ${
             isDragging
-              ? 'border-blue-500 bg-blue-50'
-              : 'border-gray-300 hover:border-gray-400'
+              ? 'border-forest bg-forest-tint'
+              : 'border-line hover:border-line'
           } ${disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
           onDragOver={handleDragOver}
           onDragLeave={handleDragLeave}
@@ -201,16 +201,16 @@ export function ImageUploadZone({
           />
 
           <div className="flex flex-col items-center gap-2">
-            <Upload className="w-12 h-12 text-gray-400" />
+            <Upload className="w-12 h-12 text-ink-3" />
             <div>
-              <p className="text-sm font-medium text-gray-700">
+              <p className="text-sm font-medium text-ink">
                 Click to upload or drag and drop
               </p>
-              <p className="text-xs text-gray-500 mt-1">
+              <p className="text-xs text-ink-2 mt-1">
                 PNG, JPG, GIF, WebP up to 5MB (Max {maxImages} images)
               </p>
             </div>
-            <p className="text-xs text-gray-400 mt-2">
+            <p className="text-xs text-ink-3 mt-2">
               {images.length} / {maxImages} images uploaded
             </p>
           </div>
@@ -229,8 +229,8 @@ export function ImageUploadZone({
               onDragEnd={handleDragEnd}
               className={`relative group rounded-lg overflow-hidden border-2 transition-all ${
                 image.isPrimary
-                  ? 'border-blue-500 ring-2 ring-blue-200'
-                  : 'border-gray-200 hover:border-gray-300'
+                  ? 'border-forest ring-2 ring-forest/30'
+                  : 'border-line hover:border-line'
               } ${draggedIndex === index ? 'opacity-50' : ''} ${
                 disabled ? 'cursor-not-allowed' : 'cursor-move'
               }`}
@@ -244,14 +244,14 @@ export function ImageUploadZone({
 
               {/* Primary Badge */}
               {image.isPrimary && (
-                <div className="absolute top-2 right-2 z-10 bg-blue-500 text-white px-2 py-1 rounded text-xs font-medium flex items-center gap-1">
+                <div className="absolute top-2 right-2 z-10 bg-forest text-white px-2 py-1 rounded text-xs font-medium flex items-center gap-1">
                   <Star className="w-3 h-3 fill-current" />
                   Primary
                 </div>
               )}
 
               {/* Image */}
-              <div className="aspect-square bg-gray-100">
+              <div className="aspect-square bg-sunk">
                 <img
                   src={image.url}
                   alt={`Upload ${index + 1}`}
@@ -278,7 +278,7 @@ export function ImageUploadZone({
                         e.stopPropagation();
                         handleSetPrimary(index);
                       }}
-                      className="bg-white/90 hover:bg-white text-gray-800 p-2 rounded-full transition-colors"
+                      className="bg-surface/90 hover:bg-surface text-ink p-2 rounded-full transition-colors"
                       title="Set as primary"
                     >
                       <Star className="w-4 h-4" />
@@ -290,7 +290,7 @@ export function ImageUploadZone({
                       e.stopPropagation();
                       handleRemoveImage(index);
                     }}
-                    className="bg-red-500/90 hover:bg-red-600 text-white p-2 rounded-full transition-colors"
+                    className="bg-bad/90 hover:bg-bad text-white p-2 rounded-full transition-colors"
                     title="Remove image"
                   >
                     <X className="w-4 h-4" />
@@ -304,7 +304,7 @@ export function ImageUploadZone({
 
       {/* Info Text */}
       {images.length > 0 && (
-        <p className="text-xs text-gray-500 text-center">
+        <p className="text-xs text-ink-2 text-center">
           Drag images to reorder • Click star to set primary • First image is shown by default
         </p>
       )}

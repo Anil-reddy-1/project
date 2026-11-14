@@ -19,6 +19,7 @@ import {
 import { fadeVariants, listContainerVariants, listItemVariants } from '../../utils/animations';
 import { formatDate } from '../../utils/date';
 import { showErrorToast } from '../../utils/toast';
+import { usePageMeta } from '../../hooks/usePageMeta';
 
 const ORDER_STATUS_CONFIG: Record<string, { label: string; color: string; icon: any }> = {
   pending: { label: 'Pending', color: 'yellow', icon: Clock },
@@ -41,6 +42,11 @@ const PAYMENT_STATUS_CONFIG = {
 };
 
 export function Orders() {
+  usePageMeta({
+    title: 'Orders',
+    description: 'Review, filter and process customer orders.',
+    noindex: true,
+  });
   const navigate = useNavigate();
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [paymentStatusFilter, setPaymentStatusFilter] = useState<string>('all');
@@ -156,23 +162,11 @@ export function Orders() {
           <Card className="p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-slate-500">Total Orders</p>
-                <p className="text-2xl font-bold text-slate-800 mt-1">{total}</p>
+                <p className="text-sm text-ink-2">Total Orders</p>
+                <p className="text-2xl font-bold text-ink mt-1">{total}</p>
               </div>
-              <div className="w-12 h-12 rounded-xl bg-blue-100 flex items-center justify-center">
-                <Package className="w-6 h-6 text-blue-600" />
-              </div>
-            </div>
-          </Card>
-          
-          <Card className="p-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-slate-500">Pending</p>
-                <p className="text-2xl font-bold text-yellow-600 mt-1">{stats.pendingOrders}</p>
-              </div>
-              <div className="w-12 h-12 rounded-xl bg-yellow-100 flex items-center justify-center">
-                <Clock className="w-6 h-6 text-yellow-600" />
+              <div className="w-12 h-12 rounded-card bg-forest-tint flex items-center justify-center">
+                <Package className="w-6 h-6 text-forest" />
               </div>
             </div>
           </Card>
@@ -180,23 +174,11 @@ export function Orders() {
           <Card className="p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-slate-500">Confirmed</p>
-                <p className="text-2xl font-bold text-blue-600 mt-1">{stats.confirmedOrders}</p>
+                <p className="text-sm text-ink-2">Pending</p>
+                <p className="text-2xl font-bold text-low mt-1">{stats.pendingOrders}</p>
               </div>
-              <div className="w-12 h-12 rounded-xl bg-blue-100 flex items-center justify-center">
-                <CheckCircle className="w-6 h-6 text-blue-600" />
-              </div>
-            </div>
-          </Card>
-          
-          <Card className="p-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-slate-500">Delivered</p>
-                <p className="text-2xl font-bold text-green-600 mt-1">{stats.deliveredOrders}</p>
-              </div>
-              <div className="w-12 h-12 rounded-xl bg-green-100 flex items-center justify-center">
-                <CheckCircle className="w-6 h-6 text-green-600" />
+              <div className="w-12 h-12 rounded-card bg-[#FBEFD5] flex items-center justify-center">
+                <Clock className="w-6 h-6 text-low" />
               </div>
             </div>
           </Card>
@@ -204,11 +186,35 @@ export function Orders() {
           <Card className="p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-slate-500">Revenue</p>
-                <p className="text-2xl font-bold text-green-600 mt-1">₹{stats.totalRevenue.toFixed(0)}</p>
+                <p className="text-sm text-ink-2">Confirmed</p>
+                <p className="text-2xl font-bold text-forest mt-1">{stats.confirmedOrders}</p>
               </div>
-              <div className="w-12 h-12 rounded-xl bg-green-100 flex items-center justify-center">
-                <Download className="w-6 h-6 text-green-600" />
+              <div className="w-12 h-12 rounded-card bg-forest-tint flex items-center justify-center">
+                <CheckCircle className="w-6 h-6 text-forest" />
+              </div>
+            </div>
+          </Card>
+          
+          <Card className="p-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm text-ink-2">Delivered</p>
+                <p className="text-2xl font-bold text-ok mt-1">{stats.deliveredOrders}</p>
+              </div>
+              <div className="w-12 h-12 rounded-card bg-[#E3F1EA] flex items-center justify-center">
+                <CheckCircle className="w-6 h-6 text-ok" />
+              </div>
+            </div>
+          </Card>
+          
+          <Card className="p-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm text-ink-2">Revenue</p>
+                <p className="text-2xl font-bold text-ok mt-1">₹{stats.totalRevenue.toFixed(0)}</p>
+              </div>
+              <div className="w-12 h-12 rounded-card bg-[#E3F1EA] flex items-center justify-center">
+                <Download className="w-6 h-6 text-ok" />
               </div>
             </div>
           </Card>
@@ -219,23 +225,23 @@ export function Orders() {
           <div className="flex flex-col md:flex-row gap-4">
             {/* Search */}
             <div className="flex-1 relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-ink-3" />
               <input
                 type="text"
                 placeholder="Search by order number, customer name, phone..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                className="w-full pl-10 pr-4 py-2 border border-line rounded-card focus:ring-2 focus:ring-forest/30 focus:border-forest"
               />
             </div>
 
             {/* Status Filter */}
             <div className="flex items-center gap-2">
-              <Filter className="w-4 h-4 text-slate-400" />
+              <Filter className="w-4 h-4 text-ink-3" />
               <select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
-                className="px-4 py-2 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                className="px-4 py-2 border border-line rounded-card focus:ring-2 focus:ring-forest/30 focus:border-forest"
               >
                 <option value="all">All Status</option>
                 <option value="pending">Pending</option>
@@ -251,7 +257,7 @@ export function Orders() {
             <select
               value={paymentStatusFilter}
               onChange={(e) => setPaymentStatusFilter(e.target.value)}
-              className="px-4 py-2 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+              className="px-4 py-2 border border-line rounded-card focus:ring-2 focus:ring-forest/30 focus:border-forest"
             >
               <option value="all">All Payment</option>
               <option value="pending">Payment Pending</option>
@@ -297,7 +303,7 @@ export function Orders() {
                   >
                     <div className="flex items-start gap-4">
                       {/* Order Icon */}
-                      <div className={`w-12 h-12 rounded-xl bg-${statusConfig.color}-100 flex items-center justify-center flex-shrink-0`}>
+                      <div className={`w-12 h-12 rounded-card bg-${statusConfig.color}-100 flex items-center justify-center flex-shrink-0`}>
                         <StatusIcon className={`w-6 h-6 text-${statusConfig.color}-600`} />
                       </div>
 
@@ -305,35 +311,35 @@ export function Orders() {
                       <div className="flex-1 min-w-0">
                         <div className="flex items-start justify-between gap-4 mb-2">
                           <div>
-                            <h3 className="font-semibold text-slate-800 group-hover:text-blue-600 transition-colors">
+                            <h3 className="font-semibold text-ink group-hover:text-forest transition-colors">
                               Order #{order.orderNumber}
                             </h3>
-                            <p className="text-sm text-slate-500 mt-0.5">
+                            <p className="text-sm text-ink-2 mt-0.5">
                               {order.customerName || 'Customer'} • Placed on {formatDate(order.createdAt)}
                             </p>
                           </div>
-                          <ChevronRight className="w-5 h-5 text-slate-400 group-hover:text-blue-600 transition-colors" />
+                          <ChevronRight className="w-5 h-5 text-ink-3 group-hover:text-forest transition-colors" />
                         </div>
 
                         {/* Order Info */}
                         <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mt-4">
                           <div>
-                            <p className="text-xs text-slate-500 mb-1">Items</p>
-                            <p className="text-sm font-semibold text-slate-800">{order.items.length} items</p>
+                            <p className="text-xs text-ink-2 mb-1">Items</p>
+                            <p className="text-sm font-semibold text-ink">{order.items.length} items</p>
                           </div>
                           <div>
-                            <p className="text-xs text-slate-500 mb-1">Total Amount</p>
-                            <p className="text-sm font-semibold text-slate-800">₹{order.totalAmount.toFixed(2)}</p>
+                            <p className="text-xs text-ink-2 mb-1">Total Amount</p>
+                            <p className="text-sm font-semibold text-ink">₹{order.totalAmount.toFixed(2)}</p>
                           </div>
                           <div>
-                            <p className="text-xs text-slate-500 mb-1">Delivery To</p>
-                            <p className="text-sm font-semibold text-slate-800 truncate">
+                            <p className="text-xs text-ink-2 mb-1">Delivery To</p>
+                            <p className="text-sm font-semibold text-ink truncate">
                               {order.deliveryAddress.city}, {order.deliveryAddress.state}
                             </p>
                           </div>
                           <div>
-                            <p className="text-xs text-slate-500 mb-1">Payment</p>
-                            <p className="text-sm font-semibold text-slate-800">{order.paymentMethod}</p>
+                            <p className="text-xs text-ink-2 mb-1">Payment</p>
+                            <p className="text-sm font-semibold text-ink">{order.paymentMethod}</p>
                           </div>
                         </div>
 
@@ -358,7 +364,7 @@ export function Orders() {
         {/* Results Count & Pagination */}
         {orders.length > 0 && (
           <div className="flex items-center justify-between">
-            <p className="text-sm text-slate-500">
+            <p className="text-sm text-ink-2">
               Showing {orders.length} of {total} orders
             </p>
             {total > 20 && (

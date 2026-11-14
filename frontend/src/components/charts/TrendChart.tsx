@@ -32,8 +32,8 @@ export function TrendChart({
   dataKeyRight,
   leftLabel = 'Orders',
   rightLabel = 'Deliveries',
-  leftColor = '#3b82f6',
-  rightColor = '#10b981',
+  leftColor = '#1F3D36',
+  rightColor = '#2F7D5B',
   height = 300,
   formatLeftValue = (val) => val.toString(),
   formatRightValue = (val) => val.toString(),
@@ -48,8 +48,8 @@ export function TrendChart({
   const CustomTooltip = ({ active, payload, label }: any) => {
     if (active && payload && payload.length) {
       return (
-        <div className="bg-white border border-slate-200 rounded-lg shadow-lg p-3">
-          <p className="text-sm font-semibold text-slate-700 mb-2">{label}</p>
+        <div className="bg-surface border border-line rounded-lg shadow-lg p-3">
+          <p className="text-sm font-semibold text-ink mb-2">{label}</p>
           {payload.map((entry: any, index: number) => (
             <div key={index} className="flex items-center justify-between gap-4 mb-1">
               <div className="flex items-center gap-2">
@@ -57,9 +57,9 @@ export function TrendChart({
                   className="w-3 h-3 rounded-sm"
                   style={{ backgroundColor: entry.color }}
                 />
-                <span className="text-xs text-slate-600">{entry.name}:</span>
+                <span className="text-xs text-ink-2">{entry.name}:</span>
               </div>
-              <span className="text-xs font-semibold text-slate-900">
+              <span className="text-xs font-semibold text-ink">
                 {entry.name === leftLabel
                   ? formatLeftValue(entry.value as number)
                   : formatRightValue(entry.value as number)}
@@ -78,16 +78,16 @@ export function TrendChart({
         data={formattedData}
         margin={{ top: 10, right: 30, left: 0, bottom: 0 }}
       >
-        <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+        <CartesianGrid strokeDasharray="3 3" stroke="#E7E1D5" />
         <XAxis
           dataKey="displayDate"
-          tick={{ fill: '#64748b', fontSize: 12 }}
-          tickLine={{ stroke: '#cbd5e1' }}
+          tick={{ fill: '#5A6762', fontSize: 12 }}
+          tickLine={{ stroke: '#D9D2C3' }}
         />
         <YAxis
           yAxisId="left"
-          tick={{ fill: '#64748b', fontSize: 12 }}
-          tickLine={{ stroke: '#cbd5e1' }}
+          tick={{ fill: '#5A6762', fontSize: 12 }}
+          tickLine={{ stroke: '#D9D2C3' }}
           label={{
             value: leftLabel,
             angle: -90,
@@ -98,8 +98,8 @@ export function TrendChart({
         <YAxis
           yAxisId="right"
           orientation="right"
-          tick={{ fill: '#64748b', fontSize: 12 }}
-          tickLine={{ stroke: '#cbd5e1' }}
+          tick={{ fill: '#5A6762', fontSize: 12 }}
+          tickLine={{ stroke: '#D9D2C3' }}
           label={{
             value: rightLabel,
             angle: 90,
@@ -107,7 +107,7 @@ export function TrendChart({
             style: { fill: rightColor, fontSize: 12, fontWeight: 600 },
           }}
         />
-        <Tooltip content={<CustomTooltip />} cursor={{ fill: '#f1f5f9' }} />
+        <Tooltip content={<CustomTooltip />} cursor={{ fill: '#F3EFE7' }} />
         <Legend
           wrapperStyle={{ paddingTop: '20px' }}
           iconType="rect"

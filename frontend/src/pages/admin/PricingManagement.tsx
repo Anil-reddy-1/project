@@ -20,6 +20,7 @@ import type {
   PricingStats,
   PriceHistory,
 } from '../../services/pricing.service';
+import { usePageMeta } from '../../hooks/usePageMeta';
 
 /* ─── helpers ─────────────────────────────────────────────────────────────── */
 
@@ -30,7 +31,7 @@ const pct = (n: number | null | undefined): string =>
   n != null ? `${Number(n).toFixed(1)}%` : '—';
 
 function MarginBadge({ value }: { value: number | null | undefined }) {
-  if (value == null) return <span className="text-sm text-gray-400">—</span>;
+  if (value == null) return <span className="text-sm text-ink-3">—</span>;
   const v = Number(value);
   const status = v >= 25 ? 'success' : v >= 10 ? 'warning' : 'danger';
   return <StatusBadge status={status} label={`${v.toFixed(1)}%`} />;
@@ -39,6 +40,11 @@ function MarginBadge({ value }: { value: number | null | undefined }) {
 /* ─── Main Component ───────────────────────────────────────────────────────── */
 
 export function PricingManagement() {
+  usePageMeta({
+    title: 'Pricing & margins',
+    description: 'Manage selling prices, MRP, margins and discounts.',
+    noindex: true,
+  });
   const [prices, setPrices] = useState<PriceData[]>([]);
   const [stats, setStats] = useState<PricingStats | null>(null);
   const [loading, setLoading] = useState(true);
@@ -314,7 +320,7 @@ export function PricingManagement() {
           type="checkbox"
           checked={selectedIds.length === filtered.length && filtered.length > 0}
           onChange={toggleAll}
-          className="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+          className="h-4 w-4 rounded border-line text-forest focus:ring-forest/30"
         />
       ),
       render: (item: PriceData) => (
@@ -322,7 +328,7 @@ export function PricingManagement() {
           type="checkbox"
           checked={selectedIds.includes(item.id)}
           onChange={() => toggleId(item.id)}
-          className="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+          className="h-4 w-4 rounded border-line text-forest focus:ring-forest/30"
         />
       ),
     },
@@ -331,9 +337,9 @@ export function PricingManagement() {
       label: 'PRODUCT',
       render: (item: PriceData) => (
         <div>
-          <div className="font-medium text-gray-900">{item.productName}</div>
-          <div className="text-xs text-gray-400 font-mono">{item.sku}</div>
-          <div className="text-xs text-gray-400">{item.category || 'Uncategorized'}</div>
+          <div className="font-medium text-ink">{item.productName}</div>
+          <div className="text-xs text-ink-3 font-mono">{item.sku}</div>
+          <div className="text-xs text-ink-3">{item.category || 'Uncategorized'}</div>
         </div>
       ),
     },
@@ -343,11 +349,11 @@ export function PricingManagement() {
       render: (item: PriceData) => (
         <div className="text-sm">
           {item.costPrice != null ? (
-            <span className="font-mono text-gray-600 bg-gray-50 px-1.5 py-0.5 rounded">
+            <span className="font-mono text-ink-2 bg-paper px-1.5 py-0.5 rounded">
               {fmt(item.costPrice)}
             </span>
           ) : (
-            <span className="text-gray-400 text-xs">Not set</span>
+            <span className="text-ink-3 text-xs">Not set</span>
           )}
         </div>
       ),
@@ -356,11 +362,11 @@ export function PricingManagement() {
       key: 'display',
       label: 'DISPLAY / MRP',
       render: (item: PriceData) => (
-        <div className="text-sm text-gray-500">
+        <div className="text-sm text-ink-2">
           {item.displayPrice != null ? (
             <span className="line-through">{fmt(item.displayPrice)}</span>
           ) : (
-            <span className="text-gray-300 text-xs">None</span>
+            <span className="text-ink-3 text-xs">None</span>
           )}
         </div>
       ),
@@ -370,9 +376,9 @@ export function PricingManagement() {
       label: 'SELLING PRICE',
       render: (item: PriceData) => (
         <div>
-          <div className="font-semibold text-gray-900">{fmt(item.sellingPrice)}</div>
+          <div className="font-semibold text-ink">{fmt(item.sellingPrice)}</div>
           {item.discountPercent && item.discountPercent > 0 ? (
-            <div className="text-xs text-green-600 font-medium">
+            <div className="text-xs text-ok font-medium">
               {item.discountPercent.toFixed(0)}% OFF · saves {fmt(item.discountAmount)}
             </div>
           ) : null}
@@ -386,10 +392,10 @@ export function PricingManagement() {
         <div>
           <MarginBadge value={item.grossMarginPercent} />
           {item.grossProfit != null && (
-            <div className="text-xs text-gray-500 mt-0.5">{fmt(item.grossProfit)} profit</div>
+            <div className="text-xs text-ink-2 mt-0.5">{fmt(item.grossProfit)} profit</div>
           )}
           {item.isBelowMinMargin && (
-            <div className="text-xs text-red-500 font-medium mt-0.5">⚠ Below min margin</div>
+            <div className="text-xs text-bad font-medium mt-0.5">⚠ Below min margin</div>
           )}
         </div>
       ),
@@ -399,11 +405,11 @@ export function PricingManagement() {
       label: 'LAST EDIT',
       render: (item: PriceData) => (
         <div className="text-xs">
-          <div className="text-gray-600">
+          <div className="text-ink-2">
             {item.lastUpdated ? new Date(item.lastUpdated).toLocaleDateString('en-IN') : '—'}
           </div>
           {item.changedByName && (
-            <div className="text-gray-400">by {item.changedByName}</div>
+            <div className="text-ink-3">by {item.changedByName}</div>
           )}
         </div>
       ),
@@ -441,25 +447,25 @@ export function PricingManagement() {
     const save = dp && dp > sp ? (dp - sp).toFixed(2) : null;
 
     return (
-      <div className="p-4 bg-white border border-gray-200 rounded-xl shadow-sm">
-        <p className="text-xs font-semibold text-gray-500 uppercase mb-3">Buyer Preview</p>
+      <div className="p-4 bg-surface border border-line rounded-card shadow-sm">
+        <p className="text-xs font-semibold text-ink-2 uppercase mb-3">Buyer Preview</p>
         <div className="flex flex-col gap-1">
-          <p className="text-sm font-semibold text-gray-900">{selectedItem.productName}</p>
+          <p className="text-sm font-semibold text-ink">{selectedItem.productName}</p>
           <div className="flex items-center gap-2">
-            <span className="text-xl font-bold text-gray-900">₹{sp.toFixed(2)}</span>
+            <span className="text-xl font-bold text-ink">₹{sp.toFixed(2)}</span>
             {dp && (
-              <span className="text-sm text-gray-400 line-through">₹{dp.toFixed(2)}</span>
+              <span className="text-sm text-ink-3 line-through">₹{dp.toFixed(2)}</span>
             )}
             {disc && (
-              <span className="px-1.5 py-0.5 text-xs font-bold text-white bg-green-600 rounded">
+              <span className="px-1.5 py-0.5 text-xs font-bold text-white bg-ok rounded">
                 {disc}% OFF
               </span>
             )}
           </div>
           {save && (
-            <p className="text-xs text-green-600 font-medium">You save ₹{save}</p>
+            <p className="text-xs text-ok font-medium">You save ₹{save}</p>
           )}
-          <p className="text-xs text-gray-400 mt-1">Cost price (₹{form.costPrice || selectedItem.costPrice || '—'}) is never shown to the buyer.</p>
+          <p className="text-xs text-ink-3 mt-1">Cost price (₹{form.costPrice || selectedItem.costPrice || '—'}) is never shown to the buyer.</p>
         </div>
       </div>
     );
@@ -472,8 +478,8 @@ export function PricingManagement() {
         {/* Page message */}
         {pageMsg && (
           <div className={`p-4 rounded-lg ${pageMsg.type === 'success'
-            ? 'bg-green-50 text-green-800 border border-green-200'
-            : 'bg-red-50 text-red-800 border border-red-200'}`}>
+            ? 'bg-[#E3F1EA] text-[#1B5A3F] border border-ok/30'
+            : 'bg-[#F6E1DC] text-[#8F2F22] border border-bad/30'}`}>
             {pageMsg.text}
           </div>
         )}
@@ -521,12 +527,12 @@ export function PricingManagement() {
         </div>
 
         {/* Pricing model info banner */}
-        <div className="bg-blue-50 border border-blue-200 rounded-lg px-4 py-3 text-sm text-blue-800">
+        <div className="bg-forest-tint border border-forest/30 rounded-lg px-4 py-3 text-sm text-forest-2">
           <strong>4-field pricing model:</strong> &nbsp;
-          <span className="text-blue-700">Cost Price</span> (private, never shown to buyers) →&nbsp;
-          <span className="text-blue-700">Display Price / MRP</span> (strikethrough reference) →&nbsp;
-          <span className="text-blue-700">Selling Price</span> (buyer pays) →&nbsp;
-          <span className="text-blue-700">Gross Margin</span> (auto-calculated).
+          <span className="text-forest-2">Cost Price</span> (private, never shown to buyers) →&nbsp;
+          <span className="text-forest-2">Display Price / MRP</span> (strikethrough reference) →&nbsp;
+          <span className="text-forest-2">Selling Price</span> (buyer pays) →&nbsp;
+          <span className="text-forest-2">Gross Margin</span> (auto-calculated).
           Discount is always computed from Display vs Selling price, never from cost.
         </div>
 
@@ -584,10 +590,10 @@ export function PricingManagement() {
         <Modal isOpen={isEditModalOpen} onClose={() => setIsEditModalOpen(false)} title="Edit Product Pricing" size="lg">
           <div className="space-y-5">
             {selectedItem && (
-              <div className="p-4 bg-gray-50 rounded-lg border border-gray-100">
-                <p className="text-xs text-gray-500 mb-0.5">Editing prices for</p>
-                <p className="font-semibold text-gray-900">{selectedItem.productName}</p>
-                <p className="text-xs text-gray-500 font-mono">{selectedItem.sku}</p>
+              <div className="p-4 bg-paper rounded-lg border border-line">
+                <p className="text-xs text-ink-2 mb-0.5">Editing prices for</p>
+                <p className="font-semibold text-ink">{selectedItem.productName}</p>
+                <p className="text-xs text-ink-2 font-mono">{selectedItem.sku}</p>
               </div>
             )}
 
@@ -595,57 +601,57 @@ export function PricingManagement() {
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               {/* Cost Price */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Cost Price <span className="text-gray-400 text-xs">(private)</span>
+                <label className="block text-sm font-medium text-ink mb-1">
+                  Cost Price <span className="text-ink-3 text-xs">(private)</span>
                 </label>
                 <div className="relative">
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm">₹</span>
+                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-3 text-sm">₹</span>
                   <input
                     type="number" step="0.01" min="0"
                     value={form.costPrice}
                     onChange={e => setForm(prev => ({ ...prev, costPrice: e.target.value }))}
                     placeholder="e.g. 600"
-                    className="w-full pl-7 pr-3 py-2 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="w-full pl-7 pr-3 py-2 border border-line rounded-lg text-sm focus:ring-2 focus:ring-forest/30 focus:border-transparent"
                   />
                 </div>
-                <p className="text-xs text-gray-400 mt-1">Never visible to buyers</p>
+                <p className="text-xs text-ink-3 mt-1">Never visible to buyers</p>
               </div>
 
               {/* Display Price */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Display Price <span className="text-gray-400 text-xs">(MRP / strikethrough)</span>
+                <label className="block text-sm font-medium text-ink mb-1">
+                  Display Price <span className="text-ink-3 text-xs">(MRP / strikethrough)</span>
                 </label>
                 <div className="relative">
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm">₹</span>
+                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-3 text-sm">₹</span>
                   <input
                     type="number" step="0.01" min="0"
                     value={form.displayPrice}
                     onChange={e => setForm(prev => ({ ...prev, displayPrice: e.target.value }))}
                     placeholder="e.g. 1000"
-                    className="w-full pl-7 pr-3 py-2 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="w-full pl-7 pr-3 py-2 border border-line rounded-lg text-sm focus:ring-2 focus:ring-forest/30 focus:border-transparent"
                   />
                 </div>
-                <p className="text-xs text-gray-400 mt-1">Leave blank for no reference price</p>
+                <p className="text-xs text-ink-3 mt-1">Leave blank for no reference price</p>
               </div>
 
               {/* Selling Price */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Selling Price <span className="text-red-500">*</span>
+                <label className="block text-sm font-medium text-ink mb-1">
+                  Selling Price <span className="text-bad">*</span>
                 </label>
                 <div className="relative">
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm">₹</span>
+                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-3 text-sm">₹</span>
                   <input
                     type="number" step="0.01" min="0"
                     value={form.sellingPrice}
                     onChange={e => setForm(prev => ({ ...prev, sellingPrice: e.target.value }))}
                     placeholder="e.g. 800"
-                    className={`w-full pl-7 pr-3 py-2 border rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent ${computed.error ? 'border-red-400' : 'border-gray-200'}`}
+                    className={`w-full pl-7 pr-3 py-2 border rounded-lg text-sm focus:ring-2 focus:ring-forest/30 focus:border-transparent ${computed.error ? 'border-bad/30' : 'border-line'}`}
                   />
                 </div>
                 {computed.error && (
-                  <p className="text-xs text-red-500 mt-1">{computed.error}</p>
+                  <p className="text-xs text-bad mt-1">{computed.error}</p>
                 )}
               </div>
             </div>
@@ -653,8 +659,8 @@ export function PricingManagement() {
             {/* Minimum margin */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Minimum Margin % <span className="text-gray-400 text-xs">(alert threshold)</span>
+                <label className="block text-sm font-medium text-ink mb-1">
+                  Minimum Margin % <span className="text-ink-3 text-xs">(alert threshold)</span>
                 </label>
                 <div className="relative">
                   <input
@@ -662,44 +668,44 @@ export function PricingManagement() {
                     value={form.minimumMarginPercent}
                     onChange={e => setForm(prev => ({ ...prev, minimumMarginPercent: e.target.value }))}
                     placeholder="e.g. 15"
-                    className="w-full px-3 pr-8 py-2 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-blue-500"
+                    className="w-full px-3 pr-8 py-2 border border-line rounded-lg text-sm focus:ring-2 focus:ring-forest/30"
                   />
-                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm">%</span>
+                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-3 text-sm">%</span>
                 </div>
-                <p className="text-xs text-gray-400 mt-1">Flags products whose margin falls below this</p>
+                <p className="text-xs text-ink-3 mt-1">Flags products whose margin falls below this</p>
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Reason for change</label>
+                <label className="block text-sm font-medium text-ink mb-1">Reason for change</label>
                 <input
                   type="text"
                   value={form.reason}
                   onChange={e => setForm(prev => ({ ...prev, reason: e.target.value }))}
                   placeholder="e.g. Seasonal pricing"
-                  className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-3 py-2 border border-line rounded-lg text-sm focus:ring-2 focus:ring-forest/30"
                 />
               </div>
             </div>
 
             {/* Suggest selling price from target margin */}
-            <div className="p-4 bg-violet-50 border border-violet-100 rounded-lg">
-              <p className="text-xs font-semibold text-violet-700 mb-2 uppercase tracking-wide">
+            <div className="p-4 bg-[#E3ECF3] border border-info/30 rounded-lg">
+              <p className="text-xs font-semibold text-info mb-2 uppercase tracking-wide">
                 Suggest Selling Price from Target Margin
               </p>
-              <p className="text-xs text-violet-500 mb-3">
+              <p className="text-xs text-info mb-3">
                 Formula: Selling Price = Cost Price ÷ (1 − Target Margin)
               </p>
               <div className="flex items-end gap-3">
                 <div className="flex-1">
-                  <label className="text-xs text-gray-600 mb-1 block">Target Margin %</label>
+                  <label className="text-xs text-ink-2 mb-1 block">Target Margin %</label>
                   <div className="relative">
                     <input
                       type="number" step="0.1" min="0" max="99"
                       value={targetMargin}
                       onChange={e => { setTargetMargin(e.target.value); setSuggestedPrice(null); }}
                       placeholder="e.g. 25"
-                      className="w-full px-3 pr-7 py-2 border border-violet-200 rounded-lg text-sm focus:ring-2 focus:ring-violet-400"
+                      className="w-full px-3 pr-7 py-2 border border-info/30 rounded-lg text-sm focus:ring-2 focus:ring-info/30"
                     />
-                    <span className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 text-sm">%</span>
+                    <span className="absolute right-2 top-1/2 -translate-y-1/2 text-ink-3 text-sm">%</span>
                   </div>
                 </div>
                 <ActionButton
@@ -710,7 +716,7 @@ export function PricingManagement() {
                   Calculate
                 </ActionButton>
                 {suggestedPrice != null && (
-                  <div className="text-sm font-semibold text-violet-700">
+                  <div className="text-sm font-semibold text-info">
                     → ₹{suggestedPrice.toFixed(2)} applied
                   </div>
                 )}
@@ -726,9 +732,9 @@ export function PricingManagement() {
                 { label: 'Gross Margin', value: pct(computed.grossMargin) },
                 { label: 'Markup', value: pct(computed.markup) },
               ].map(m => (
-                <div key={m.label} className="bg-gray-50 border border-gray-100 rounded-lg p-2.5 text-center">
-                  <p className="text-[10px] text-gray-400 uppercase tracking-wide">{m.label}</p>
-                  <p className="text-sm font-semibold text-gray-800 mt-0.5">{m.value}</p>
+                <div key={m.label} className="bg-paper border border-line rounded-lg p-2.5 text-center">
+                  <p className="text-[10px] text-ink-3 uppercase tracking-wide">{m.label}</p>
+                  <p className="text-sm font-semibold text-ink mt-0.5">{m.value}</p>
                 </div>
               ))}
             </div>
@@ -737,14 +743,14 @@ export function PricingManagement() {
             <button
               type="button"
               onClick={() => setIsPreviewOpen(p => !p)}
-              className="text-sm text-blue-600 hover:text-blue-700 underline"
+              className="text-sm text-forest hover:text-forest-2 underline"
             >
               {isPreviewOpen ? 'Hide' : 'Show'} buyer-facing price preview
             </button>
             {isPreviewOpen && <PreviewPanel />}
 
             {formErrors.submit && (
-              <div className="p-3 bg-red-50 border border-red-200 rounded-lg text-sm text-red-700">
+              <div className="p-3 bg-[#F6E1DC] border border-bad/30 rounded-lg text-sm text-bad">
                 {formErrors.submit}
               </div>
             )}
@@ -763,16 +769,16 @@ export function PricingManagement() {
         {/* ── Bulk Update Modal ── */}
         <Modal isOpen={isBulkModalOpen} onClose={() => setIsBulkModalOpen(false)} title="Bulk Price Update" size="md">
           <div className="space-y-4">
-            <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg text-sm text-blue-800">
+            <div className="p-4 bg-forest-tint border border-forest/30 rounded-lg text-sm text-forest-2">
               Updating <strong>{selectedIds.length}</strong> selected products.
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Apply To</label>
+              <label className="block text-sm font-medium text-ink mb-1">Apply To</label>
               <select
                 value={bulk.applyTo}
                 onChange={e => setBulk(prev => ({ ...prev, applyTo: e.target.value as any }))}
-                className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm"
+                className="w-full px-3 py-2 border border-line rounded-lg text-sm"
               >
                 <option value="selling">Selling Price only</option>
                 <option value="display">Display Price (MRP) only</option>
@@ -780,28 +786,28 @@ export function PricingManagement() {
               </select>
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Adjustment Type</label>
+                <label className="block text-sm font-medium text-ink mb-1">Adjustment Type</label>
                 <select
                   value={bulk.adjustmentType}
                   onChange={e => setBulk(prev => ({ ...prev, adjustmentType: e.target.value as any }))}
-                  className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm"
+                  className="w-full px-3 py-2 border border-line rounded-lg text-sm"
                 >
                   <option value="percentage">Percentage (%)</option>
                   <option value="flat">Flat Amount (₹)</option>
                 </select>
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Value</label>
+                <label className="block text-sm font-medium text-ink mb-1">Value</label>
                 <input
                   type="number" step="0.01"
                   value={bulk.adjustmentValue}
                   onChange={e => setBulk(prev => ({ ...prev, adjustmentValue: e.target.value }))}
                   placeholder="e.g. 10 or -5"
-                  className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-3 py-2 border border-line rounded-lg text-sm focus:ring-2 focus:ring-forest/30"
                 />
-                <p className="text-xs text-gray-400 mt-1">Use negative values to decrease</p>
+                <p className="text-xs text-ink-3 mt-1">Use negative values to decrease</p>
               </div>
             </div>
 
@@ -818,13 +824,13 @@ export function PricingManagement() {
         <Modal isOpen={isHistoryModalOpen} onClose={() => setIsHistoryModalOpen(false)} title="Price Change History" size="lg">
           <div className="space-y-4">
             {selectedItem && (
-              <div className="p-3 bg-gray-50 rounded-lg flex justify-between items-center">
+              <div className="p-3 bg-paper rounded-lg flex justify-between items-center">
                 <div>
-                  <p className="font-semibold text-gray-900">{selectedItem.productName}</p>
-                  <p className="text-xs text-gray-400 font-mono">{selectedItem.sku}</p>
+                  <p className="font-semibold text-ink">{selectedItem.productName}</p>
+                  <p className="text-xs text-ink-3 font-mono">{selectedItem.sku}</p>
                 </div>
                 <div className="text-right text-sm">
-                  <p className="text-gray-500">Current selling price</p>
+                  <p className="text-ink-2">Current selling price</p>
                   <p className="font-bold">{fmt(selectedItem.sellingPrice)}</p>
                 </div>
               </div>
@@ -836,37 +842,37 @@ export function PricingManagement() {
               <EmptyState title="No history" description="No price changes have been recorded yet." />
             ) : (
               <div className="max-h-96 overflow-y-auto">
-                <table className="min-w-full divide-y divide-gray-100">
-                  <thead className="bg-gray-50 sticky top-0">
+                <table className="min-w-full divide-y divide-line">
+                  <thead className="bg-paper sticky top-0">
                     <tr>
                       {['Date', 'Type', 'Cost', 'Display Price', 'Selling Price', 'Changed By'].map(h => (
-                        <th key={h} className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">
+                        <th key={h} className="px-3 py-2 text-left text-xs font-medium text-ink-2 uppercase">
                           {h}
                         </th>
                       ))}
                     </tr>
                   </thead>
-                  <tbody className="bg-white divide-y divide-gray-100">
+                  <tbody className="bg-surface divide-y divide-line">
                     {history.map((r, i) => (
                       <tr key={i}>
-                        <td className="px-3 py-2 text-xs text-gray-600">{new Date(r.createdAt).toLocaleString('en-IN')}</td>
-                        <td className="px-3 py-2 text-xs text-gray-500 capitalize">{r.changeType}</td>
+                        <td className="px-3 py-2 text-xs text-ink-2">{new Date(r.createdAt).toLocaleString('en-IN')}</td>
+                        <td className="px-3 py-2 text-xs text-ink-2 capitalize">{r.changeType}</td>
                         <td className="px-3 py-2 text-xs">
                           {r.previousCost != null || r.newCost != null ? (
-                            <span className="text-gray-500">{fmt(r.previousCost)} → {fmt(r.newCost)}</span>
-                          ) : <span className="text-gray-300">—</span>}
+                            <span className="text-ink-2">{fmt(r.previousCost)} → {fmt(r.newCost)}</span>
+                          ) : <span className="text-ink-3">—</span>}
                         </td>
                         <td className="px-3 py-2 text-xs">
                           {r.previousDisplayPrice != null || r.newDisplayPrice != null ? (
-                            <><span className="text-gray-400 line-through">{fmt(r.previousDisplayPrice)}</span> → <span>{fmt(r.newDisplayPrice)}</span></>
-                          ) : <span className="text-gray-300">—</span>}
+                            <><span className="text-ink-3 line-through">{fmt(r.previousDisplayPrice)}</span> → <span>{fmt(r.newDisplayPrice)}</span></>
+                          ) : <span className="text-ink-3">—</span>}
                         </td>
                         <td className="px-3 py-2 text-xs">
-                          <span className="text-gray-400 line-through">{fmt(r.previousSellingPrice)}</span>
+                          <span className="text-ink-3 line-through">{fmt(r.previousSellingPrice)}</span>
                           {' → '}
-                          <span className="font-medium text-gray-900">{fmt(r.newSellingPrice)}</span>
+                          <span className="font-medium text-ink">{fmt(r.newSellingPrice)}</span>
                         </td>
-                        <td className="px-3 py-2 text-xs text-gray-500">{r.changedByName || '—'}</td>
+                        <td className="px-3 py-2 text-xs text-ink-2">{r.changedByName || '—'}</td>
                       </tr>
                     ))}
                   </tbody>

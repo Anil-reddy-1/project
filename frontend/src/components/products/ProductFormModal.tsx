@@ -266,8 +266,8 @@ export function ProductFormModal({
             disabled={loading}
             className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
               loading
-                ? 'bg-gray-200 text-gray-500 cursor-not-allowed'
-                : 'bg-blue-500 text-white hover:bg-blue-600'
+                ? 'bg-line text-ink-2 cursor-not-allowed'
+                : 'bg-forest text-white hover:bg-forest'
             }`}
           >
             {loading ? 'Saving...' : isEditMode ? 'Update Product' : 'Create Product'}
@@ -278,14 +278,14 @@ export function ProductFormModal({
       <form onSubmit={handleSubmit} className="space-y-6">
         {/* Basic Information */}
         <div>
-          <h3 className="text-lg font-semibold text-gray-900 mb-4">
+          <h3 className="text-lg font-semibold text-ink mb-4">
             Basic Information
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {/* SKU */}
             <div>
               <Label htmlFor="sku">
-                SKU <span className="text-red-500">*</span>
+                SKU <span className="text-bad">*</span>
               </Label>
               <Input
                 id="sku"
@@ -294,17 +294,17 @@ export function ProductFormModal({
                 onChange={handleChange}
                 placeholder="e.g., PROD-001"
                 disabled={isEditMode || loading}
-                className={errors.sku ? 'border-red-500' : ''}
+                className={errors.sku ? 'border-bad' : ''}
               />
               {errors.sku && (
-                <p className="text-xs text-red-500 mt-1">{errors.sku}</p>
+                <p className="text-xs text-bad mt-1">{errors.sku}</p>
               )}
             </div>
 
             {/* Product Name */}
             <div>
               <Label htmlFor="name">
-                Product Name <span className="text-red-500">*</span>
+                Product Name <span className="text-bad">*</span>
               </Label>
               <Input
                 id="name"
@@ -313,10 +313,10 @@ export function ProductFormModal({
                 onChange={handleChange}
                 placeholder="e.g., Premium Cotton T-Shirt"
                 disabled={loading}
-                className={errors.name ? 'border-red-500' : ''}
+                className={errors.name ? 'border-bad' : ''}
               />
               {errors.name && (
-                <p className="text-xs text-red-500 mt-1">{errors.name}</p>
+                <p className="text-xs text-bad mt-1">{errors.name}</p>
               )}
             </div>
           </div>
@@ -332,7 +332,7 @@ export function ProductFormModal({
               placeholder="Product description..."
               disabled={loading}
               rows={3}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full px-3 py-2 border border-line rounded-md focus:outline-none focus:ring-2 focus:ring-forest/30"
             />
           </div>
 
@@ -362,14 +362,14 @@ export function ProductFormModal({
                 {categoryTags.map((tag) => (
                   <span
                     key={tag}
-                    className="inline-flex items-center px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm"
+                    className="inline-flex items-center px-3 py-1 bg-forest-tint text-forest-2 rounded-full text-sm"
                   >
                     {tag}
                     <button
                       type="button"
                       onClick={() => handleRemoveCategory(tag)}
                       disabled={loading}
-                      className="ml-2 hover:text-blue-600"
+                      className="ml-2 hover:text-forest"
                     >
                       <X className="w-3 h-3" />
                     </button>
@@ -382,12 +382,12 @@ export function ProductFormModal({
 
         {/* Stock & Pricing */}
         <div>
-          <h3 className="text-lg font-semibold text-gray-900 mb-1">
+          <h3 className="text-lg font-semibold text-ink mb-1">
             Stock & Pricing
           </h3>
-          <p className="text-xs text-gray-400 mb-4">
+          <p className="text-xs text-ink-3 mb-4">
             All four price fields can also be managed on the{' '}
-            <a href="/admin/pricing" className="text-blue-500 hover:underline">
+            <a href="/admin/pricing" className="text-forest hover:underline">
               Pricing &amp; Margins
             </a>{' '}
             page after the product is created.
@@ -396,7 +396,7 @@ export function ProductFormModal({
             {/* Cost Price */}
             <div>
               <Label htmlFor="costPrice">
-                Cost Price <span className="text-gray-400 font-normal text-xs">(private)</span>
+                Cost Price <span className="text-ink-3 font-normal text-xs">(private)</span>
               </Label>
               <Input
                 id="costPrice"
@@ -409,13 +409,13 @@ export function ProductFormModal({
                 placeholder="0.00"
                 disabled={loading}
               />
-              <p className="text-xs text-gray-400 mt-1">Your acquisition cost. Never shown to buyers.</p>
+              <p className="text-xs text-ink-3 mt-1">Your acquisition cost. Never shown to buyers.</p>
             </div>
 
             {/* Display Price (MRP) */}
             <div>
               <Label htmlFor="displayPrice">
-                Display Price / MRP <span className="text-gray-400 font-normal text-xs">(optional)</span>
+                Display Price / MRP <span className="text-ink-3 font-normal text-xs">(optional)</span>
               </Label>
               <Input
                 id="displayPrice"
@@ -427,18 +427,18 @@ export function ProductFormModal({
                 onChange={handleChange}
                 placeholder="0.00"
                 disabled={loading}
-                className={errors.displayPrice ? 'border-red-500' : ''}
+                className={errors.displayPrice ? 'border-bad' : ''}
               />
               {errors.displayPrice && (
-                <p className="text-xs text-red-500 mt-1">{errors.displayPrice}</p>
+                <p className="text-xs text-bad mt-1">{errors.displayPrice}</p>
               )}
-              <p className="text-xs text-gray-400 mt-1">Shown with strikethrough to communicate discount.</p>
+              <p className="text-xs text-ink-3 mt-1">Shown with strikethrough to communicate discount.</p>
             </div>
 
             {/* Selling Price */}
             <div>
               <Label htmlFor="price">
-                Selling Price <span className="text-red-500">*</span>
+                Selling Price <span className="text-bad">*</span>
               </Label>
               <Input
                 id="price"
@@ -450,10 +450,10 @@ export function ProductFormModal({
                 onChange={handleChange}
                 placeholder="0.00"
                 disabled={loading}
-                className={errors.price ? 'border-red-500' : ''}
+                className={errors.price ? 'border-bad' : ''}
               />
               {errors.price && (
-                <p className="text-xs text-red-500 mt-1">{errors.price}</p>
+                <p className="text-xs text-bad mt-1">{errors.price}</p>
               )}
               {/* Live margin indicator */}
               {formData.costPrice && formData.price && parseFloat(formData.costPrice) > 0 && parseFloat(formData.price) > 0 && (() => {
@@ -463,18 +463,18 @@ export function ProductFormModal({
                 const profit = (sell - cost).toFixed(2);
                 const isGood = parseFloat(margin) >= 20;
                 return (
-                  <p className={`text-xs mt-1 ${isGood ? 'text-green-600' : 'text-amber-600'}`}>
+                  <p className={`text-xs mt-1 ${isGood ? 'text-ok' : 'text-low'}`}>
                     ₹{profit} profit · {margin}% margin
                   </p>
                 );
               })()}
-              <p className="text-xs text-gray-400 mt-1">Actual price charged to the buyer.</p>
+              <p className="text-xs text-ink-3 mt-1">Actual price charged to the buyer.</p>
             </div>
 
             {/* Minimum Margin % */}
             <div>
               <Label htmlFor="minimumMarginPercent">
-                Min. Acceptable Margin % <span className="text-gray-400 font-normal text-xs">(optional)</span>
+                Min. Acceptable Margin % <span className="text-ink-3 font-normal text-xs">(optional)</span>
               </Label>
               <Input
                 id="minimumMarginPercent"
@@ -488,14 +488,14 @@ export function ProductFormModal({
                 placeholder="e.g. 20"
                 disabled={loading}
               />
-              <p className="text-xs text-gray-400 mt-1">Alert when margin falls below this threshold.</p>
+              <p className="text-xs text-ink-3 mt-1">Alert when margin falls below this threshold.</p>
             </div>
 
 
             {/* Current Stock */}
             <div>
               <Label htmlFor="quantity">
-                Current Stock <span className="text-red-500">*</span>
+                Current Stock <span className="text-bad">*</span>
               </Label>
               <Input
                 id="quantity"
@@ -506,10 +506,10 @@ export function ProductFormModal({
                 onChange={handleChange}
                 placeholder="0"
                 disabled={loading}
-                className={errors.quantity ? 'border-red-500' : ''}
+                className={errors.quantity ? 'border-bad' : ''}
               />
               {errors.quantity && (
-                <p className="text-xs text-red-500 mt-1">{errors.quantity}</p>
+                <p className="text-xs text-bad mt-1">{errors.quantity}</p>
               )}
             </div>
 
@@ -529,7 +529,7 @@ export function ProductFormModal({
             {/* Low Stock Alert Level */}
             <div>
               <Label htmlFor="minStock">
-                Low Stock Alert Level <span className="text-red-500">*</span>
+                Low Stock Alert Level <span className="text-bad">*</span>
               </Label>
               <Input
                 id="minStock"
@@ -540,12 +540,12 @@ export function ProductFormModal({
                 onChange={handleChange}
                 placeholder="0"
                 disabled={loading}
-                className={errors.minStock ? 'border-red-500' : ''}
+                className={errors.minStock ? 'border-bad' : ''}
               />
               {errors.minStock && (
-                <p className="text-xs text-red-500 mt-1">{errors.minStock}</p>
+                <p className="text-xs text-bad mt-1">{errors.minStock}</p>
               )}
-              <p className="text-xs text-gray-500 mt-1">
+              <p className="text-xs text-ink-2 mt-1">
                 Alert when stock falls below this level
               </p>
             </div>
@@ -568,7 +568,7 @@ export function ProductFormModal({
             {/* Min Order Quantity */}
             <div>
               <Label htmlFor="minOrderQuantity">
-                Minimum Order Quantity <span className="text-red-500">*</span>
+                Minimum Order Quantity <span className="text-bad">*</span>
               </Label>
               <Input
                 id="minOrderQuantity"
@@ -579,10 +579,10 @@ export function ProductFormModal({
                 onChange={handleChange}
                 placeholder="1"
                 disabled={loading}
-                className={errors.minOrderQuantity ? 'border-red-500' : ''}
+                className={errors.minOrderQuantity ? 'border-bad' : ''}
               />
               {errors.minOrderQuantity && (
-                <p className="text-xs text-red-500 mt-1">
+                <p className="text-xs text-bad mt-1">
                   {errors.minOrderQuantity}
                 </p>
               )}
@@ -599,7 +599,7 @@ export function ProductFormModal({
             value={formData.status}
             onChange={handleChange}
             disabled={loading}
-            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full px-3 py-2 border border-line rounded-md focus:outline-none focus:ring-2 focus:ring-forest/30"
           >
             <option value="active">Active</option>
             <option value="inactive">Inactive</option>
@@ -608,7 +608,7 @@ export function ProductFormModal({
 
         {/* Images */}
         <div>
-          <h3 className="text-lg font-semibold text-gray-900 mb-4">
+          <h3 className="text-lg font-semibold text-ink mb-4">
             Product Images
           </h3>
           <ImageUploadZone

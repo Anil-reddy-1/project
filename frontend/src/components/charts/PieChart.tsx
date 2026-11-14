@@ -22,16 +22,16 @@ export interface PieChartProps {
 }
 
 const DEFAULT_COLORS = [
-  '#3b82f6', // blue
-  '#10b981', // green
-  '#f59e0b', // amber
-  '#ef4444', // red
-  '#8b5cf6', // purple
-  '#ec4899', // pink
-  '#06b6d4', // cyan
-  '#84cc16', // lime
-  '#f97316', // orange
-  '#14b8a6', // teal
+  '#1F3D36', // blue
+  '#2F7D5B', // green
+  '#B8893B', // amber
+  '#A3382A', // red
+  '#3E6A8A', // purple
+  '#7A9A8E', // pink
+  '#6C9BB5', // cyan
+  '#8FA37E', // lime
+  '#935F10', // orange
+  '#4F8F85', // teal
 ];
 
 export const PieChart: React.FC<PieChartProps> = ({
@@ -85,7 +85,7 @@ export const PieChart: React.FC<PieChartProps> = ({
           label={showLabels ? renderCustomizedLabel : undefined}
           outerRadius={outerRadius}
           innerRadius={innerRadius}
-          fill="#8884d8"
+          fill="#5B7A72"
           dataKey={dataKey}
           nameKey={nameKey}
         >
@@ -96,7 +96,7 @@ export const PieChart: React.FC<PieChartProps> = ({
         <Tooltip
           contentStyle={{
             backgroundColor: '#ffffff',
-            border: '1px solid #e5e7eb',
+            border: '1px solid #E7E1D5',
             borderRadius: '8px',
             padding: '8px 12px',
           }}

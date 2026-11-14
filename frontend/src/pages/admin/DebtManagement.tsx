@@ -14,10 +14,16 @@ import {
 } from '../../components/ui';
 import { debtService } from '../../services';
 import type { Debt, RecordPaymentPayload, CreateDebtPayload } from '../../services/debt.service';
+import { usePageMeta } from '../../hooks/usePageMeta';
 
 type DebtTab = 'payable' | 'receivable';
 
 export function DebtManagement() {
+  usePageMeta({
+    title: 'Supplier debts',
+    description: 'Track supplier debts, payments and overdue balances.',
+    noindex: true,
+  });
   const [activeTab, setActiveTab] = useState<DebtTab>('payable');
   const [debts, setDebts] = useState<Debt[]>([]);
   const [loading, setLoading] = useState(true);
@@ -243,8 +249,8 @@ export function DebtManagement() {
       label: 'REF',
       render: (debt: Debt) => (
         <div className="text-sm">
-          <div className="font-medium text-gray-900">{debt.referenceNumber || 'N/A'}</div>
-          <div className="text-gray-500">{debt.invoiceNumber || ''}</div>
+          <div className="font-medium text-ink">{debt.referenceNumber || 'N/A'}</div>
+          <div className="text-ink-2">{debt.invoiceNumber || ''}</div>
         </div>
       ),
     },
@@ -253,8 +259,8 @@ export function DebtManagement() {
       label: isPayable ? 'PAYABLE TO' : 'RECEIVABLE FROM',
       render: (debt: Debt) => (
         <div>
-          <div className="font-medium text-gray-900">{debt.creditorName}</div>
-          <div className="text-sm text-gray-500">{debt.description || 'No description'}</div>
+          <div className="font-medium text-ink">{debt.creditorName}</div>
+          <div className="text-sm text-ink-2">{debt.description || 'No description'}</div>
         </div>
       ),
     },
@@ -262,7 +268,7 @@ export function DebtManagement() {
       key: 'original',
       label: 'ORIGINAL',
       render: (debt: Debt) => (
-        <div className="font-semibold text-gray-900">₹{debt.originalAmount.toFixed(2)}</div>
+        <div className="font-semibold text-ink">₹{debt.originalAmount.toFixed(2)}</div>
       ),
     },
     {
@@ -270,9 +276,9 @@ export function DebtManagement() {
       label: isPayable ? 'PAID' : 'RECEIVED',
       render: (debt: Debt) => (
         <div className="text-sm">
-          <div className="font-medium text-green-600">₹{debt.paidAmount.toFixed(2)}</div>
+          <div className="font-medium text-ok">₹{debt.paidAmount.toFixed(2)}</div>
           {debt.originalAmount > 0 && (
-            <div className="text-gray-500">
+            <div className="text-ink-2">
               {((debt.paidAmount / debt.originalAmount) * 100).toFixed(0)}%
             </div>
           )}
@@ -284,11 +290,11 @@ export function DebtManagement() {
       label: 'DUE/BALANCE',
       render: (debt: Debt) => (
         <div>
-          <div className={`font-semibold ${isPayable ? 'text-red-600' : 'text-blue-600'}`}>
+          <div className={`font-semibold ${isPayable ? 'text-bad' : 'text-forest'}`}>
             ₹{debt.remainingAmount.toFixed(2)}
           </div>
           {debt.status === 'overdue' && (
-            <div className="text-xs text-red-600 font-medium">OVERDUE</div>
+            <div className="text-xs text-bad font-medium">OVERDUE</div>
           )}
         </div>
       ),
@@ -297,7 +303,7 @@ export function DebtManagement() {
       key: 'dueDate',
       label: 'DUE DATE',
       render: (debt: Debt) => (
-        <div className="text-sm text-gray-700">
+        <div className="text-sm text-ink">
           {debt.dueDate ? new Date(debt.dueDate).toLocaleDateString() : 'Not set'}
         </div>
       ),
@@ -383,13 +389,13 @@ export function DebtManagement() {
 
 
         {/* Tabs */}
-        <div className="flex border-b border-gray-200">
+        <div className="flex border-b border-line">
           <button
             onClick={() => setActiveTab('payable')}
             className={`relative px-6 py-3 text-sm font-semibold transition-colors ${
               activeTab === 'payable'
-                ? 'text-red-600'
-                : 'text-gray-500 hover:text-gray-700'
+                ? 'text-bad'
+                : 'text-ink-2 hover:text-ink'
             }`}
           >
             <div className="flex items-center gap-2">
@@ -399,15 +405,15 @@ export function DebtManagement() {
               Payables (Debts)
             </div>
             {activeTab === 'payable' && (
-              <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-red-600 rounded-t" />
+              <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-bad rounded-t" />
             )}
           </button>
           <button
             onClick={() => setActiveTab('receivable')}
             className={`relative px-6 py-3 text-sm font-semibold transition-colors ${
               activeTab === 'receivable'
-                ? 'text-blue-600'
-                : 'text-gray-500 hover:text-gray-700'
+                ? 'text-forest'
+                : 'text-ink-2 hover:text-ink'
             }`}
           >
             <div className="flex items-center gap-2">
@@ -417,7 +423,7 @@ export function DebtManagement() {
               Receivables
             </div>
             {activeTab === 'receivable' && (
-              <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-blue-600 rounded-t" />
+              <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-forest rounded-t" />
             )}
           </button>
         </div>
@@ -552,22 +558,22 @@ export function DebtManagement() {
         >
           <div className="space-y-4">
             {selectedDebt && (
-              <div className="p-4 bg-gray-50 rounded-lg space-y-2">
+              <div className="p-4 bg-paper rounded-lg space-y-2">
                 <div className="flex justify-between">
-                  <span className="text-sm text-gray-600">{isPayable ? 'Creditor:' : 'Debtor:'}</span>
-                  <span className="font-medium text-gray-900">{selectedDebt.creditorName}</span>
+                  <span className="text-sm text-ink-2">{isPayable ? 'Creditor:' : 'Debtor:'}</span>
+                  <span className="font-medium text-ink">{selectedDebt.creditorName}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-sm text-gray-600">Original Amount:</span>
-                  <span className="text-sm text-gray-900">₹{selectedDebt.originalAmount.toFixed(2)}</span>
+                  <span className="text-sm text-ink-2">Original Amount:</span>
+                  <span className="text-sm text-ink">₹{selectedDebt.originalAmount.toFixed(2)}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-sm text-gray-600">{isPayable ? 'Paid So Far:' : 'Received So Far:'}</span>
-                  <span className="text-sm text-green-600">₹{selectedDebt.paidAmount.toFixed(2)}</span>
+                  <span className="text-sm text-ink-2">{isPayable ? 'Paid So Far:' : 'Received So Far:'}</span>
+                  <span className="text-sm text-ok">₹{selectedDebt.paidAmount.toFixed(2)}</span>
                 </div>
                 <div className="flex justify-between border-t pt-2">
-                  <span className="text-sm font-semibold text-gray-900">Remaining Balance:</span>
-                  <span className={`font-semibold ${isPayable ? 'text-red-600' : 'text-blue-600'}`}>
+                  <span className="text-sm font-semibold text-ink">Remaining Balance:</span>
+                  <span className={`font-semibold ${isPayable ? 'text-bad' : 'text-forest'}`}>
                     ₹{selectedDebt.remainingAmount.toFixed(2)}
                   </span>
                 </div>
@@ -575,11 +581,11 @@ export function DebtManagement() {
             )}
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                {isPayable ? 'Payment Amount' : 'Receipt Amount'} <span className="text-red-500">*</span>
+              <label className="block text-sm font-medium text-ink mb-2">
+                {isPayable ? 'Payment Amount' : 'Receipt Amount'} <span className="text-bad">*</span>
               </label>
               <div className="relative">
-                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500">₹</span>
+                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-2">₹</span>
                 <input
                   type="number"
                   step="0.01"
@@ -590,17 +596,17 @@ export function DebtManagement() {
                     setPaymentData({ ...paymentData, amount: e.target.value });
                     if (formErrors.amount) setFormErrors({ ...formErrors, amount: '' });
                   }}
-                  className={`w-full pl-8 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
-                    formErrors.amount ? 'border-red-500' : 'border-gray-300'
+                  className={`w-full pl-8 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-forest/30 focus:border-transparent ${
+                    formErrors.amount ? 'border-bad' : 'border-line'
                   }`}
                 />
               </div>
-              {formErrors.amount && <p className="mt-1 text-sm text-red-500">{formErrors.amount}</p>}
+              {formErrors.amount && <p className="mt-1 text-sm text-bad">{formErrors.amount}</p>}
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Payment Method <span className="text-red-500">*</span>
+              <label className="block text-sm font-medium text-ink mb-2">
+                Payment Method <span className="text-bad">*</span>
               </label>
               <select
                 value={paymentData.paymentMethod}
@@ -609,8 +615,8 @@ export function DebtManagement() {
                   if (formErrors.paymentMethod)
                     setFormErrors({ ...formErrors, paymentMethod: '' });
                 }}
-                className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
-                  formErrors.paymentMethod ? 'border-red-500' : 'border-gray-300'
+                className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-forest/30 focus:border-transparent ${
+                  formErrors.paymentMethod ? 'border-bad' : 'border-line'
                 }`}
               >
                 <option value="">Select payment method</option>
@@ -622,24 +628,24 @@ export function DebtManagement() {
                 <option value="other">Other</option>
               </select>
               {formErrors.paymentMethod && (
-                <p className="mt-1 text-sm text-red-500">{formErrors.paymentMethod}</p>
+                <p className="mt-1 text-sm text-bad">{formErrors.paymentMethod}</p>
               )}
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Notes (Optional)</label>
+              <label className="block text-sm font-medium text-ink mb-2">Notes (Optional)</label>
               <textarea
                 value={paymentData.notes}
                 onChange={(e) => setPaymentData({ ...paymentData, notes: e.target.value })}
                 rows={3}
                 placeholder="Add payment notes or reference..."
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="w-full px-4 py-2 border border-line rounded-lg focus:ring-2 focus:ring-forest/30 focus:border-transparent"
               />
             </div>
 
             {formErrors.submit && (
-              <div className="p-4 bg-red-50 border border-red-200 rounded-lg">
-                <p className="text-sm text-red-600">{formErrors.submit}</p>
+              <div className="p-4 bg-[#F6E1DC] border border-bad/30 rounded-lg">
+                <p className="text-sm text-bad">{formErrors.submit}</p>
               </div>
             )}
 
@@ -667,8 +673,8 @@ export function DebtManagement() {
         >
           <div className="space-y-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                {isPayable ? 'Creditor Name' : 'Debtor / Customer Name'} <span className="text-red-500">*</span>
+              <label className="block text-sm font-medium text-ink mb-2">
+                {isPayable ? 'Creditor Name' : 'Debtor / Customer Name'} <span className="text-bad">*</span>
               </label>
               <input
                 type="text"
@@ -678,57 +684,57 @@ export function DebtManagement() {
                   setCreateData({ ...createData, creditorName: e.target.value });
                   if (formErrors.creditorName) setFormErrors({ ...formErrors, creditorName: '' });
                 }}
-                className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
-                  formErrors.creditorName ? 'border-red-500' : 'border-gray-300'
+                className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-forest/30 focus:border-transparent ${
+                  formErrors.creditorName ? 'border-bad' : 'border-line'
                 }`}
                 placeholder={isPayable ? 'Supplier or creditor name' : 'Customer or debtor name'}
               />
               {formErrors.creditorName && (
-                <p className="mt-1 text-sm text-red-500">{formErrors.creditorName}</p>
+                <p className="mt-1 text-sm text-bad">{formErrors.creditorName}</p>
               )}
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Invoice Number</label>
+                <label className="block text-sm font-medium text-ink mb-2">Invoice Number</label>
                 <input
                   type="text"
                   value={createData.invoiceNumber}
                   onChange={(e) => setCreateData({ ...createData, invoiceNumber: e.target.value })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="w-full px-4 py-2 border border-line rounded-lg focus:ring-2 focus:ring-forest/30 focus:border-transparent"
                   placeholder="e.g. INV-2023"
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Reference Number</label>
+                <label className="block text-sm font-medium text-ink mb-2">Reference Number</label>
                 <input
                   type="text"
                   value={createData.referenceNumber}
                   onChange={(e) => setCreateData({ ...createData, referenceNumber: e.target.value })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="w-full px-4 py-2 border border-line rounded-lg focus:ring-2 focus:ring-forest/30 focus:border-transparent"
                   placeholder="e.g. REF-001"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Description</label>
+              <label className="block text-sm font-medium text-ink mb-2">Description</label>
               <input
                 type="text"
                 value={createData.description}
                 onChange={(e) => setCreateData({ ...createData, description: e.target.value })}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="w-full px-4 py-2 border border-line rounded-lg focus:ring-2 focus:ring-forest/30 focus:border-transparent"
                 placeholder={isPayable ? 'What is this debt for?' : 'What is this receivable for?'}
               />
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Amount <span className="text-red-500">*</span>
+                <label className="block text-sm font-medium text-ink mb-2">
+                  Amount <span className="text-bad">*</span>
                 </label>
                 <div className="relative">
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500">₹</span>
+                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-2">₹</span>
                   <input
                     type="number"
                     step="0.01"
@@ -738,21 +744,21 @@ export function DebtManagement() {
                       setCreateData({ ...createData, amount: Number(e.target.value) });
                       if (formErrors.amount) setFormErrors({ ...formErrors, amount: '' });
                     }}
-                    className={`w-full pl-8 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
-                      formErrors.amount ? 'border-red-500' : 'border-gray-300'
+                    className={`w-full pl-8 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-forest/30 focus:border-transparent ${
+                      formErrors.amount ? 'border-bad' : 'border-line'
                     }`}
                   />
                 </div>
-                {formErrors.amount && <p className="mt-1 text-sm text-red-500">{formErrors.amount}</p>}
+                {formErrors.amount && <p className="mt-1 text-sm text-bad">{formErrors.amount}</p>}
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label className="block text-sm font-medium text-ink mb-2">
                   Priority
                 </label>
                 <select
                   value={createData.priority}
                   onChange={(e) => setCreateData({ ...createData, priority: e.target.value as any })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="w-full px-4 py-2 border border-line rounded-lg focus:ring-2 focus:ring-forest/30 focus:border-transparent"
                 >
                   <option value="high">High</option>
                   <option value="medium">Medium</option>
@@ -762,8 +768,8 @@ export function DebtManagement() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Due Date <span className="text-red-500">*</span>
+              <label className="block text-sm font-medium text-ink mb-2">
+                Due Date <span className="text-bad">*</span>
               </label>
               <input
                 type="date"
@@ -772,29 +778,29 @@ export function DebtManagement() {
                   setCreateData({ ...createData, dueDate: e.target.value });
                   if (formErrors.dueDate) setFormErrors({ ...formErrors, dueDate: '' });
                 }}
-                className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
-                  formErrors.dueDate ? 'border-red-500' : 'border-gray-300'
+                className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-forest/30 focus:border-transparent ${
+                  formErrors.dueDate ? 'border-bad' : 'border-line'
                 }`}
               />
               {formErrors.dueDate && (
-                <p className="mt-1 text-sm text-red-500">{formErrors.dueDate}</p>
+                <p className="mt-1 text-sm text-bad">{formErrors.dueDate}</p>
               )}
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Notes (Optional)</label>
+              <label className="block text-sm font-medium text-ink mb-2">Notes (Optional)</label>
               <textarea
                 value={createData.notes}
                 onChange={(e) => setCreateData({ ...createData, notes: e.target.value })}
                 rows={3}
                 placeholder="Any additional notes..."
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="w-full px-4 py-2 border border-line rounded-lg focus:ring-2 focus:ring-forest/30 focus:border-transparent"
               />
             </div>
 
             {formErrors.submit && (
-              <div className="p-4 bg-red-50 border border-red-200 rounded-lg">
-                <p className="text-sm text-red-600">{formErrors.submit}</p>
+              <div className="p-4 bg-[#F6E1DC] border border-bad/30 rounded-lg">
+                <p className="text-sm text-bad">{formErrors.submit}</p>
               </div>
             )}
 

@@ -23,6 +23,7 @@ import { addressService } from '../../services/address.service';
 import { formatCoordinatesWithLabels } from '../../utils/geolocation';
 import { formatDateTime } from '../../utils/date';
 import { showSuccessToast, showErrorToast } from '../../utils/toast';
+import { usePageMeta } from '../../hooks/usePageMeta';
 
 const ORDER_STATUS_CONFIG: Record<string, { label: string; color: string; icon: any }> = {
   pending: { label: 'Pending', color: 'yellow', icon: Clock },
@@ -58,6 +59,11 @@ export function OrderDetails() {
   const navigate = useNavigate();
   
   const [order, setOrder] = useState<Order | null>(null);
+  usePageMeta({
+    title: order ? `Order #${order.orderNumber}` : 'Order details',
+    description: 'Review items, payment and delivery for this order and update its status.',
+    noindex: true,
+  });
   const [delivery, setDelivery] = useState<Delivery | null>(null);
   const [loading, setLoading] = useState(true);
   const [_loadingDelivery, setLoadingDelivery] = useState(false);
@@ -190,8 +196,8 @@ export function OrderDetails() {
               <ArrowLeft className="w-4 h-4" />
               Back to Orders
             </Button>
-            <h1 className="text-2xl font-bold text-slate-800">Order #{order.orderNumber}</h1>
-            <p className="text-sm text-slate-500 mt-0.5">
+            <h1 className="text-2xl font-bold text-ink">Order #{order.orderNumber}</h1>
+            <p className="text-sm text-ink-2 mt-0.5">
               Placed on {formatDateTime(order.createdAt)}
             </p>
           </div>
@@ -199,7 +205,7 @@ export function OrderDetails() {
             <Badge variant={statusConfig.color as any} className="mb-2">
               {statusConfig.label}
             </Badge>
-            <p className="text-sm text-slate-500">
+            <p className="text-sm text-ink-2">
               {order.customerName || order.customerEmail || 'Customer'}
             </p>
           </div>
@@ -210,26 +216,26 @@ export function OrderDetails() {
           <div className="lg:col-span-2 space-y-6">
             {/* Order Items */}
             <Card>
-              <div className="p-6 border-b border-slate-200">
+              <div className="p-6 border-b border-line">
                 <div className="flex items-center gap-3">
-                  <Package className="w-5 h-5 text-slate-600" />
-                  <h2 className="text-lg font-semibold text-slate-800">Order Items</h2>
+                  <Package className="w-5 h-5 text-ink-2" />
+                  <h2 className="text-lg font-semibold text-ink">Order Items</h2>
                 </div>
               </div>
               <div className="p-6 space-y-4">
                 {order.items.map((item) => (
-                  <div key={item.id} className="flex gap-4 pb-4 border-b border-slate-100 last:border-0 last:pb-0">
+                  <div key={item.id} className="flex gap-4 pb-4 border-b border-line last:border-0 last:pb-0">
                     <div className="flex-1 min-w-0">
-                      <h3 className="font-semibold text-slate-800">{item.productName}</h3>
-                      <p className="text-sm text-slate-500">SKU: {item.productSku}</p>
+                      <h3 className="font-semibold text-ink">{item.productName}</h3>
+                      <p className="text-sm text-ink-2">SKU: {item.productSku}</p>
                       <div className="flex items-center gap-3 mt-2">
-                        <span className="text-sm text-slate-600">Qty: {item.quantity}</span>
-                        <span className="text-sm text-slate-400">×</span>
-                        <span className="text-sm font-semibold text-slate-800">₹{item.unitPrice.toFixed(2)}</span>
+                        <span className="text-sm text-ink-2">Qty: {item.quantity}</span>
+                        <span className="text-sm text-ink-3">×</span>
+                        <span className="text-sm font-semibold text-ink">₹{item.unitPrice.toFixed(2)}</span>
                       </div>
                     </div>
                     <div className="text-right">
-                      <p className="font-semibold text-slate-800">₹{item.totalPrice.toFixed(2)}</p>
+                      <p className="font-semibold text-ink">₹{item.totalPrice.toFixed(2)}</p>
                     </div>
                   </div>
                 ))}
@@ -238,33 +244,33 @@ export function OrderDetails() {
 
             {/* Customer & Delivery Information */}
             <Card>
-              <div className="p-6 border-b border-slate-200">
+              <div className="p-6 border-b border-line">
                 <div className="flex items-center gap-3">
-                  <MapPin className="w-5 h-5 text-slate-600" />
-                  <h2 className="text-lg font-semibold text-slate-800">Delivery Address</h2>
+                  <MapPin className="w-5 h-5 text-ink-2" />
+                  <h2 className="text-lg font-semibold text-ink">Delivery Address</h2>
                 </div>
               </div>
               <div className="p-6 space-y-4">
                 {/* Basic Address Info */}
                 <div className="space-y-2">
                   <div className="flex items-center gap-2">
-                    <User className="w-4 h-4 text-slate-500" />
-                    <p className="font-semibold text-slate-800">{order.deliveryAddress.name}</p>
+                    <User className="w-4 h-4 text-ink-2" />
+                    <p className="font-semibold text-ink">{order.deliveryAddress.name}</p>
                   </div>
                   <div className="flex items-center gap-2">
-                    <Phone className="w-4 h-4 text-slate-500" />
-                    <p className="text-sm text-slate-600">{order.deliveryAddress.phone}</p>
+                    <Phone className="w-4 h-4 text-ink-2" />
+                    <p className="text-sm text-ink-2">{order.deliveryAddress.phone}</p>
                   </div>
                   <Separator className="my-3" />
-                  <p className="text-sm text-slate-600">
+                  <p className="text-sm text-ink-2">
                     {order.deliveryAddress.addressLine1}
                   </p>
                   {order.deliveryAddress.addressLine2 && (
-                    <p className="text-sm text-slate-600">
+                    <p className="text-sm text-ink-2">
                       {order.deliveryAddress.addressLine2}
                     </p>
                   )}
-                  <p className="text-sm text-slate-600">
+                  <p className="text-sm text-ink-2">
                     {order.deliveryAddress.city}, {order.deliveryAddress.state} {order.deliveryAddress.postalCode}
                   </p>
                 </div>
@@ -272,11 +278,11 @@ export function OrderDetails() {
                 {/* Shop/Location Image */}
                 {order.deliveryAddress.imageUrl && (
                   <div className="space-y-2">
-                    <div className="flex items-center gap-2 text-sm font-medium text-slate-700">
+                    <div className="flex items-center gap-2 text-sm font-medium text-ink">
                       <ImageIcon className="w-4 h-4" />
                       Shop/Location Image
                     </div>
-                    <div className="rounded-lg overflow-hidden border border-slate-200">
+                    <div className="rounded-lg overflow-hidden border border-line">
                       <img
                         src={order.deliveryAddress.imageUrl}
                         alt="Shop location"
@@ -289,12 +295,12 @@ export function OrderDetails() {
                 {/* Geolocation */}
                 {order.deliveryAddress.latitude && order.deliveryAddress.longitude && (
                   <div className="space-y-2">
-                    <div className="flex items-center gap-2 text-sm font-medium text-slate-700">
+                    <div className="flex items-center gap-2 text-sm font-medium text-ink">
                       <MapPin className="w-4 h-4" />
                       Location Coordinates
                     </div>
-                    <div className="flex items-center justify-between p-3 bg-slate-50 rounded-lg border border-slate-200">
-                      <span className="text-sm text-slate-700">
+                    <div className="flex items-center justify-between p-3 bg-paper rounded-lg border border-line">
+                      <span className="text-sm text-ink">
                         {formatCoordinatesWithLabels(
                           order.deliveryAddress.latitude,
                           order.deliveryAddress.longitude
@@ -307,7 +313,7 @@ export function OrderDetails() {
                         )}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-blue-600 hover:text-blue-700 flex items-center gap-1 text-sm font-medium"
+                        className="text-forest hover:text-forest-2 flex items-center gap-1 text-sm font-medium"
                       >
                         View on Map
                         <ExternalLink className="w-3.5 h-3.5" />
@@ -321,23 +327,23 @@ export function OrderDetails() {
             {/* Order Notes */}
             {order.notes && (
               <Card>
-                <div className="p-6 border-b border-slate-200">
+                <div className="p-6 border-b border-line">
                   <div className="flex items-center gap-3">
-                    <FileText className="w-5 h-5 text-slate-600" />
-                    <h2 className="text-lg font-semibold text-slate-800">Order Notes</h2>
+                    <FileText className="w-5 h-5 text-ink-2" />
+                    <h2 className="text-lg font-semibold text-ink">Order Notes</h2>
                   </div>
                 </div>
                 <div className="p-6">
-                  <p className="text-sm text-slate-600">{order.notes}</p>
+                  <p className="text-sm text-ink-2">{order.notes}</p>
                 </div>
               </Card>
             )}
 
             {/* Status Update Section */}
             <Card>
-              <div className="p-6 border-b border-slate-200">
+              <div className="p-6 border-b border-line">
                 <div className="flex items-center justify-between">
-                  <h2 className="text-lg font-semibold text-slate-800">Update Order Status</h2>
+                  <h2 className="text-lg font-semibold text-ink">Update Order Status</h2>
                   {!showStatusUpdate && (
                     <Button
                       variant="outline"
@@ -353,13 +359,13 @@ export function OrderDetails() {
               {showStatusUpdate && (
                 <div className="p-6 space-y-4">
                   <div>
-                    <label className="block text-sm font-semibold text-slate-800 mb-2">
+                    <label className="block text-sm font-semibold text-ink mb-2">
                       New Status
                     </label>
                     <select
                       value={newStatus}
                       onChange={(e) => setNewStatus(e.target.value)}
-                      className="w-full px-4 py-2 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                      className="w-full px-4 py-2 border border-line rounded-card focus:ring-2 focus:ring-forest/30 focus:border-forest"
                     >
                       {STATUS_OPTIONS.map((option) => (
                         <option key={option.value} value={option.value}>
@@ -369,14 +375,14 @@ export function OrderDetails() {
                     </select>
                   </div>
                   <div>
-                    <label className="block text-sm font-semibold text-slate-800 mb-2">
+                    <label className="block text-sm font-semibold text-ink mb-2">
                       Notes (Optional)
                     </label>
                     <textarea
                       value={statusNotes}
                       onChange={(e) => setStatusNotes(e.target.value)}
                       placeholder="Add notes about this status change..."
-                      className="w-full px-4 py-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 resize-none"
+                      className="w-full px-4 py-3 border border-line rounded-card focus:ring-2 focus:ring-forest/30 focus:border-forest resize-none"
                       rows={3}
                     />
                   </div>
@@ -408,17 +414,17 @@ export function OrderDetails() {
           <div className="lg:col-span-1 space-y-6">
             {/* Order Status */}
             <Card>
-              <div className="p-6 border-b border-slate-200">
-                <h2 className="text-lg font-semibold text-slate-800">Order Status</h2>
+              <div className="p-6 border-b border-line">
+                <h2 className="text-lg font-semibold text-ink">Order Status</h2>
               </div>
               <div className="p-6">
                 <div className="flex items-center gap-3 mb-4">
-                  <div className={`w-12 h-12 rounded-xl bg-${statusConfig.color}-100 flex items-center justify-center`}>
+                  <div className={`w-12 h-12 rounded-card bg-${statusConfig.color}-100 flex items-center justify-center`}>
                     <StatusIcon className={`w-6 h-6 text-${statusConfig.color}-600`} />
                   </div>
                   <div>
-                    <p className="font-semibold text-slate-800">{statusConfig.label}</p>
-                    <p className="text-xs text-slate-500">Order Status</p>
+                    <p className="font-semibold text-ink">{statusConfig.label}</p>
+                    <p className="text-xs text-ink-2">Order Status</p>
                   </div>
                 </div>
                 
@@ -426,14 +432,14 @@ export function OrderDetails() {
                 
                 <div className="space-y-3">
                   <div className="flex justify-between text-sm">
-                    <span className="text-slate-600">Payment Status</span>
+                    <span className="text-ink-2">Payment Status</span>
                     <Badge variant={paymentConfig.color as any}>
                       {paymentConfig.label}
                     </Badge>
                   </div>
                   <div className="flex justify-between text-sm">
-                    <span className="text-slate-600">Payment Method</span>
-                    <span className="font-semibold text-slate-800">{order.paymentMethod}</span>
+                    <span className="text-ink-2">Payment Method</span>
+                    <span className="font-semibold text-ink">{order.paymentMethod}</span>
                   </div>
                 </div>
               </div>
@@ -441,26 +447,26 @@ export function OrderDetails() {
 
             {/* Order Summary */}
             <Card>
-              <div className="p-6 border-b border-slate-200">
+              <div className="p-6 border-b border-line">
                 <div className="flex items-center gap-3">
-                  <CreditCard className="w-5 h-5 text-slate-600" />
-                  <h2 className="text-lg font-semibold text-slate-800">Order Summary</h2>
+                  <CreditCard className="w-5 h-5 text-ink-2" />
+                  <h2 className="text-lg font-semibold text-ink">Order Summary</h2>
                 </div>
               </div>
               <div className="p-6 space-y-4">
                 <div className="space-y-3">
                   <div className="flex justify-between text-sm">
-                    <span className="text-slate-600">Subtotal ({order.items.length} items)</span>
-                    <span className="font-semibold text-slate-800">₹{subtotal.toFixed(2)}</span>
+                    <span className="text-ink-2">Subtotal ({order.items.length} items)</span>
+                    <span className="font-semibold text-ink">₹{subtotal.toFixed(2)}</span>
                   </div>
                   <div className="flex justify-between text-sm">
-                    <span className="text-slate-600">Delivery Charges</span>
-                    <span className="font-semibold text-green-600">FREE</span>
+                    <span className="text-ink-2">Delivery Charges</span>
+                    <span className="font-semibold text-ok">FREE</span>
                   </div>
                   <Separator />
                   <div className="flex justify-between">
-                    <span className="font-semibold text-slate-800">Total Amount</span>
-                    <span className="text-xl font-bold text-slate-900">₹{order.totalAmount.toFixed(2)}</span>
+                    <span className="font-semibold text-ink">Total Amount</span>
+                    <span className="text-xl font-bold text-ink">₹{order.totalAmount.toFixed(2)}</span>
                   </div>
                 </div>
               </div>
@@ -468,58 +474,58 @@ export function OrderDetails() {
 
             {/* Order Timeline */}
             <Card>
-              <div className="p-6 border-b border-slate-200">
+              <div className="p-6 border-b border-line">
                 <div className="flex items-center gap-3">
-                  <Clock className="w-5 h-5 text-slate-600" />
-                  <h2 className="text-lg font-semibold text-slate-800">Timeline</h2>
+                  <Clock className="w-5 h-5 text-ink-2" />
+                  <h2 className="text-lg font-semibold text-ink">Timeline</h2>
                 </div>
               </div>
               <div className="p-6">
                 <div className="space-y-4">
                   <div className="flex gap-3">
-                    <div className="w-2 h-2 rounded-full bg-blue-600 mt-2"></div>
+                    <div className="w-2 h-2 rounded-full bg-forest mt-2"></div>
                     <div>
-                      <p className="text-sm font-semibold text-slate-800">Order Placed</p>
-                      <p className="text-xs text-slate-500">{formatDateTime(order.createdAt)}</p>
+                      <p className="text-sm font-semibold text-ink">Order Placed</p>
+                      <p className="text-xs text-ink-2">{formatDateTime(order.createdAt)}</p>
                     </div>
                   </div>
                   
                   {order.orderStatus !== 'pending' && (
                     <div className="flex gap-3">
-                      <div className="w-2 h-2 rounded-full bg-green-600 mt-2"></div>
+                      <div className="w-2 h-2 rounded-full bg-ok mt-2"></div>
                       <div>
-                        <p className="text-sm font-semibold text-slate-800">Order Confirmed</p>
-                        <p className="text-xs text-slate-500">{formatDateTime(order.updatedAt)}</p>
+                        <p className="text-sm font-semibold text-ink">Order Confirmed</p>
+                        <p className="text-xs text-ink-2">{formatDateTime(order.updatedAt)}</p>
                       </div>
                     </div>
                   )}
                   
                   {(order.orderStatus === 'assigned' || order.orderStatus === 'delivered' || order.orderStatus === 'completed') && (
                     <div className="flex gap-3">
-                      <div className="w-2 h-2 rounded-full bg-purple-600 mt-2"></div>
+                      <div className="w-2 h-2 rounded-full bg-info mt-2"></div>
                       <div>
-                        <p className="text-sm font-semibold text-slate-800">Delivery Assigned</p>
-                        <p className="text-xs text-slate-500">Assigned to delivery partner</p>
+                        <p className="text-sm font-semibold text-ink">Delivery Assigned</p>
+                        <p className="text-xs text-ink-2">Assigned to delivery partner</p>
                       </div>
                     </div>
                   )}
                   
                   {(order.orderStatus === 'delivered' || order.orderStatus === 'completed') && (
                     <div className="flex gap-3">
-                      <div className="w-2 h-2 rounded-full bg-green-600 mt-2"></div>
+                      <div className="w-2 h-2 rounded-full bg-ok mt-2"></div>
                       <div>
-                        <p className="text-sm font-semibold text-slate-800">Delivered</p>
-                        <p className="text-xs text-slate-500">Order delivered successfully</p>
+                        <p className="text-sm font-semibold text-ink">Delivered</p>
+                        <p className="text-xs text-ink-2">Order delivered successfully</p>
                       </div>
                     </div>
                   )}
                   
                   {order.orderStatus === 'cancelled' && (
                     <div className="flex gap-3">
-                      <div className="w-2 h-2 rounded-full bg-red-600 mt-2"></div>
+                      <div className="w-2 h-2 rounded-full bg-bad mt-2"></div>
                       <div>
-                        <p className="text-sm font-semibold text-slate-800">Cancelled</p>
-                        <p className="text-xs text-slate-500">Order was cancelled</p>
+                        <p className="text-sm font-semibold text-ink">Cancelled</p>
+                        <p className="text-xs text-ink-2">Order was cancelled</p>
                       </div>
                     </div>
                   )}
@@ -529,13 +535,13 @@ export function OrderDetails() {
 
             {/* Delivery Assignment */}
             {['pending', 'confirmed'].includes(order.orderStatus) && !delivery?.deliveryPartnerId && (
-              <Card className="border-2 border-blue-200 bg-blue-50">
+              <Card className="border-2 border-forest/30 bg-forest-tint">
                 <div className="p-6">
                   <div className="flex items-center gap-3 mb-3">
-                    <Truck className="w-5 h-5 text-blue-600" />
-                    <h3 className="font-semibold text-blue-900">Ready for Delivery Assignment</h3>
+                    <Truck className="w-5 h-5 text-forest" />
+                    <h3 className="font-semibold text-forest-2">Ready for Delivery Assignment</h3>
                   </div>
-                  <p className="text-sm text-blue-700 mb-4">
+                  <p className="text-sm text-forest-2 mb-4">
                     This order is confirmed and ready to be assigned to a delivery partner.
                   </p>
                   <Button
@@ -551,37 +557,37 @@ export function OrderDetails() {
             {/* Assigned Delivery Info */}
             {delivery?.deliveryPartnerId && (
               <Card>
-                <div className="p-6 border-b border-slate-200">
+                <div className="p-6 border-b border-line">
                   <div className="flex items-center gap-3">
-                    <Truck className="w-5 h-5 text-slate-600" />
-                    <h2 className="text-lg font-semibold text-slate-800">Delivery Information</h2>
+                    <Truck className="w-5 h-5 text-ink-2" />
+                    <h2 className="text-lg font-semibold text-ink">Delivery Information</h2>
                   </div>
                 </div>
                 <div className="p-6 space-y-3">
                   <div>
-                    <p className="text-sm text-slate-500">Delivery Partner</p>
-                    <p className="font-semibold text-slate-800">{delivery.partnerName || 'Assigned'}</p>
+                    <p className="text-sm text-ink-2">Delivery Partner</p>
+                    <p className="font-semibold text-ink">{delivery.partnerName || 'Assigned'}</p>
                     {delivery.partnerPhone && (
-                      <p className="text-sm text-slate-600">{delivery.partnerPhone}</p>
+                      <p className="text-sm text-ink-2">{delivery.partnerPhone}</p>
                     )}
                   </div>
                   <Separator />
                   <div>
-                    <p className="text-sm text-slate-500">Delivery Status</p>
+                    <p className="text-sm text-ink-2">Delivery Status</p>
                     <Badge variant={delivery.status === 'delivered' ? 'success' : 'default'} className="mt-1">
                       {delivery.status.replace('_', ' ').toUpperCase()}
                     </Badge>
                   </div>
                   {delivery.assignedAt && (
                     <div>
-                      <p className="text-sm text-slate-500">Assigned At</p>
-                      <p className="text-sm font-semibold text-slate-800">{formatDateTime(delivery.assignedAt)}</p>
+                      <p className="text-sm text-ink-2">Assigned At</p>
+                      <p className="text-sm font-semibold text-ink">{formatDateTime(delivery.assignedAt)}</p>
                     </div>
                   )}
                   {delivery.deliveredAt && (
                     <div>
-                      <p className="text-sm text-slate-500">Delivered At</p>
-                      <p className="text-sm font-semibold text-slate-800">{formatDateTime(delivery.deliveredAt)}</p>
+                      <p className="text-sm text-ink-2">Delivered At</p>
+                      <p className="text-sm font-semibold text-ink">{formatDateTime(delivery.deliveredAt)}</p>
                     </div>
                   )}
                 </div>
