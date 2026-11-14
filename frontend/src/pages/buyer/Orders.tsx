@@ -263,7 +263,7 @@ export function Orders() {
                   variants={listItemVariants}
                 >
                   <div
-                    className="shop-card group cursor-pointer transition-[border-color,box-shadow] duration-300 hover:border-line hover:shadow-[0_6px_20px_rgba(20,33,61,0.06)]"
+                    className="shop-card group cursor-pointer transition-[border-color,box-shadow] duration-300 hover:border-line hover:shadow-[0_6px_20px_rgba(27,42,38,0.06)]"
                     onClick={() => handleOrderClick(order.id)}
                   >
                     {/* Header */}
