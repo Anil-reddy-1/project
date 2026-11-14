@@ -11,3 +11,4 @@ export * from './useWishlist';
 
 // Geolocation hooks
 export * from './useGeolocation';
+export { usePageMeta } from './usePageMeta';
