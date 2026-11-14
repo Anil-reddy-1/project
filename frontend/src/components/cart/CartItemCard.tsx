@@ -265,7 +265,7 @@ export function CartItemCard({
                     onChange={handleQuantityInput}
                     disabled={anyActionPending}
                     aria-label={`Quantity for ${product.name}`}
-                    className="w-12 h-full bg-transparent text-center text-sm font-semibold text-ink tabular-nums focus:outline-none focus:bg-paper disabled:opacity-40 disabled:cursor-not-allowed"
+                    className="w-12 h-full bg-transparent text-center text-sm font-semibold text-ink tabular-nums focus:outline-none focus-visible:ring-2 focus-visible:ring-forest/40 focus:bg-paper disabled:opacity-40 disabled:cursor-not-allowed"
                   />
 
                   <motion.button

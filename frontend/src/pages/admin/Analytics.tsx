@@ -566,7 +566,7 @@ export function Analytics() {
                           >
                             {alert.stock} units
                           </p>
-                          <p className="text-[10px] font-semibold text-ink-2 uppercase">
+                          <p className="text-[11px] font-semibold text-ink-2 uppercase">
                             {alert.status === 'out' ? 'Out of Stock' : alert.status}
                           </p>
                         </div>

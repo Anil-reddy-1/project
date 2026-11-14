@@ -71,6 +71,7 @@ export function AssignDeliveryModal({
               </div>
             </div>
             <button
+              aria-label="Close dialog"
               onClick={onClose}
               className="w-8 h-8 rounded-lg hover:bg-sunk flex items-center justify-center transition-colors"
               disabled={assigning}

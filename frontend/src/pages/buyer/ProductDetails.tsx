@@ -345,7 +345,7 @@ export function ProductDetails() {
                         max={product.quantity}
                         value={quantity}
                         onChange={(e) => handleQuantityChange(parseInt(e.target.value) || 1)}
-                        className="w-16 h-full text-center bg-transparent text-ink font-semibold tabular-nums border-x border-line focus:outline-none focus:bg-paper"
+                        className="w-16 h-full text-center bg-transparent text-ink font-semibold tabular-nums border-x border-line focus:outline-none focus-visible:ring-2 focus-visible:ring-forest/40 focus:bg-paper"
                       />
                       <button
                         type="button"

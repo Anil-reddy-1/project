@@ -733,7 +733,7 @@ export function PricingManagement() {
                 { label: 'Markup', value: pct(computed.markup) },
               ].map(m => (
                 <div key={m.label} className="bg-paper border border-line rounded-lg p-2.5 text-center">
-                  <p className="text-[10px] text-ink-3 uppercase tracking-wide">{m.label}</p>
+                  <p className="text-[11px] text-ink-3 uppercase tracking-wide">{m.label}</p>
                   <p className="text-sm font-semibold text-ink mt-0.5">{m.value}</p>
                 </div>
               ))}

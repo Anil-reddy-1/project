@@ -219,7 +219,7 @@ export function ProductFilters({ filters, onChange }: ProductFiltersProps) {
               </span>
             ))}
             {(priceMin || priceMax) && (
-              <span className="inline-flex items-center px-2 py-1 bg-purple-50 text-purple-700 text-xs rounded-full">
+              <span className="inline-flex items-center px-2 py-1 bg-[#E3ECF3] text-info text-xs rounded-full">
                 Price: {priceMin || '0'} - {priceMax || '∞'}
               </span>
             )}

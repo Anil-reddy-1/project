@@ -251,7 +251,7 @@ export function Dashboard() {
                 }`}
               >
                 <div className="flex items-center justify-between mb-2">
-                  <span className="text-[10px] uppercase font-semibold tracking-wider text-ink-3 line-clamp-1">
+                  <span className="text-[11px] uppercase font-semibold tracking-wider text-ink-3 line-clamp-1">
                     {metric.label}
                   </span>
                   <div className={`w-6 h-6 rounded-lg ${metric.iconBg} flex items-center justify-center`}>
@@ -271,7 +271,7 @@ export function Dashboard() {
                 </div>
                 <p className="text-[11px] text-ink-3">{metric.sub}</p>
                 {metric.badge && (
-                  <span className={`mt-2 inline-block px-1.5 py-0.5 text-[10px] font-semibold rounded-full border ${metric.badgeColor}`}>
+                  <span className={`mt-2 inline-block px-1.5 py-0.5 text-[11px] font-semibold rounded-full border ${metric.badgeColor}`}>
                     {metric.badge}
                   </span>
                 )}
@@ -306,7 +306,7 @@ export function Dashboard() {
             <div className="overflow-x-auto">
             <div className="hidden md:grid grid-cols-[2fr_1fr_1.2fr_1fr_auto_auto] gap-3 px-5 py-3 bg-paper border-b border-line">
               {['Product & SKU', 'Category', 'Qty / Trigger', 'Location', 'Status', ''].map((h, i) => (
-                <div key={i} className="text-[10.5px] font-semibold text-ink-3 uppercase tracking-wider">
+                <div key={i} className="text-[11px] font-semibold text-ink-3 uppercase tracking-wider">
                   {h}
                 </div>
               ))}
@@ -453,11 +453,11 @@ export function Dashboard() {
               </div>
               <div className="grid grid-cols-2 gap-3 pt-3 border-t border-line">
                 <div className="bg-paper rounded-card p-3">
-                  <p className="text-[10px] text-ink-3 font-semibold uppercase tracking-wide mb-1">Float In</p>
+                  <p className="text-[11px] text-ink-3 font-semibold uppercase tracking-wide mb-1">Float In</p>
                   <p className="font-mono font-bold text-ink text-sm">₹5,000</p>
                 </div>
                 <div className="bg-forest-tint rounded-card p-3">
-                  <p className="text-[10px] text-forest font-semibold uppercase tracking-wide mb-1">Current Total</p>
+                  <p className="text-[11px] text-forest font-semibold uppercase tracking-wide mb-1">Current Total</p>
                   <p className="font-mono font-bold text-forest-2 text-sm">₹42,650</p>
                 </div>
               </div>
