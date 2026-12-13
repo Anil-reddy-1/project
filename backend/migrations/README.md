@@ -26,6 +26,16 @@ This directory contains SQL migration files for database schema changes.
   - Optimized indexes for cart queries
   - Cascade deletes for data integrity
 
+### 008_bundle_pricing.sql
+- **Date**: 2026-12-13
+- **Purpose**: Wholesale (bundle) pricing: one admin-defined bundle per product
+- **Changes**:
+  - `products`: `bundle_size`, `bundle_price`, `bundle_display_price` (size and price both set or both null; size >= 2)
+  - `price_history`: previous/new bundle price and size
+  - `cart_items` / `order_items`: `purchase_type` (`unit` | `bundle`); `order_items.bundle_size` snapshot
+  - `cart_items` uniqueness is now `(user_id, product_id, purchase_type)`
+- **Idempotent**: yes
+
 ### 007_wishlists.sql
 - **Purpose**: Create the wishlist table for databases initialized before
   wishlist support was added

@@ -14,7 +14,7 @@ async function addToCart(userId, productId, quantity) {
     const query = `
       INSERT INTO cart_items (user_id, product_id, quantity)
       VALUES ($1, $2, $3)
-      ON CONFLICT (user_id, product_id) 
+      ON CONFLICT (user_id, product_id, purchase_type) 
       DO UPDATE SET 
         quantity = cart_items.quantity + EXCLUDED.quantity,
         updated_at = CURRENT_TIMESTAMP
@@ -390,7 +390,7 @@ async function moveToCart(userId, productId) {
     const cartQuery = `
       INSERT INTO cart_items (user_id, product_id, quantity)
       VALUES ($1, $2, $3)
-      ON CONFLICT (user_id, product_id) 
+      ON CONFLICT (user_id, product_id, purchase_type) 
       DO UPDATE SET 
         quantity = cart_items.quantity + EXCLUDED.quantity,
         updated_at = CURRENT_TIMESTAMP
