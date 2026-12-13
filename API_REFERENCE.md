@@ -475,6 +475,56 @@ Get price change history.
 }
 ```
 
+### Wholesale bundle pricing
+
+Each product has **retail pricing** (`sellingPrice`, per unit) and optionally **one wholesale bundle**
+(`bundleSize` units sold together at `bundlePrice`). Both are admin-managed; buyers can buy single units or
+bundles of the same product. All prices are computed server-side; clients never send a price.
+
+**Bundle fields** on `PUT /pricing/:id` and on product create/update (`POST /products`, `PUT /products/:id`):
+
+| Field | Type | Notes |
+|-------|------|-------|
+| `bundleSize` | integer >= 2 | Units per bundle. Send with `bundlePrice`. |
+| `bundlePrice` | number > 0 | Price of one bundle. |
+| `bundleDisplayPrice` | number > 0, optional | Bundle MRP shown struck through. Defaults to `displayPrice x bundleSize`. |
+
+Send `null` (or `''` on multipart product forms) for `bundleSize` and `bundlePrice` to remove the bundle.
+Setting only one of size/price, or a size below 2, returns `400`. Every change is recorded in price history
+(`previousBundlePrice`, `newBundlePrice`, `previousBundleSize`, `newBundleSize`).
+
+**`bundle` object** returned on products, cart items and pricing rows (`null` when the product has no bundle):
+
+```json
+{
+  "size": 3,
+  "price": 1768,
+  "displayPrice": 1950,
+  "perUnitPrice": 589.33,
+  "discountPercent": 9.33,
+  "savingsVsRetail": 74
+}
+```
+
+Admin pricing responses additionally include `marginPercent` and `belowMarginFloor`, plus raw
+`bundleSize`, `bundlePrice`, `bundleDisplayPrice`, `bundleMarginPercent`; `GET /pricing/stats` adds
+`lowMarginBundleCount`. Cost and margin are never included in buyer responses.
+
+**Cart and orders**
+
+- `POST /cart`, `PUT /cart/:productId` accept `purchaseType`: `"unit"` (default) or `"bundle"`.
+  For a bundle line `quantity` is the number of bundles. A product without a bundle rejects `"bundle"` with `400`.
+- `DELETE /cart/:productId?purchaseType=bundle` removes the bundle line (the unit line is the default).
+- The same product can be in the cart as a unit line and as a bundle line. Cart items include
+  `purchaseType`, `unitsRequired` (`quantity x bundleSize` for bundles), `linePrice`, and `bundleUnavailable`
+  (true if the admin removed the bundle after it was added; such a line blocks checkout until removed).
+- Save for later / move to wishlist apply to unit lines only; bundle lines return `400`.
+- `min_order_quantity` applies to unit lines only.
+- Order items carry `purchaseType` and `bundleSize`; `unitPrice` is the bundle price at order time (a snapshot,
+  so later bundle changes never alter placed orders). Stock is deducted in **units**
+  (`quantity x bundleSize`, summed per product across unit and bundle lines) and restored the same way on cancel.
+  Delivery and supervisor views show the units to pick.
+
 ---
 
 ## 7. Order Management
