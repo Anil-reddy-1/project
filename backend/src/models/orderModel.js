@@ -48,6 +48,9 @@ function mapOrderItemRow(row) {
     productName: row.product_name,
     productSku: row.product_sku,
     quantity: parseInt(row.quantity, 10),
+    // For bundle lines quantity = number of bundles and unitPrice = bundle price at purchase time
+    purchaseType: row.purchase_type || 'unit',
+    bundleSize: row.bundle_size !== null && row.bundle_size !== undefined ? parseInt(row.bundle_size, 10) : null,
     unitPrice: parseFloat(row.unit_price),
     totalPrice: parseFloat(row.total_price),
     createdAt: row.created_at
@@ -97,9 +100,9 @@ async function createOrder(orderData, orderItems, client = null) {
       const itemQuery = `
         INSERT INTO order_items (
           order_id, product_id, product_name, product_sku,
-          quantity, unit_price, total_price
+          quantity, unit_price, total_price, purchase_type, bundle_size
         )
-        VALUES ($1, $2, $3, $4, $5, $6, $7)
+        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
         RETURNING *;
       `;
       
@@ -110,7 +113,9 @@ async function createOrder(orderData, orderItems, client = null) {
         item.productSku,
         item.quantity,
         item.unitPrice,
-        item.totalPrice
+        item.totalPrice,
+        item.purchaseType || 'unit',
+        item.purchaseType === 'bundle' ? item.bundleSize : null
       ];
       
       const itemResult = await dbClient.query(itemQuery, itemValues);
