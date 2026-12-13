@@ -1,4 +1,5 @@
 import { api } from './api.service';
+import type { ProductBundle } from '../types/product.types';
 
 /**
  * Pricing Service
@@ -22,6 +23,13 @@ export interface PriceData {
   displayPrice?: number | null;
   sellingPrice?: number | null;
   minimumMarginPercent?: number | null;
+  // Wholesale bundle (raw admin-entered values, for editing)
+  bundleSize?: number | null;
+  bundlePrice?: number | null;
+  bundleDisplayPrice?: number | null;
+  bundleMarginPercent?: number | null;
+  /** Derived bundle view incl. margin; null when the product has no bundle */
+  bundle?: ProductBundle | null;
   // Computed metrics (read-only)
   discountAmount?: number | null;
   discountPercent?: number | null;
@@ -42,6 +50,7 @@ export interface PricingStats {
   avgMargin: number;
   productsOnOffer: number;
   lowMarginProducts: number;
+  lowMarginBundleCount?: number;
 }
 
 export interface UpdatePricePayload {
@@ -49,6 +58,10 @@ export interface UpdatePricePayload {
   displayPrice?: number;
   sellingPrice?: number;
   minimumMarginPercent?: number;
+  /** Send size and price together. null for both clears the bundle. */
+  bundleSize?: number | null;
+  bundlePrice?: number | null;
+  bundleDisplayPrice?: number | null;
   reason?: string;
 }
 
