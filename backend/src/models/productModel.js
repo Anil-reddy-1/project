@@ -1,30 +1,10 @@
 const pool = require('../config/db');
-const { computeBundleMetrics, resolveBundleUpdate } = require('../utils/bundlePricing');
+const { computeBundleMetrics, resolveBundleUpdate, toBundleView } = require('../utils/bundlePricing');
 
 /**
  * Product Data Access Layer
  * Comprehensive product management with images, filtering, and statistics
  */
-
-/**
- * Public view of bundle metrics. Margin fields are admin-only (includeCost).
- */
-function toBundleView(metrics, includeCost) {
-  if (!metrics) return null;
-  const view = {
-    size: metrics.size,
-    price: metrics.price,
-    displayPrice: metrics.displayPrice,
-    perUnitPrice: metrics.perUnitPrice,
-    discountPercent: metrics.discountPercent,
-    savingsVsRetail: metrics.savingsVsRetail,
-  };
-  if (includeCost) {
-    view.marginPercent = metrics.marginPercent;
-    view.belowMarginFloor = metrics.belowMarginFloor;
-  }
-  return view;
-}
 
 /**
  * Record a price_history row for a bundle change (no-op when nothing changed).

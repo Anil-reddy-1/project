@@ -3,6 +3,7 @@ const {
   computeBundleMetrics,
   bundleUnits,
   resolveBundleUpdate,
+  toBundleView,
 } = require('../../src/utils/bundlePricing');
 const { ValidationError } = require('../../src/utils/error');
 
@@ -131,5 +132,28 @@ describe('resolveBundleUpdate', () => {
 
   test('rejects size 1 even when merged with existing values', () => {
     expect(() => resolveBundleUpdate(current, { bundleSize: 1 })).toThrow(ValidationError);
+  });
+});
+
+describe('toBundleView', () => {
+  const metrics = computeBundleMetrics({
+    bundleSize: 3, bundlePrice: 1768, sellingPrice: 614, displayPrice: 938, costPrice: 400, minimumMarginPercent: 40,
+  });
+
+  test('buyer view has no margin fields', () => {
+    const v = toBundleView(metrics, false);
+    expect(v).toEqual({
+      size: 3, price: 1768, displayPrice: 2814, perUnitPrice: 589.33, discountPercent: 37.17, savingsVsRetail: 74,
+    });
+  });
+
+  test('admin view adds margin fields', () => {
+    const v = toBundleView(metrics, true);
+    expect(v.marginPercent).toBeCloseTo(32.13, 2);
+    expect(v.belowMarginFloor).toBe(true);
+  });
+
+  test('null metrics give null', () => {
+    expect(toBundleView(null, true)).toBeNull();
   });
 });

@@ -1,4 +1,5 @@
 const pool = require('../config/db');
+const { computeBundleMetrics, toBundleView, bundleUnits } = require('../utils/bundlePricing');
 
 /**
  * Cart Data Access Layer
@@ -9,11 +10,11 @@ const pool = require('../config/db');
  * Add item to user's cart
  * If item already exists, update quantity
  */
-async function addToCart(userId, productId, quantity) {
+async function addToCart(userId, productId, quantity, purchaseType = 'unit') {
   try {
     const query = `
-      INSERT INTO cart_items (user_id, product_id, quantity)
-      VALUES ($1, $2, $3)
+      INSERT INTO cart_items (user_id, product_id, quantity, purchase_type)
+      VALUES ($1, $2, $3, $4)
       ON CONFLICT (user_id, product_id, purchase_type) 
       DO UPDATE SET 
         quantity = cart_items.quantity + EXCLUDED.quantity,
@@ -21,12 +22,13 @@ async function addToCart(userId, productId, quantity) {
       RETURNING *;
     `;
     
-    const result = await pool.query(query, [userId, productId, quantity]);
+    const result = await pool.query(query, [userId, productId, quantity, purchaseType]);
     
     return {
       id: result.rows[0].id,
       userId: result.rows[0].user_id,
       productId: result.rows[0].product_id,
+      purchaseType: result.rows[0].purchase_type,
       quantity: parseInt(result.rows[0].quantity, 10),
       createdAt: result.rows[0].created_at,
       updatedAt: result.rows[0].updated_at
@@ -44,6 +46,7 @@ async function getUserCart(userId) {
     SELECT 
       c.id as cart_item_id,
       c.quantity as cart_quantity,
+      c.purchase_type,
       c.created_at as added_at,
       c.updated_at as updated_at,
       p.id,
@@ -59,17 +62,10 @@ async function getUserCart(userId) {
       p.display_price,
       p.status,
       p.primary_image_url,
-      CASE
-        WHEN p.quantity = 0 THEN 'out'
-        WHEN p.quantity < c.quantity THEN 'insufficient'
-        WHEN p.max_stock IS NOT NULL AND p.quantity < (p.max_stock * 0.1) THEN 'low'
-        ELSE 'healthy'
-      END as stock_status,
-      CASE
-        WHEN p.quantity = 0 THEN true
-        WHEN p.quantity < c.quantity THEN true
-        ELSE false
-      END as has_stock_issue,
+      p.max_stock,
+      p.bundle_size,
+      p.bundle_price,
+      p.bundle_display_price,
       COALESCE(
         json_agg(
           json_build_object(
@@ -85,22 +81,64 @@ async function getUserCart(userId) {
     INNER JOIN products p ON c.product_id = p.id
     LEFT JOIN product_images pi ON p.id = pi.product_id
     WHERE c.user_id = $1 AND p.status = 'active'
-    GROUP BY c.id, c.quantity, c.created_at, c.updated_at, p.id
+    GROUP BY c.id, c.quantity, c.purchase_type, c.created_at, c.updated_at, p.id
     ORDER BY c.created_at DESC;
   `;
   
   const result = await pool.query(query, [userId]);
+
+  // Stock is counted in units and summed per product across unit and bundle lines.
+  // A bundle line whose product no longer has a bundle is unavailable and needs 0 units.
+  const lineUnits = (row) => {
+    const qty = parseInt(row.cart_quantity, 10);
+    if (row.purchase_type !== 'bundle') return qty;
+    return row.bundle_size ? bundleUnits(qty, row.bundle_size) : 0;
+  };
+  const unitsByProduct = new Map();
+  result.rows.forEach((row) => {
+    unitsByProduct.set(row.id, (unitsByProduct.get(row.id) || 0) + lineUnits(row));
+  });
   
   return result.rows.map(row => {
+    const purchaseType = row.purchase_type === 'bundle' ? 'bundle' : 'unit';
+    const unitsRequired = lineUnits(row);
+    const available = parseInt(row.available_quantity, 10);
+    const totalUnits = unitsByProduct.get(row.id);
+    const bundleUnavailable = purchaseType === 'bundle' && !row.bundle_size;
+
+    let stockStatus;
+    if (available === 0) stockStatus = 'out';
+    else if (totalUnits > available) stockStatus = 'insufficient';
+    else if (row.max_stock !== null && available < parseFloat(row.max_stock) * 0.1) stockStatus = 'low';
+    else stockStatus = 'healthy';
+    const hasStockIssue = available === 0 || totalUnits > available || bundleUnavailable;
+
     const sellingPrice = row.selling_price ? parseFloat(row.selling_price) : parseFloat(row.price || 0);
     const displayPrice = row.display_price ? parseFloat(row.display_price) : null;
     const discountPercent = displayPrice !== null && displayPrice > 0 && sellingPrice > 0
       ? parseFloat(((displayPrice - sellingPrice) / displayPrice * 100).toFixed(2))
       : null;
 
+    const bundle = toBundleView(
+      computeBundleMetrics({
+        bundleSize: row.bundle_size,
+        bundlePrice: row.bundle_price,
+        bundleDisplayPrice: row.bundle_display_price,
+        sellingPrice,
+        displayPrice,
+      }),
+      false
+    );
+    // Price of ONE cart quantity: the selling price for units, the bundle price for bundles
+    const linePrice = purchaseType === 'bundle' ? (bundle ? bundle.price : 0) : sellingPrice;
+
     return {
       cartItemId: row.cart_item_id,
       quantity: parseInt(row.cart_quantity, 10),
+      purchaseType,
+      unitsRequired,
+      linePrice,
+      bundleUnavailable,
       addedAt: row.added_at,
       updatedAt: row.updated_at,
       product: {
@@ -119,8 +157,9 @@ async function getUserCart(userId) {
         discountPercent: discountPercent !== null && discountPercent > 0 ? discountPercent : null,
         status: row.status,
         primaryImageUrl: row.primary_image_url,
-        stockStatus: row.stock_status,
-        hasStockIssue: row.has_stock_issue,
+        stockStatus,
+        hasStockIssue,
+        bundle,
         images: row.images
       }
     };
@@ -132,20 +171,20 @@ async function getUserCart(userId) {
  * Update cart item quantity
  * Set quantity to specific value (not increment)
  */
-async function updateCartItem(userId, productId, quantity) {
+async function updateCartItem(userId, productId, quantity, purchaseType = 'unit') {
   // Ensure quantity is positive
   if (quantity <= 0) {
-    return await removeFromCart(userId, productId);
+    return await removeFromCart(userId, productId, purchaseType);
   }
 
   const query = `
     UPDATE cart_items
     SET quantity = $3, updated_at = CURRENT_TIMESTAMP
-    WHERE user_id = $1 AND product_id = $2
+    WHERE user_id = $1 AND product_id = $2 AND purchase_type = $4
     RETURNING *;
   `;
   
-  const result = await pool.query(query, [userId, productId, quantity]);
+  const result = await pool.query(query, [userId, productId, quantity, purchaseType]);
   
   if (result.rows.length === 0) {
     return { notFound: true, message: 'Item not in cart' };
@@ -163,14 +202,14 @@ async function updateCartItem(userId, productId, quantity) {
 /**
  * Remove item from cart
  */
-async function removeFromCart(userId, productId) {
+async function removeFromCart(userId, productId, purchaseType = 'unit') {
   const query = `
     DELETE FROM cart_items
-    WHERE user_id = $1 AND product_id = $2
+    WHERE user_id = $1 AND product_id = $2 AND purchase_type = $3
     RETURNING *;
   `;
   
-  const result = await pool.query(query, [userId, productId]);
+  const result = await pool.query(query, [userId, productId, purchaseType]);
   
   if (result.rows.length === 0) {
     return { notFound: true, message: 'Item not in cart' };
@@ -211,14 +250,14 @@ async function getCartCount(userId) {
 /**
  * Check if product is in user's cart
  */
-async function isInCart(userId, productId) {
+async function isInCart(userId, productId, purchaseType = 'unit') {
   const query = `
     SELECT quantity
     FROM cart_items
-    WHERE user_id = $1 AND product_id = $2;
+    WHERE user_id = $1 AND product_id = $2 AND purchase_type = $3;
   `;
   
-  const result = await pool.query(query, [userId, productId]);
+  const result = await pool.query(query, [userId, productId, purchaseType]);
   
   if (result.rows.length === 0) {
     return { inCart: false, quantity: 0 };
@@ -243,7 +282,7 @@ async function moveToSavedForLater(userId, productId) {
     // Get current cart item
     const getQuery = `
       SELECT quantity FROM cart_items
-      WHERE user_id = $1 AND product_id = $2;
+      WHERE user_id = $1 AND product_id = $2 AND purchase_type = 'unit';
     `;
     const getResult = await client.query(getQuery, [userId, productId]);
     
@@ -254,9 +293,9 @@ async function moveToSavedForLater(userId, productId) {
     
     const quantity = getResult.rows[0].quantity;
     
-    // Delete from cart
+    // Delete from cart (single-unit line only; bundle lines cannot be saved for later)
     await client.query(
-      'DELETE FROM cart_items WHERE user_id = $1 AND product_id = $2',
+      "DELETE FROM cart_items WHERE user_id = $1 AND product_id = $2 AND purchase_type = 'unit'",
       [userId, productId]
     );
     
@@ -454,7 +493,7 @@ async function moveToWishlist(userId, productId) {
     // Check if item exists in cart
     const checkQuery = `
       SELECT * FROM cart_items
-      WHERE user_id = $1 AND product_id = $2;
+      WHERE user_id = $1 AND product_id = $2 AND purchase_type = 'unit';
     `;
     const checkResult = await client.query(checkQuery, [userId, productId]);
     
@@ -463,9 +502,9 @@ async function moveToWishlist(userId, productId) {
       return { notFound: true, message: 'Item not in cart' };
     }
     
-    // Delete from cart
+    // Delete from cart (single-unit line only)
     await client.query(
-      'DELETE FROM cart_items WHERE user_id = $1 AND product_id = $2',
+      "DELETE FROM cart_items WHERE user_id = $1 AND product_id = $2 AND purchase_type = 'unit'",
       [userId, productId]
     );
     

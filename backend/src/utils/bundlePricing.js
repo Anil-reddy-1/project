@@ -123,4 +123,24 @@ function resolveBundleUpdate(current = {}, input = {}) {
   return { changed: true, ...merged };
 }
 
-module.exports = { validateBundleInput, computeBundleMetrics, bundleUnits, resolveBundleUpdate };
+/**
+ * Public view of bundle metrics. Margin fields are admin-only (includeCost).
+ */
+function toBundleView(metrics, includeCost = false) {
+  if (!metrics) return null;
+  const view = {
+    size: metrics.size,
+    price: metrics.price,
+    displayPrice: metrics.displayPrice,
+    perUnitPrice: metrics.perUnitPrice,
+    discountPercent: metrics.discountPercent,
+    savingsVsRetail: metrics.savingsVsRetail,
+  };
+  if (includeCost) {
+    view.marginPercent = metrics.marginPercent;
+    view.belowMarginFloor = metrics.belowMarginFloor;
+  }
+  return view;
+}
+
+module.exports = { validateBundleInput, computeBundleMetrics, bundleUnits, resolveBundleUpdate, toBundleView };
