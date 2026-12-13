@@ -11,6 +11,7 @@ import { getPrimaryImageUrl } from '../../utils/productUtils';
 import { PriceBlock } from '../ui/PriceBlock';
 import { StockPill } from '../ui/StockPill';
 import { QuantityStepper } from '../ui/QuantityStepper';
+import { BundleCard } from './BundleCard';
 
 interface ProductCardProps {
   product: Product;
@@ -23,6 +24,10 @@ interface ProductCardProps {
   onSetQuantity?: (productId: string, quantity: number) => void | Promise<void>;
   onViewCart?: () => void;
   showRemoveButton?: boolean;
+  /** Adds one wholesale bundle to the cart. The bundle card is only shown when this is provided. */
+  onAddBundle?: (productId: string) => void | Promise<void>;
+  /** Number of this product's bundles already in the cart */
+  bundleCartQuantity?: number;
 }
 
 const stop = (e: React.SyntheticEvent) => {
@@ -40,6 +45,8 @@ export function ProductCard({
   onSetQuantity,
   onViewCart,
   showRemoveButton = false,
+  onAddBundle,
+  bundleCartQuantity = 0,
 }: ProductCardProps) {
   const [isWishlistLoading, setIsWishlistLoading] = useState(false);
   const [isCartLoading, setIsCartLoading] = useState(false);
@@ -89,6 +96,9 @@ export function ProductCard({
   const price = product.sellingPrice ?? product.price;
   const maxQty = product.quantity > 0 ? product.quantity : undefined;
   const showStepper = isInCart && cartQuantity > 0 && !showRemoveButton && !!onSetQuantity;
+  const showBundle = !!product.bundle && !!onAddBundle && !showRemoveButton;
+  // A bundle can only be bought while a whole bundle is in stock
+  const bundleDisabled = !product.bundle || product.quantity < product.bundle.size;
 
   return (
     <div className="group relative flex h-full flex-col overflow-hidden rounded-card border border-line bg-surface transition-[box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:shadow-soft">
@@ -160,6 +170,17 @@ export function ProductCard({
             <p className="mt-0.5 text-xs font-medium text-[#1B5A3F]">You save ₹{product.discountAmount.toLocaleString('en-IN')}</p>
           ) : null}
         </div>
+
+        {showBundle && product.bundle && (
+          <div className="mt-3">
+            <BundleCard
+              bundle={product.bundle}
+              onAdd={() => onAddBundle?.(product.id)}
+              disabled={bundleDisabled}
+              inCartQuantity={bundleCartQuantity}
+            />
+          </div>
+        )}
 
         {/* Actions */}
         <div className="mt-4 flex gap-2">

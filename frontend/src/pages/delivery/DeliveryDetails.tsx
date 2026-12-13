@@ -33,6 +33,7 @@ import { deliveryService, isCashPendingReturn, type Delivery } from "../../servi
 import { useSocketEvent } from "../../context/SocketContext";
 import type { Notification } from "../../services/notification.service";
 import { usePageMeta } from "../../hooks/usePageMeta";
+import { formatBundleLabel } from "../../lib/bundle";
 
 const DELIVERY_STATUS_CONFIG: Record<
   string,
@@ -540,7 +541,16 @@ export function DeliveryDetails() {
                           </p>
                         )}
                         <p className="text-xs text-ink-2 mt-1">
-                          Qty: <span className="font-semibold text-ink">{item.quantity}</span> × ₹{item.unitPrice.toLocaleString('en-IN')}
+                          {item.purchaseType === 'bundle' && item.bundleSize ? (
+                            <>
+                              <span className="font-semibold text-ink">{formatBundleLabel(item.bundleSize, item.quantity)}</span>
+                              {' '}({item.bundleSize * item.quantity} units) · ₹{item.unitPrice.toLocaleString('en-IN')} per pack
+                            </>
+                          ) : (
+                            <>
+                              Qty: <span className="font-semibold text-ink">{item.quantity}</span> × ₹{item.unitPrice.toLocaleString('en-IN')}
+                            </>
+                          )}
                         </p>
                       </div>
                       <div className="text-right flex-shrink-0">

@@ -276,6 +276,7 @@ export function calculateStockStats(cartItems: any[]) {
   let insufficientStockCount = 0;
   let lowStockCount = 0;
   let moqViolationCount = 0;
+  let unavailableBundleCount = 0;
   let hasStockIssues = false;
   let hasMOQViolations = false;
 
@@ -299,8 +300,14 @@ export function calculateStockStats(cartItems: any[]) {
         break;
     }
 
-    // Count MOQ violations
-    if (quantity < moq) {
+    // A bundle whose bundle the admin removed cannot be bought: it blocks checkout like a stock issue
+    if (item.bundleUnavailable) {
+      unavailableBundleCount++;
+      hasStockIssues = true;
+    }
+
+    // Count MOQ violations (minimum order quantity applies to single units only)
+    if (item.purchaseType !== 'bundle' && quantity < moq) {
       moqViolationCount++;
       hasMOQViolations = true;
     }
@@ -311,6 +318,7 @@ export function calculateStockStats(cartItems: any[]) {
     insufficientStockCount,
     lowStockCount,
     moqViolationCount,
+    unavailableBundleCount,
     hasStockIssues,
     hasMOQViolations,
   };

@@ -824,7 +824,8 @@ async function getDeliveryDetails(deliveryId, userId, userRole) {
       const itemsQuery = `
         SELECT 
           oi.id, oi.product_id, oi.product_name, oi.product_sku,
-          oi.quantity, oi.unit_price, oi.total_price
+          oi.quantity, oi.unit_price, oi.total_price,
+          oi.purchase_type, oi.bundle_size
         FROM order_items oi
         WHERE oi.order_id = $1
         ORDER BY oi.created_at ASC
@@ -846,7 +847,10 @@ async function getDeliveryDetails(deliveryId, userId, userRole) {
           productId: item.product_id,
           productName: item.product_name,
           productSku: item.product_sku,
+          // For bundle lines quantity = number of bundles; the picker needs the pack size too
           quantity: item.quantity,
+          purchaseType: item.purchase_type || 'unit',
+          bundleSize: item.bundle_size !== null && item.bundle_size !== undefined ? parseInt(item.bundle_size, 10) : null,
           unitPrice: parseFloat(item.unit_price),
           totalPrice: parseFloat(item.total_price),
         })),

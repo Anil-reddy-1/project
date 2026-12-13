@@ -2,6 +2,8 @@ const pool = require('../../src/config/db');
 const cartModel = require('../../src/models/cartModel');
 const addressModel = require('../../src/models/addressModel');
 const orderService = require('../../src/services/orderService');
+const deliveryModel = require('../../src/models/deliveryModel');
+const deliveryService = require('../../src/services/deliveryService');
 const analyticsService = require('../../src/services/analyticsService');
 const { createTestUser, cleanupTestUsers } = require('../helpers/testAuth');
 
@@ -133,5 +135,17 @@ describe('Orders: bundle purchases', () => {
     const fin = await analyticsService.calculateFinancialSummaryAnalytics(start, end);
     expect(parseFloat(fin.costAnalysis.total_cogs)).toBe(6 * 40);
     expect(parseFloat(fin.costAnalysis.gross_profit)).toBe(3536 - 6 * 40);
+  });
+
+  test('delivery details (the picking list) expose the purchase type and bundle size', async () => {
+    const p = await mkProduct('J', 20);
+    await cartModel.addToCart(buyer.user.id, p, 2, 'bundle');
+    const order = await place();
+    const delivery = await deliveryModel.createDelivery({
+      orderId: order.id, customerName: 'Order Buyer', customerPhone: '9999999999', deliveryAddress: {},
+    });
+    const details = await deliveryService.getDeliveryDetails(delivery.id, buyer.user.id, 'admin');
+    expect(details.orderItems).toHaveLength(1);
+    expect(details.orderItems[0]).toMatchObject({ purchaseType: 'bundle', bundleSize: 3, quantity: 2 });
   });
 });

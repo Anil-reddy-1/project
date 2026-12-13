@@ -8,14 +8,16 @@ import { motion } from 'framer-motion';
 import { Minus, Plus, Trash2, Heart, Bookmark } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import type { CartItem } from '../../types/cart.types';
+import type { PurchaseType } from '../../types/product.types';
 import { formatPrice, getPrimaryImageUrl } from '../../utils/productUtils';
+import { formatBundleLabel } from '../../lib/bundle';
 import { StockWarning, MOQWarning, StockBadge } from './StockWarning';
 import { fadeVariants, transitions } from '../../utils/animations';
 
 interface CartItemCardProps {
   item: CartItem;
-  onQuantityChange: (productId: string, quantity: number) => Promise<void>;
-  onRemove: (productId: string) => Promise<void>;
+  onQuantityChange: (productId: string, quantity: number, purchaseType: PurchaseType) => Promise<void>;
+  onRemove: (productId: string, purchaseType: PurchaseType) => Promise<void>;
   onSaveForLater: (productId: string) => Promise<void>;
   onMoveToWishlist: (productId: string) => Promise<void>;
 }
@@ -32,12 +34,18 @@ export function CartItemCard({
   const [isSaving, setIsSaving] = useState(false);
   const [isMovingToWishlist, setIsMovingToWishlist] = useState(false);
 
-  const { product, quantity } = item;
-  const unitPrice = product.sellingPrice ?? product.price;
+  const { product, quantity, purchaseType } = item;
+  const isBundle = purchaseType === 'bundle';
+  const bundleUnavailable = isBundle && item.bundleUnavailable;
+  // linePrice is the price of one cart quantity: the selling price (units) or the bundle price (bundles)
+  const unitPrice = item.linePrice ?? product.sellingPrice ?? product.price;
   const itemTotal = unitPrice * quantity;
-  const isBelowMOQ = quantity < product.minOrderQuantity;
+  // Minimum order quantity applies to single units only
+  const isBelowMOQ = !isBundle && quantity < product.minOrderQuantity;
   const hasStockIssue = product.hasStockIssue;
   const isOutOfStock = product.stockStatus === 'out';
+  const bundleSize = product.bundle?.size;
+  const packLabel = isBundle && bundleSize ? formatBundleLabel(bundleSize, quantity) : null;
 
   /**
    * Handle quantity increment
@@ -46,7 +54,7 @@ export function CartItemCard({
     if (isUpdating || isOutOfStock) return;
     setIsUpdating(true);
     try {
-      await onQuantityChange(product.id, quantity + 1);
+      await onQuantityChange(product.id, quantity + 1, purchaseType);
     } finally {
       setIsUpdating(false);
     }
@@ -59,7 +67,7 @@ export function CartItemCard({
     if (isUpdating || quantity <= 1) return;
     setIsUpdating(true);
     try {
-      await onQuantityChange(product.id, quantity - 1);
+      await onQuantityChange(product.id, quantity - 1, purchaseType);
     } finally {
       setIsUpdating(false);
     }
@@ -74,7 +82,7 @@ export function CartItemCard({
     
     setIsUpdating(true);
     try {
-      await onQuantityChange(product.id, newQuantity);
+      await onQuantityChange(product.id, newQuantity, purchaseType);
     } finally {
       setIsUpdating(false);
     }
@@ -87,7 +95,7 @@ export function CartItemCard({
     if (isRemoving) return;
     setIsRemoving(true);
     try {
-      await onRemove(product.id);
+      await onRemove(product.id, purchaseType);
     } finally {
       setIsRemoving(false);
     }
@@ -126,7 +134,9 @@ export function CartItemCard({
     return <StockBadge stockStatus={product.stockStatus} size="sm" />;
   };
 
-  const anyActionPending = isUpdating || isRemoving || isSaving || isMovingToWishlist;
+  const anyActionPending = isUpdating || isRemoving || isSaving || isMovingToWishlist || bundleUnavailable;
+  // Remove must stay available for an unavailable bundle, so it uses its own pending flag
+  const removeDisabled = isUpdating || isRemoving || isSaving || isMovingToWishlist;
 
   return (
     <motion.div
@@ -176,13 +186,17 @@ export function CartItemCard({
                   {formatPrice(itemTotal)}
                 </p>
                 <p className="text-xs text-ink-2 tabular-nums mt-0.5">
-                  {formatPrice(unitPrice)}
-                  {product.displayPrice && product.displayPrice > unitPrice && (
-                    <span className="ml-1 line-through text-ink-3">
-                      {formatPrice(product.displayPrice)}
-                    </span>
+                  {packLabel ?? (
+                    <>
+                      {formatPrice(unitPrice)}
+                      {product.displayPrice && product.displayPrice > unitPrice && (
+                        <span className="ml-1 line-through text-ink-3">
+                          {formatPrice(product.displayPrice)}
+                        </span>
+                      )}
+                      {' '} × {quantity}
+                    </>
                   )}
-                  {' '} × {quantity}
                 </p>
               </div>
             </div>
@@ -191,6 +205,10 @@ export function CartItemCard({
             <div className="flex flex-wrap items-center gap-2 mb-3">
               {getStockBadge()}
 
+              {isBundle && (
+                <span className="shop-chip">Wholesale bundle</span>
+              )}
+
               {isBelowMOQ && (
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-low/30 bg-[#FBEFD5] px-2.5 py-0.5 text-[11px] font-semibold text-[#7A4E0C]">
                   <span className="w-1.5 h-1.5 rounded-full bg-low" />
@@ -198,7 +216,7 @@ export function CartItemCard({
                 </span>
               )}
 
-              {product.minOrderQuantity > 1 && !isBelowMOQ && (
+              {!isBundle && product.minOrderQuantity > 1 && !isBelowMOQ && (
                 <span className="shop-chip">
                   MOQ {product.minOrderQuantity}
                 </span>
@@ -206,7 +224,13 @@ export function CartItemCard({
             </div>
 
             {/* Stock Issue Message */}
-            {hasStockIssue && (
+            {bundleUnavailable ? (
+              <div className="mb-3 rounded-card border border-bad/30 bg-surface/70 px-3 py-2">
+                <p className="text-xs text-bad font-medium">
+                  This wholesale bundle is no longer available. Remove it to continue to checkout.
+                </p>
+              </div>
+            ) : hasStockIssue && (
               <div className="mb-3 rounded-card border border-bad/30 bg-surface/70 px-3 py-2">
                 <p className="text-xs text-bad font-medium">
                   Stock issue detected
@@ -215,14 +239,14 @@ export function CartItemCard({
             )}
 
             {/* Stock Warnings */}
-            {(hasStockIssue || isBelowMOQ) && (
+            {((hasStockIssue && !bundleUnavailable) || isBelowMOQ) && (
               <div className="mb-3 space-y-2">
                 {/* Stock Warning */}
                 {hasStockIssue && (
                   <StockWarning
                     stockStatus={product.stockStatus}
                     availableQuantity={product.availableQuantity}
-                    requestedQuantity={quantity}
+                    requestedQuantity={item.unitsRequired ?? quantity}
                     minOrderQuantity={product.minOrderQuantity}
                     productName={product.name}
                     variant="inline"
@@ -264,7 +288,7 @@ export function CartItemCard({
                     value={quantity}
                     onChange={handleQuantityInput}
                     disabled={anyActionPending}
-                    aria-label={`Quantity for ${product.name}`}
+                    aria-label={isBundle ? `Number of packs for ${product.name}` : `Quantity for ${product.name}`}
                     className="w-12 h-full bg-transparent text-center text-sm font-semibold text-ink tabular-nums focus:outline-none focus-visible:ring-2 focus-visible:ring-forest/40 focus:bg-paper disabled:opacity-40 disabled:cursor-not-allowed"
                   />
 
@@ -286,32 +310,37 @@ export function CartItemCard({
 
               {/* Action Buttons */}
               <div className="flex flex-wrap items-center gap-1 -ml-2.5 sm:ml-0">
-                <motion.button
-                  whileTap={{ scale: 0.97 }}
-                  onClick={handleSaveForLater}
-                  disabled={anyActionPending}
-                  className="shop-btn-ghost h-8 px-2.5 text-xs disabled:opacity-40 disabled:cursor-not-allowed"
-                  title="Save for later"
-                >
-                  <Bookmark className="w-3.5 h-3.5" />
-                  <span>{isSaving ? 'Saving...' : 'Save'}</span>
-                </motion.button>
+                {/* Bundle lines cannot be saved for later or moved to the wishlist */}
+                {!isBundle && (
+                  <>
+                    <motion.button
+                      whileTap={{ scale: 0.97 }}
+                      onClick={handleSaveForLater}
+                      disabled={anyActionPending}
+                      className="shop-btn-ghost h-8 px-2.5 text-xs disabled:opacity-40 disabled:cursor-not-allowed"
+                      title="Save for later"
+                    >
+                      <Bookmark className="w-3.5 h-3.5" />
+                      <span>{isSaving ? 'Saving...' : 'Save'}</span>
+                    </motion.button>
 
-                <motion.button
-                  whileTap={{ scale: 0.97 }}
-                  onClick={handleMoveToWishlist}
-                  disabled={anyActionPending}
-                  className="shop-btn-ghost h-8 px-2.5 text-xs disabled:opacity-40 disabled:cursor-not-allowed"
-                  title="Move to wishlist"
-                >
-                  <Heart className="w-3.5 h-3.5" />
-                  <span>{isMovingToWishlist ? 'Moving...' : 'Wishlist'}</span>
-                </motion.button>
+                    <motion.button
+                      whileTap={{ scale: 0.97 }}
+                      onClick={handleMoveToWishlist}
+                      disabled={anyActionPending}
+                      className="shop-btn-ghost h-8 px-2.5 text-xs disabled:opacity-40 disabled:cursor-not-allowed"
+                      title="Move to wishlist"
+                    >
+                      <Heart className="w-3.5 h-3.5" />
+                      <span>{isMovingToWishlist ? 'Moving...' : 'Wishlist'}</span>
+                    </motion.button>
+                  </>
+                )}
 
                 <motion.button
                   whileTap={{ scale: 0.97 }}
                   onClick={handleRemove}
-                  disabled={anyActionPending}
+                  disabled={removeDisabled}
                   className="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-full text-xs font-medium text-bad hover:bg-[#F6E1DC] disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                   title="Remove from cart"
                 >
@@ -330,13 +359,17 @@ export function CartItemCard({
                     {formatPrice(itemTotal)}
                   </p>
                   <p className="text-xs text-ink-2 tabular-nums">
-                    {formatPrice(unitPrice)}
-                    {product.displayPrice && product.displayPrice > unitPrice && (
-                      <span className="ml-1 line-through text-ink-3">
-                        {formatPrice(product.displayPrice)}
-                      </span>
+                    {packLabel ?? (
+                      <>
+                        {formatPrice(unitPrice)}
+                        {product.displayPrice && product.displayPrice > unitPrice && (
+                          <span className="ml-1 line-through text-ink-3">
+                            {formatPrice(product.displayPrice)}
+                          </span>
+                        )}
+                        {' '} × {quantity}
+                      </>
                     )}
-                    {' '} × {quantity}
                   </p>
                 </div>
               </div>

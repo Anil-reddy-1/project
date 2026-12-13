@@ -23,6 +23,7 @@ import { usePageMeta } from '../../hooks/usePageMeta';
 import { calculateTotal } from '../../utils/cartCalculations';
 import { formatINR } from '../../components/ui/PriceBlock';
 import { ErrorState } from '../../components/ui/ErrorState';
+import type { PurchaseType } from '../../types/product.types';
 
 export function Cart() {
   usePageMeta({
@@ -58,13 +59,13 @@ export function Cart() {
   const stockStats = useMemo(() => calculateStockStats(cartItems), [cartItems]);
 
   // Handler: Update item quantity
-  const handleUpdateQuantity = async (productId: string, newQuantity: number) => {
-    await updateQuantity(productId, newQuantity);
+  const handleUpdateQuantity = async (productId: string, newQuantity: number, purchaseType: PurchaseType) => {
+    await updateQuantity(productId, newQuantity, purchaseType);
   };
 
   // Handler: Remove item from cart
-  const handleRemoveItem = async (productId: string) => {
-    await removeFromCart(productId);
+  const handleRemoveItem = async (productId: string, purchaseType: PurchaseType) => {
+    await removeFromCart(productId, purchaseType);
   };
 
   // Handler: Save item for later
@@ -107,6 +108,10 @@ export function Cart() {
   // Handler: Proceed to checkout
   const handleCheckout = () => {
     // Check for stock issues
+    if (stockStats.unavailableBundleCount > 0) {
+      showErrorToast('A wholesale bundle in your cart is no longer available. Remove it to continue.');
+      return;
+    }
     if (stockStats.outOfStockCount > 0 || stockStats.insufficientStockCount > 0) {
       showErrorToast('Please resolve stock issues before checkout');
       return;

@@ -30,6 +30,7 @@ import { useSocketEvent } from "../../context/SocketContext";
 import type { Notification } from "../../services/notification.service";
 import toast from "react-hot-toast";
 import { usePageMeta } from "../../hooks/usePageMeta";
+import { formatBundleLabel } from "../../lib/bundle";
 
 const STATUS_FLOW = [
   { key: "confirmed", label: "Confirmed", icon: AlertCircle, color: "text-forest", bg: "bg-forest-tint" },
@@ -741,8 +742,9 @@ export function SupervisorOrderDetails() {
                         {item.productName || item.name || "Product"}
                       </p>
                       <p className="text-xs text-ink-2">
-                        Qty: {item.quantity}{" "}
-                        {item.unit && `× ${item.unit}`}
+                        {item.purchaseType === 'bundle' && item.bundleSize
+                          ? `${formatBundleLabel(item.bundleSize, item.quantity)} (${item.bundleSize * item.quantity} units to pick)`
+                          : <>Qty: {item.quantity}{" "}{item.unit && `× ${item.unit}`}</>}
                       </p>
                     </div>
                   </div>

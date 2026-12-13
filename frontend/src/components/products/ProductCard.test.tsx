@@ -86,3 +86,33 @@ describe('ProductCard', () => {
     expect(onWishlistToggle).toHaveBeenCalledWith('p1', true);
   });
 });
+
+describe('ProductCard wholesale bundle', () => {
+  const bundle = { size: 3, price: 3200, displayPrice: 3720, perUnitPrice: 1066.67, discountPercent: 14, savingsVsRetail: 100 };
+
+  it('shows the bundle card and reports adding the bundle', async () => {
+    const onAddBundle = vi.fn();
+    renderCard({ onAddToCart: vi.fn(), onAddBundle }, { ...base, bundle });
+    expect(screen.getByText('Pack of 3')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: /add pack of 3/i }));
+    expect(onAddBundle).toHaveBeenCalledWith('p1');
+  });
+
+  it('renders exactly as before for a product without a bundle', () => {
+    renderCard({ onAddToCart: vi.fn(), onAddBundle: vi.fn() }, { ...base, bundle: null });
+    expect(screen.queryByText(/Pack of/)).toBeNull();
+  });
+
+  it('disables the bundle when the product is out of stock or has fewer units than one bundle', () => {
+    const { unmount } = renderCard({ onAddBundle: vi.fn() }, { ...base, bundle, quantity: 0, stockStatus: 'out' });
+    expect(screen.getByRole('button', { name: /add pack of 3/i })).toBeDisabled();
+    unmount();
+    renderCard({ onAddBundle: vi.fn() }, { ...base, bundle, quantity: 2 });
+    expect(screen.getByRole('button', { name: /add pack of 3/i })).toBeDisabled();
+  });
+
+  it('does not show a bundle card without an onAddBundle handler (e.g. wishlist remove view)', () => {
+    renderCard({ onAddToCart: vi.fn() }, { ...base, bundle });
+    expect(screen.queryByText(/Pack of/)).toBeNull();
+  });
+});

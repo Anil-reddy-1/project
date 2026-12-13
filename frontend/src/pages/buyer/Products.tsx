@@ -14,6 +14,7 @@ import { useWishlist } from '../../hooks/useWishlist';
 import { useCart } from '../../context/CartContext';
 import type { ProductFilters } from '../../types';
 import { usePageMeta } from '../../hooks/usePageMeta';
+import { findCartLine } from '../../lib/bundle';
 
 export function Products() {
   usePageMeta({
@@ -116,8 +117,16 @@ export function Products() {
 
   // Get cart quantity for a product
   const getCartQuantity = (productId: string): number => {
-    const cartItem = cartItems.find(item => item.product.id === productId);
-    return cartItem?.quantity || 0;
+    // Single-unit line only; the bundle line of the same product is tracked separately
+    return findCartLine(cartItems, productId, 'unit')?.quantity || 0;
+  };
+
+  const getBundleQuantity = (productId: string): number =>
+    findCartLine(cartItems, productId, 'bundle')?.quantity || 0;
+
+  // Add one wholesale bundle
+  const handleAddBundle = async (productId: string) => {
+    await addToCart(productId, 1, 'bundle');
   };
 
   const SORTS: Record<string, { label: string; sortBy: ProductFilters['sortBy']; sortOrder: 'ASC' | 'DESC' }> = {
@@ -357,6 +366,8 @@ export function Products() {
                   cartQuantity={getCartQuantity(product.id)}
                   onWishlistToggle={handleWishlistToggle}
                   onAddToCart={handleAddToCart}
+                  onAddBundle={handleAddBundle}
+                  bundleCartQuantity={getBundleQuantity(product.id)}
                   onSetQuantity={handleSetQuantity}
                   onViewCart={handleViewCart}
                 />

@@ -6,7 +6,11 @@ export interface OrderItem {
   productId: string;
   productName: string;
   productSku: string;
+  /** For bundle lines: number of bundles, with unitPrice the bundle price at purchase time */
   quantity: number;
+  purchaseType?: 'unit' | 'bundle';
+  /** Units per bundle at purchase time (bundle lines only) */
+  bundleSize?: number | null;
   unitPrice: number;
   totalPrice: number;
   createdAt: string;

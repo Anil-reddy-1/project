@@ -25,6 +25,7 @@ import { formatDateTime } from '../../utils/date';
 import { showSuccessToast, showErrorToast } from '../../utils/toast';
 import { usePageMeta } from '../../hooks/usePageMeta';
 import { colorClasses, statusBadgeVariant } from '../../lib/status';
+import { formatBundleLabel } from '../../lib/bundle';
 
 const ORDER_STATUS_CONFIG: Record<string, { label: string; color: string; icon: any }> = {
   pending: { label: 'Pending', color: 'yellow', icon: Clock },
@@ -237,9 +238,16 @@ export function OrderDetails() {
                       <h3 className="font-semibold text-ink">{item.productName}</h3>
                       <p className="text-sm text-ink-2">SKU: {item.productSku}</p>
                       <div className="flex items-center gap-3 mt-2">
-                        <span className="text-sm text-ink-2">Qty: {item.quantity}</span>
+                        <span className="text-sm text-ink-2">
+                          {item.purchaseType === 'bundle' && item.bundleSize
+                            ? formatBundleLabel(item.bundleSize, item.quantity)
+                            : `Qty: ${item.quantity}`}
+                        </span>
                         <span className="text-sm text-ink-3">×</span>
-                        <span className="text-sm font-semibold text-ink">₹{item.unitPrice.toFixed(2)}</span>
+                        <span className="text-sm font-semibold text-ink">
+                          ₹{item.unitPrice.toFixed(2)}
+                          {item.purchaseType === 'bundle' && item.bundleSize ? ' per pack' : ''}
+                        </span>
                       </div>
                     </div>
                     <div className="text-right">

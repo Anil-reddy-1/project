@@ -15,6 +15,8 @@ export interface DeliveryOrderItem {
   productName: string;
   productSku?: string;
   quantity: number;
+  purchaseType?: 'unit' | 'bundle';
+  bundleSize?: number | null;
   unitPrice: number;
   totalPrice: number;
 }
