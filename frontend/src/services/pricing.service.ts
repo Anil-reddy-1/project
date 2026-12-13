@@ -84,6 +84,10 @@ export interface PriceHistory {
   newDisplayPrice?: number | null;
   previousSellingPrice?: number | null;
   newSellingPrice?: number | null;
+  previousBundlePrice?: number | null;
+  newBundlePrice?: number | null;
+  previousBundleSize?: number | null;
+  newBundleSize?: number | null;
   changeType: string;
   reason: string;
   changedByName?: string | null;

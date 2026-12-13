@@ -6,6 +6,8 @@
 import { useState, useEffect } from 'react';
 import { Modal, ActionButton, Input, Label } from '../ui';
 import { ImageUploadZone } from './ImageUploadZone';
+import { BundleFields } from './BundleFields';
+import { validateBundleFields } from '../../lib/bundle';
 import { productService } from '../../services';
 import type { Product, CreateProductData, UpdateProductData } from '../../types';
 import { X } from 'lucide-react';
@@ -52,6 +54,8 @@ export function ProductFormModal({
     status: 'active' as 'active' | 'inactive',
   });
 
+  const [bundle, setBundle] = useState({ bundleSize: '', bundlePrice: '' });
+  const [initialBundle, setInitialBundle] = useState({ bundleSize: '', bundlePrice: '' });
   const [categoryTags, setCategoryTags] = useState<string[]>([]);
   const [categoryInput, setCategoryInput] = useState('');
   const [images, setImages] = useState<ImageItem[]>([]);
@@ -76,6 +80,12 @@ export function ProductFormModal({
         minOrderQuantity: product.minOrderQuantity.toString(),
         status: product.status,
       });
+      const loadedBundle = {
+        bundleSize: product.bundle ? String(product.bundle.size) : '',
+        bundlePrice: product.bundle ? String(product.bundle.price) : '',
+      };
+      setBundle(loadedBundle);
+      setInitialBundle(loadedBundle);
       setCategoryTags(product.categoryTags || []);
       
       // Load existing images
@@ -103,6 +113,8 @@ export function ProductFormModal({
         minOrderQuantity: '1',
         status: 'active',
       });
+      setBundle({ bundleSize: '', bundlePrice: '' });
+      setInitialBundle({ bundleSize: '', bundlePrice: '' });
       setCategoryTags([]);
       setImages([]);
     }
@@ -163,6 +175,8 @@ export function ProductFormModal({
         newErrors.displayPrice = 'Display price (MRP) must be greater than or equal to selling price';
       }
     }
+    const bundleError = validateBundleFields({ ...bundle, bundleDisplayPrice: '' });
+    if (bundleError) newErrors.bundle = bundleError;
     if (!formData.quantity || parseInt(formData.quantity) < 0) {
       newErrors.quantity = 'Valid quantity is required';
     }
@@ -196,6 +210,17 @@ export function ProductFormModal({
       const minMarginVal = formData.minimumMarginPercent ? parseFloat(formData.minimumMarginPercent) : undefined;
       const sellingVal = parseFloat(formData.price);
 
+      // Bundle: on edit send only when changed ('' clears); the MRP is left to the Pricing screen
+      const bundleChanged =
+        bundle.bundleSize !== initialBundle.bundleSize || bundle.bundlePrice !== initialBundle.bundlePrice;
+      const bundleCleared = bundle.bundleSize === '' && bundle.bundlePrice === '';
+      const bundlePayload: Pick<UpdateProductData, 'bundleSize' | 'bundlePrice'> =
+        !bundleChanged
+          ? {}
+          : bundleCleared
+            ? { bundleSize: '', bundlePrice: '' }
+            : { bundleSize: parseInt(bundle.bundleSize), bundlePrice: parseFloat(bundle.bundlePrice) };
+
       // Prepare product data
       const productData: CreateProductData | UpdateProductData = {
         name: formData.name.trim(),
@@ -212,6 +237,7 @@ export function ProductFormModal({
         minOrderQuantity: parseInt(formData.minOrderQuantity),
         status: formData.status,
         categoryTags: categoryTags.length > 0 ? categoryTags : undefined,
+        ...bundlePayload,
       };
 
       if (isEditMode && product) {
@@ -235,6 +261,8 @@ export function ProductFormModal({
           minOrderQuantity: parseInt(formData.minOrderQuantity),
           status: formData.status,
           categoryTags: categoryTags.length > 0 ? categoryTags : undefined,
+          // On create, an empty bundle is simply not sent
+          ...(bundleCleared ? {} : bundlePayload),
         };
         await productService.createProduct(createData, newImageFiles);
       }
@@ -588,6 +616,18 @@ export function ProductFormModal({
               )}
             </div>
           </div>
+        </div>
+
+        {/* Wholesale bundle */}
+        <div>
+          <BundleFields
+            value={{ ...bundle, bundleDisplayPrice: '' }}
+            onChange={(v) => setBundle({ bundleSize: v.bundleSize, bundlePrice: v.bundlePrice })}
+            sellingPrice={formData.price ? parseFloat(formData.price) : null}
+            costPrice={formData.costPrice ? parseFloat(formData.costPrice) : null}
+            minimumMarginPercent={formData.minimumMarginPercent ? parseFloat(formData.minimumMarginPercent) : null}
+            showMrp={false}
+          />
         </div>
 
         {/* Status */}

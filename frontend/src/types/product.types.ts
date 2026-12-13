@@ -95,6 +95,10 @@ export interface CreateProductData {
   displayPrice?: number;
   minimumMarginPercent?: number;
   status?: ProductStatus;
+  /** Wholesale bundle. '' clears (edit only). */
+  bundleSize?: number | '';
+  bundlePrice?: number | '';
+  bundleDisplayPrice?: number | '';
 }
 
 // Product update data
@@ -113,6 +117,10 @@ export interface UpdateProductData {
   displayPrice?: number;
   minimumMarginPercent?: number;
   status?: ProductStatus;
+  /** Wholesale bundle. '' clears (edit only). */
+  bundleSize?: number | '';
+  bundlePrice?: number | '';
+  bundleDisplayPrice?: number | '';
 }
 
 // Product filters
