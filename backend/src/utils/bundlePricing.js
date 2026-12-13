@@ -95,4 +95,32 @@ function bundleUnits(quantity, bundleSize) {
   return Number(quantity) * Number(bundleSize);
 }
 
-module.exports = { validateBundleInput, computeBundleMetrics, bundleUnits };
+const BUNDLE_KEYS = ['bundleSize', 'bundlePrice', 'bundleDisplayPrice'];
+const toNullable = (v) => (isSet(v) ? Number(v) : null);
+
+/**
+ * Merge an update request over the product's current bundle fields and validate the result,
+ * so a partial update can never leave a half-set bundle.
+ * `changed` is false when the input mentions no bundle field. Empty string / null clear a field;
+ * clearing the bundle also clears bundleDisplayPrice unless one is supplied (which then fails validation).
+ */
+function resolveBundleUpdate(current = {}, input = {}) {
+  const mentioned = BUNDLE_KEYS.filter((k) => input[k] !== undefined);
+  const merged = {
+    bundleSize: toNullable(current.bundleSize),
+    bundlePrice: toNullable(current.bundlePrice),
+    bundleDisplayPrice: toNullable(current.bundleDisplayPrice),
+  };
+  if (mentioned.length === 0) return { changed: false, ...merged };
+
+  mentioned.forEach((k) => {
+    merged[k] = toNullable(input[k]);
+  });
+  if (merged.bundleSize === null && merged.bundlePrice === null && input.bundleDisplayPrice === undefined) {
+    merged.bundleDisplayPrice = null;
+  }
+  validateBundleInput(merged);
+  return { changed: true, ...merged };
+}
+
+module.exports = { validateBundleInput, computeBundleMetrics, bundleUnits, resolveBundleUpdate };

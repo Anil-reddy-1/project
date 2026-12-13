@@ -2,6 +2,7 @@ const {
   validateBundleInput,
   computeBundleMetrics,
   bundleUnits,
+  resolveBundleUpdate,
 } = require('../../src/utils/bundlePricing');
 const { ValidationError } = require('../../src/utils/error');
 
@@ -83,5 +84,52 @@ describe('validateBundleInput', () => {
 describe('bundleUnits', () => {
   test('multiplies bundles by bundle size', () => {
     expect(bundleUnits(2, 5)).toBe(10);
+  });
+});
+
+describe('resolveBundleUpdate', () => {
+  const current = { bundleSize: 3, bundlePrice: 1768, bundleDisplayPrice: null };
+
+  test('reports unchanged when no bundle key is present', () => {
+    const r = resolveBundleUpdate(current, { sellingPrice: 10 });
+    expect(r.changed).toBe(false);
+    expect(r).toMatchObject(current);
+  });
+
+  test('a partial update (price only) keeps the existing size', () => {
+    const r = resolveBundleUpdate(current, { bundlePrice: '1700' });
+    expect(r).toEqual({ changed: true, bundleSize: 3, bundlePrice: 1700, bundleDisplayPrice: null });
+  });
+
+  test('clearing size and price clears the bundle and its display price', () => {
+    const r = resolveBundleUpdate(
+      { bundleSize: 3, bundlePrice: 1768, bundleDisplayPrice: 2000 },
+      { bundleSize: null, bundlePrice: null }
+    );
+    expect(r).toEqual({ changed: true, bundleSize: null, bundlePrice: null, bundleDisplayPrice: null });
+  });
+
+  test('treats empty strings as null', () => {
+    const r = resolveBundleUpdate(current, { bundleSize: '', bundlePrice: '' });
+    expect(r.bundleSize).toBeNull();
+    expect(r.bundlePrice).toBeNull();
+  });
+
+  test('clearing only the size leaves a half-set bundle and is rejected', () => {
+    expect(() => resolveBundleUpdate(current, { bundleSize: null })).toThrow(ValidationError);
+  });
+
+  test('setting a bundle on a product that has none needs both fields', () => {
+    const none = { bundleSize: null, bundlePrice: null, bundleDisplayPrice: null };
+    expect(() => resolveBundleUpdate(none, { bundleSize: 4 })).toThrow(ValidationError);
+    expect(resolveBundleUpdate(none, { bundleSize: 4, bundlePrice: 99 })).toMatchObject({
+      changed: true,
+      bundleSize: 4,
+      bundlePrice: 99,
+    });
+  });
+
+  test('rejects size 1 even when merged with existing values', () => {
+    expect(() => resolveBundleUpdate(current, { bundleSize: 1 })).toThrow(ValidationError);
   });
 });
