@@ -13,8 +13,9 @@ const { computeBundleMetrics, toBundleView, bundleUnits } = require('../utils/bu
 async function addToCart(userId, productId, quantity, purchaseType = 'unit') {
   try {
     const query = `
-      INSERT INTO cart_items (user_id, product_id, quantity, purchase_type)
-      VALUES ($1, $2, $3, $4)
+      INSERT INTO cart_items (user_id, product_id, quantity, purchase_type, bundle_size_at_add)
+      VALUES ($1, $2, $3, $4::varchar,
+        CASE WHEN $4::varchar = 'bundle' THEN (SELECT bundle_size FROM products WHERE id = $2) END)
       ON CONFLICT (user_id, product_id, purchase_type) 
       DO UPDATE SET 
         quantity = cart_items.quantity + EXCLUDED.quantity,
@@ -39,6 +40,16 @@ async function addToCart(userId, productId, quantity, purchaseType = 'unit') {
 }
 
 /**
+ * A bundle line is unavailable when the product's bundle was removed, or its pack size changed since
+ * the buyer added it. A price-only change is fine: the current bundle price is charged.
+ */
+function isBundleUnavailable(row) {
+  if (row.purchase_type !== 'bundle') return false;
+  if (!row.bundle_size) return true;
+  return row.bundle_size_at_add != null && row.bundle_size_at_add !== row.bundle_size;
+}
+
+/**
  * Get user's cart with complete product details and stock validation
  */
 async function getUserCart(userId) {
@@ -47,6 +58,7 @@ async function getUserCart(userId) {
       c.id as cart_item_id,
       c.quantity as cart_quantity,
       c.purchase_type,
+      c.bundle_size_at_add,
       c.created_at as added_at,
       c.updated_at as updated_at,
       p.id,
@@ -88,11 +100,11 @@ async function getUserCart(userId) {
   const result = await pool.query(query, [userId]);
 
   // Stock is counted in units and summed per product across unit and bundle lines.
-  // A bundle line whose product no longer has a bundle is unavailable and needs 0 units.
+  // An unavailable bundle line needs 0 units (the buyer must remove it).
   const lineUnits = (row) => {
     const qty = parseInt(row.cart_quantity, 10);
     if (row.purchase_type !== 'bundle') return qty;
-    return row.bundle_size ? bundleUnits(qty, row.bundle_size) : 0;
+    return isBundleUnavailable(row) ? 0 : bundleUnits(qty, row.bundle_size);
   };
   const unitsByProduct = new Map();
   result.rows.forEach((row) => {
@@ -104,7 +116,7 @@ async function getUserCart(userId) {
     const unitsRequired = lineUnits(row);
     const available = parseInt(row.available_quantity, 10);
     const totalUnits = unitsByProduct.get(row.id);
-    const bundleUnavailable = purchaseType === 'bundle' && !row.bundle_size;
+    const bundleUnavailable = isBundleUnavailable(row);
 
     let stockStatus;
     if (available === 0) stockStatus = 'out';

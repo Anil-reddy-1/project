@@ -109,7 +109,7 @@ export function Cart() {
   const handleCheckout = () => {
     // Check for stock issues
     if (stockStats.unavailableBundleCount > 0) {
-      showErrorToast('A wholesale bundle in your cart is no longer available. Remove it to continue.');
+      showErrorToast('A wholesale bundle in your cart was removed or changed. Remove it to continue.');
       return;
     }
     if (stockStats.outOfStockCount > 0 || stockStats.insufficientStockCount > 0) {

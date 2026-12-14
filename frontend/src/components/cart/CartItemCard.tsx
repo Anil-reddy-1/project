@@ -227,7 +227,7 @@ export function CartItemCard({
             {bundleUnavailable ? (
               <div className="mb-3 rounded-card border border-bad/30 bg-surface/70 px-3 py-2">
                 <p className="text-xs text-bad font-medium">
-                  This wholesale bundle is no longer available. Remove it to continue to checkout.
+                  This wholesale bundle is no longer available as you added it (removed or changed). Remove it, and add the current pack if you still want it.
                 </p>
               </div>
             ) : hasStockIssue && (

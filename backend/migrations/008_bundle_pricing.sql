@@ -24,6 +24,8 @@ ALTER TABLE price_history ADD COLUMN IF NOT EXISTS previous_bundle_size INTEGER;
 ALTER TABLE price_history ADD COLUMN IF NOT EXISTS new_bundle_size INTEGER;
 
 ALTER TABLE cart_items ADD COLUMN IF NOT EXISTS purchase_type VARCHAR(10) NOT NULL DEFAULT 'unit';
+-- Pack size the buyer saw when adding a bundle line; a later admin size change flags the line
+ALTER TABLE cart_items ADD COLUMN IF NOT EXISTS bundle_size_at_add INTEGER;
 ALTER TABLE order_items ADD COLUMN IF NOT EXISTS purchase_type VARCHAR(10) NOT NULL DEFAULT 'unit';
 ALTER TABLE order_items ADD COLUMN IF NOT EXISTS bundle_size INTEGER;
 

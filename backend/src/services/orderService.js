@@ -24,7 +24,7 @@ function assertBundlesAvailable(cartItems) {
   if (gone.length > 0) {
     const names = gone.map((item) => item.product.name).join(', ');
     throw new BadRequestError(
-      `The wholesale bundle is no longer available for: ${names}. Remove it from your cart to continue.`
+      `The wholesale bundle was removed or changed for: ${names}. Remove it from your cart to continue.`
     );
   }
 }
@@ -802,7 +802,7 @@ async function validateOrderPlacement(userId, addressId) {
   // Check stock
   if (cartItems && cartItems.length > 0) {
     cartItems.filter((item) => item.bundleUnavailable).forEach((item) => {
-      errors.push(`${item.product.name}: wholesale bundle is no longer available`);
+      errors.push(`${item.product.name}: wholesale bundle was removed or changed`);
     });
     const itemsToValidate = unitsByProduct(cartItems);
     

@@ -80,7 +80,7 @@ describe('CartItemCard bundle line', () => {
 
   it('flags an unavailable bundle, disables the quantity controls, and still allows removal', async () => {
     const h = renderItem(make({ bundleUnavailable: true, linePrice: 0, unitsRequired: 0 }, { bundle: null, hasStockIssue: true }));
-    expect(screen.getByText(/no longer available/i)).toBeInTheDocument();
+    expect(screen.getByText(/no longer available as you added it/i)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Increase quantity' })).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Decrease quantity' })).toBeDisabled();
     expect(screen.getByRole('spinbutton')).toBeDisabled();

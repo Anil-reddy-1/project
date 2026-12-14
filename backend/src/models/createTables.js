@@ -587,6 +587,8 @@ async function initializeTables() {
 
     // purchase_type distinguishes single-unit lines from bundle lines
     await client.query("ALTER TABLE cart_items ADD COLUMN IF NOT EXISTS purchase_type VARCHAR(10) NOT NULL DEFAULT 'unit';");
+    // Pack size the buyer saw when adding a bundle line; a later admin size change flags the line
+    await client.query("ALTER TABLE cart_items ADD COLUMN IF NOT EXISTS bundle_size_at_add INTEGER;");
     await client.query("ALTER TABLE order_items ADD COLUMN IF NOT EXISTS purchase_type VARCHAR(10) NOT NULL DEFAULT 'unit';");
     await client.query("ALTER TABLE order_items ADD COLUMN IF NOT EXISTS bundle_size INTEGER;");
     await client.query(`

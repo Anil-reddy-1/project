@@ -102,6 +102,31 @@ describe('Cart: bundle lines', () => {
     expect(line.unitsRequired).toBe(0);
   });
 
+  test('bundle size changed by admin after adding: line is flagged unavailable and blocks checkout; price-only change is charged at the current price', async () => {
+    await add(bundled, 1, 'bundle');
+    await pool.query('UPDATE products SET bundle_price = 400 WHERE id = $1', [bundled]);
+    let [line] = await cart();
+    expect(line.bundleUnavailable).toBe(false);
+    expect(line.linePrice).toBe(400);
+    await pool.query('UPDATE products SET bundle_size = 10, bundle_price = 800 WHERE id = $1', [bundled]);
+    [line] = await cart();
+    expect(line.bundleUnavailable).toBe(true);
+    expect(line.unitsRequired).toBe(0);
+  });
+
+  test('adding to an existing bundle line keeps the pack size the buyer first saw', async () => {
+    await add(bundled, 1, 'bundle');
+    await pool.query('UPDATE products SET bundle_size = 10, bundle_price = 800 WHERE id = $1', [bundled]);
+    await add(bundled, 1, 'bundle');
+    const { rows } = await pool.query(
+      "SELECT bundle_size_at_add FROM cart_items WHERE user_id = $1 AND purchase_type = 'bundle'",
+      [buyerId]
+    );
+    expect(rows[0].bundle_size_at_add).toBe(5);
+    const [line] = await cart();
+    expect(line.bundleUnavailable).toBe(true);
+  });
+
   test('adding a bundle to a product without one is rejected with 400', async () => {
     const res = await add(plain, 1, 'bundle');
     expect(res.status).toBe(400);
