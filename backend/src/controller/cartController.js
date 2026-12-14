@@ -37,14 +37,31 @@ async function getCart(req, res) {
 }
 
 /**
+ * Parse the optional purchaseType ('unit' default | 'bundle'); returns null when invalid.
+ */
+function parsePurchaseType(value) {
+  if (value === undefined || value === null || value === '') return 'unit';
+  return value === 'unit' || value === 'bundle' ? value : null;
+}
+
+const INVALID_PURCHASE_TYPE = {
+  success: false,
+  message: "purchaseType must be 'unit' or 'bundle'"
+};
+
+/**
  * Add item to cart
  * POST /api/v1/cart
- * Body: { productId, quantity }
+ * Body: { productId, quantity, purchaseType? ('unit' | 'bundle', default 'unit') }
  */
 async function addToCart(req, res) {
   try {
     const userId = req.user.dbId;
     const { productId, quantity } = req.body;
+    const purchaseType = parsePurchaseType(req.body.purchaseType);
+    if (purchaseType === null) {
+      return res.status(400).json(INVALID_PURCHASE_TYPE);
+    }
     
     // Validate input
     if (!productId) {
@@ -77,12 +94,19 @@ async function addToCart(req, res) {
       });
     }
     
+    if (purchaseType === 'bundle' && !product.bundle) {
+      return res.status(400).json({
+        success: false,
+        message: 'This product has no bundle'
+      });
+    }
+    
     // Check stock availability (warning only, don't block)
     if (product.quantity === 0) {
       logger.warn('Adding out of stock product to cart:', { productId, userId });
     }
     
-    const result = await cartModel.addToCart(userId, productId, quantity);
+    const result = await cartModel.addToCart(userId, productId, quantity, purchaseType);
     
     res.status(201).json({
       success: true,
@@ -109,6 +133,10 @@ async function updateCartItem(req, res) {
     const userId = req.user.dbId;
     const { productId } = req.params;
     const { quantity } = req.body;
+    const purchaseType = parsePurchaseType(req.body.purchaseType);
+    if (purchaseType === null) {
+      return res.status(400).json(INVALID_PURCHASE_TYPE);
+    }
     
     if (quantity === undefined) {
       return res.status(400).json({
@@ -129,7 +157,7 @@ async function updateCartItem(req, res) {
       return removeFromCart(req, res);
     }
     
-    const result = await cartModel.updateCartItem(userId, productId, quantity);
+    const result = await cartModel.updateCartItem(userId, productId, quantity, purchaseType);
     
     if (result.notFound) {
       return res.status(404).json({
@@ -155,14 +183,18 @@ async function updateCartItem(req, res) {
 
 /**
  * Remove item from cart
- * DELETE /api/v1/cart/:productId
+ * DELETE /api/v1/cart/:productId?purchaseType=unit|bundle (default unit)
  */
 async function removeFromCart(req, res) {
   try {
     const userId = req.user.dbId;
     const { productId } = req.params;
+    const purchaseType = parsePurchaseType(req.query.purchaseType ?? req.body?.purchaseType);
+    if (purchaseType === null) {
+      return res.status(400).json(INVALID_PURCHASE_TYPE);
+    }
     
-    const result = await cartModel.removeFromCart(userId, productId);
+    const result = await cartModel.removeFromCart(userId, productId, purchaseType);
     
     if (result.notFound) {
       return res.status(404).json({
@@ -243,6 +275,12 @@ async function saveForLater(req, res) {
   try {
     const userId = req.user.dbId;
     const { productId } = req.params;
+    if ((req.query.purchaseType ?? req.body?.purchaseType) === 'bundle') {
+      return res.status(400).json({
+        success: false,
+        message: 'Bundle items cannot be saved for later'
+      });
+    }
     
     const result = await cartModel.moveToSavedForLater(userId, productId);
     

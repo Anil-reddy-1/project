@@ -18,6 +18,28 @@ export type StockStatus = 'healthy' | 'low' | 'out';
 // Product status enum
 export type ProductStatus = 'active' | 'inactive';
 
+/** How a cart/order line is bought: single units (retail) or an admin-defined wholesale bundle. */
+export type PurchaseType = 'unit' | 'bundle';
+
+/** Wholesale bundle (one per product), with values derived by the server. */
+export interface ProductBundle {
+  /** Units per bundle */
+  size: number;
+  /** Bundle price set by the admin */
+  price: number;
+  /** Bundle MRP (explicit, or display price × size). Null if none. */
+  displayPrice: number | null;
+  /** price / size */
+  perUnitPrice: number;
+  /** Discount vs bundle MRP. Null if no MRP. */
+  discountPercent: number | null;
+  /** Saving vs buying the same units at retail. Null when the bundle is not cheaper. */
+  savingsVsRetail: number | null;
+  /** Admin views only */
+  marginPercent?: number | null;
+  belowMarginFloor?: boolean;
+}
+
 // Product interface
 export interface Product {
   id: string;
@@ -49,6 +71,8 @@ export interface Product {
   images: ProductImage[];
   stockStatus?: StockStatus;
   lowStockPercentage?: number;
+  /** Wholesale bundle, or null/absent when the product has none */
+  bundle?: ProductBundle | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -71,6 +95,10 @@ export interface CreateProductData {
   displayPrice?: number;
   minimumMarginPercent?: number;
   status?: ProductStatus;
+  /** Wholesale bundle. '' clears (edit only). */
+  bundleSize?: number | '';
+  bundlePrice?: number | '';
+  bundleDisplayPrice?: number | '';
 }
 
 // Product update data
@@ -89,6 +117,10 @@ export interface UpdateProductData {
   displayPrice?: number;
   minimumMarginPercent?: number;
   status?: ProductStatus;
+  /** Wholesale bundle. '' clears (edit only). */
+  bundleSize?: number | '';
+  bundlePrice?: number | '';
+  bundleDisplayPrice?: number | '';
 }
 
 // Product filters

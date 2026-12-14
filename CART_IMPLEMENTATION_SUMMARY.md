@@ -474,6 +474,18 @@ DELETE /api/v1/addresses/:id        - Delete address
 
 ---
 
+## Wholesale Bundles (added later)
+
+A product can have one admin-defined wholesale bundle (see "Wholesale bundle pricing" in `API_REFERENCE.md`).
+In the cart:
+
+- A line is identified by `(product, purchaseType)`; `cart_items` is unique on `(user_id, product_id, purchase_type)`.
+- Bundle lines: `quantity` = number of bundles, `unitsRequired = quantity x bundleSize`, `linePrice = quantity x bundlePrice`.
+- Subtotal uses `linePrice`; the savings figure for a bundle line is `bundle.savingsVsRetail x quantity`.
+- MOQ and the MOQ-based extra charge apply to unit lines only.
+- Stock status is computed from the units needed by all lines of the product (unit + bundle) together.
+- If the admin removes a bundle, the cart line stays with `bundleUnavailable: true`; the buyer must remove it to check out.
+
 ## Conclusion
 
 The cart functionality implementation is **100% complete** with all 30 tasks finished. The system provides a robust, user-friendly shopping cart experience with:

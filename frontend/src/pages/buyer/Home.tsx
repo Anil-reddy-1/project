@@ -12,6 +12,7 @@ import { useCart } from '../../context/CartContext';
 import { useProducts } from '../../hooks/useProducts';
 import { useWishlist } from '../../hooks/useWishlist';
 import { usePageMeta } from '../../hooks/usePageMeta';
+import { findCartLine } from '../../lib/bundle';
 
 const CATEGORIES = [
   { label: 'All', value: null },
@@ -52,7 +53,9 @@ export function BuyerHome() {
     if (searchQuery.trim()) navigate(`/buyer/products?search=${encodeURIComponent(searchQuery.trim())}`);
   };
 
-  const cartQuantity = (productId: string) => cartItems.find((i) => i.product.id === productId)?.quantity || 0;
+  // Single-unit and bundle lines of the same product are separate cart lines
+  const cartQuantity = (productId: string) => findCartLine(cartItems, productId, 'unit')?.quantity || 0;
+  const bundleQuantity = (productId: string) => findCartLine(cartItems, productId, 'bundle')?.quantity || 0;
   const setQuantity = async (productId: string, quantity: number) => {
     if (quantity <= 0) await removeFromCart(productId);
     else await updateQuantity(productId, quantity);
@@ -67,6 +70,8 @@ export function BuyerHome() {
       cartQuantity={cartQuantity(product.id)}
       onWishlistToggle={(id, inList) => toggleWishlist(id, inList)}
       onAddToCart={(id, qty) => addToCart(id, qty)}
+      onAddBundle={(id) => addToCart(id, 1, 'bundle')}
+      bundleCartQuantity={bundleQuantity(product.id)}
       onSetQuantity={setQuantity}
       onViewCart={() => navigate('/buyer/cart')}
     />

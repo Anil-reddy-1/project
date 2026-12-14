@@ -84,6 +84,26 @@ const createProductSchema = Joi.object({
       'number.min': 'Display price cannot be negative'
     }),
 
+  // Wholesale bundle (one per product): size and price together; null/'' clears
+  bundleSize: Joi.number().integer().min(2).allow(null, '').optional()
+    .messages({
+      'number.base': 'Bundle size must be a number',
+      'number.integer': 'Bundle size must be a whole number',
+      'number.min': 'Bundle size must be at least 2'
+    }),
+
+  bundlePrice: Joi.number().positive().allow(null, '').optional()
+    .messages({
+      'number.base': 'Bundle price must be a number',
+      'number.positive': 'Bundle price must be greater than 0'
+    }),
+
+  bundleDisplayPrice: Joi.number().positive().allow(null, '').optional()
+    .messages({
+      'number.base': 'Bundle display price must be a number',
+      'number.positive': 'Bundle display price must be greater than 0'
+    }),
+
   minimumMarginPercent: Joi.number().min(0).max(100).allow(null, '').optional()
     .messages({
       'number.base': 'Minimum margin percent must be a number',
@@ -168,6 +188,26 @@ const updateProductSchema = Joi.object({
     .messages({
       'number.base': 'Display price must be a number',
       'number.min': 'Display price cannot be negative'
+    }),
+
+  // Wholesale bundle (one per product): size and price together; null/'' clears
+  bundleSize: Joi.number().integer().min(2).allow(null, '').optional()
+    .messages({
+      'number.base': 'Bundle size must be a number',
+      'number.integer': 'Bundle size must be a whole number',
+      'number.min': 'Bundle size must be at least 2'
+    }),
+
+  bundlePrice: Joi.number().positive().allow(null, '').optional()
+    .messages({
+      'number.base': 'Bundle price must be a number',
+      'number.positive': 'Bundle price must be greater than 0'
+    }),
+
+  bundleDisplayPrice: Joi.number().positive().allow(null, '').optional()
+    .messages({
+      'number.base': 'Bundle display price must be a number',
+      'number.positive': 'Bundle display price must be greater than 0'
     }),
 
   minimumMarginPercent: Joi.number().min(0).max(100).allow(null, '').optional()

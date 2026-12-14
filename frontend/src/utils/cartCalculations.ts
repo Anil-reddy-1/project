@@ -44,7 +44,8 @@ export interface InvoiceCalculation {
  */
 export function calculateSubtotal(cartItems: CartItem[]): number {
   return cartItems.reduce((sum, item) => {
-    const price = item.product.sellingPrice ?? item.product.price ?? 0;
+    // linePrice is the price of one cart quantity (selling price for units, bundle price for bundles)
+    const price = item.linePrice ?? item.product.sellingPrice ?? item.product.price ?? 0;
     return sum + (price * item.quantity);
   }, 0);
 }
@@ -54,6 +55,10 @@ export function calculateSubtotal(cartItems: CartItem[]): number {
  */
 export function calculateSavings(cartItems: CartItem[]): number {
   return cartItems.reduce((sum, item) => {
+    if (item.purchaseType === 'bundle') {
+      // Saving vs buying the same units at retail; null when the bundle is not cheaper
+      return sum + (item.product.bundle?.savingsVsRetail ?? 0) * item.quantity;
+    }
     const selling = item.product.sellingPrice ?? item.product.price ?? 0;
     const display = item.product.displayPrice ?? 0;
     if (display > selling) {
@@ -71,6 +76,8 @@ export function checkMOQViolations(cartItems: CartItem[]): MOQViolation[] {
   const violations: MOQViolation[] = [];
   
   for (const item of cartItems) {
+    // Minimum order quantity applies to single units only; a bundle is already a bulk quantity
+    if (item.purchaseType === 'bundle') continue;
     if (item.quantity < item.product.minOrderQuantity) {
       violations.push({
         productId: item.product.id,

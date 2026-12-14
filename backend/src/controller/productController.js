@@ -225,6 +225,15 @@ async function createProduct(req, res) {
       fileCount: req.files?.length || 0
     });
     
+    if (error.code === 'VALIDATION_ERROR') { // e.g. invalid wholesale bundle fields
+      return res.status(400).json({
+        success: false,
+        message: error.message,
+        error: 'VALIDATION_ERROR',
+        errors: error.errors || []
+      });
+    }
+
     if (error.code === '23505') { // Unique constraint violation (duplicate SKU)
       return res.status(409).json({
         success: false,
@@ -283,6 +292,14 @@ async function updateProduct(req, res) {
     });
   } catch (error) {
     logger.error('Update product error:', { error: error.message, id: req.params.id });
+    if (error.code === 'VALIDATION_ERROR') {
+      return res.status(400).json({
+        success: false,
+        message: error.message,
+        error: 'VALIDATION_ERROR',
+        errors: error.errors || []
+      });
+    }
     res.status(500).json({
       success: false,
       message: 'Failed to update product',

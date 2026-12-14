@@ -17,6 +17,31 @@ const {
 } = require('../utils/otp');
 
 /**
+ * Throws if any bundle line's bundle no longer exists (admin removed it after it was added).
+ */
+function assertBundlesAvailable(cartItems) {
+  const gone = cartItems.filter((item) => item.bundleUnavailable);
+  if (gone.length > 0) {
+    const names = gone.map((item) => item.product.name).join(', ');
+    throw new BadRequestError(
+      `The wholesale bundle was removed or changed for: ${names}. Remove it from your cart to continue.`
+    );
+  }
+}
+
+/**
+ * Stock requirements in UNITS, summed per product across unit and bundle lines,
+ * so a product held as singles and as a bundle is checked (and deducted) once.
+ */
+function unitsByProduct(cartItems) {
+  const totals = new Map();
+  for (const item of cartItems) {
+    totals.set(item.product.id, (totals.get(item.product.id) || 0) + item.unitsRequired);
+  }
+  return [...totals.entries()].map(([productId, quantity]) => ({ productId, quantity }));
+}
+
+/**
  * Look up the delivery partner currently assigned to an order (null if none).
  */
 async function findAssignedDelivery(orderId) {
@@ -64,11 +89,9 @@ async function placeOrder(userId, firebaseUid, { addressId, paymentMethod = 'COD
       throw new NotFoundError('Delivery address not found or does not belong to user.', 'Address');
     }
     
-    // 3. Prepare items for stock validation
-    const itemsToValidate = cartItems.map(item => ({
-      productId: item.product.id,
-      quantity: item.quantity
-    }));
+    // 3. Prepare items for stock validation (units, summed per product)
+    assertBundlesAvailable(cartItems);
+    const itemsToValidate = unitsByProduct(cartItems);
     
     // 4. Validate stock availability
     const stockValidation = await stockModel.validateStockAvailability(itemsToValidate);
@@ -88,7 +111,8 @@ async function placeOrder(userId, firebaseUid, { addressId, paymentMethod = 'COD
     const orderItemsData = [];
     
     for (const cartItem of cartItems) {
-      const unitPrice = parseFloat(cartItem.product.sellingPrice || cartItem.product.price);
+      // linePrice is the price of one cart quantity: selling price (unit) or bundle price (bundle)
+      const unitPrice = parseFloat(cartItem.linePrice);
       const itemTotal = unitPrice * cartItem.quantity;
       totalAmount += itemTotal;
       
@@ -98,7 +122,9 @@ async function placeOrder(userId, firebaseUid, { addressId, paymentMethod = 'COD
         productSku: cartItem.product.sku,
         quantity: cartItem.quantity,
         unitPrice,
-        totalPrice: itemTotal
+        totalPrice: itemTotal,
+        purchaseType: cartItem.purchaseType,
+        bundleSize: cartItem.purchaseType === 'bundle' ? cartItem.product.bundle.size : null
       });
     }
     
@@ -124,8 +150,8 @@ async function placeOrder(userId, firebaseUid, { addressId, paymentMethod = 'COD
     
     const order = await orderModel.createOrder(orderData, orderItemsData, client);
     
-    // 7. Deduct stock for each item
-    for (const item of orderItemsData) {
+    // 7. Deduct stock once per product, in units
+    for (const item of itemsToValidate) {
       await stockModel.deductStock(
         item.productId,
         item.quantity,
@@ -719,11 +745,11 @@ async function cancelOrder(orderId, userId, userRole, reason) {
       throw new BadRequestError(`Cannot cancel order with status '${order.orderStatus}'. Only pending or confirmed orders can be cancelled.`);
     }
     
-    // Restore stock for each item
+    // Restore stock for each item, in units (bundle lines: bundles x bundle size)
     for (const item of order.items) {
       await stockModel.restoreStock(
         item.productId,
-        item.quantity,
+        item.quantity * (item.purchaseType === 'bundle' && item.bundleSize ? item.bundleSize : 1),
         `Order ${order.orderNumber} cancelled: ${reason}`,
         order.id,
         client
@@ -775,10 +801,10 @@ async function validateOrderPlacement(userId, addressId) {
   
   // Check stock
   if (cartItems && cartItems.length > 0) {
-    const itemsToValidate = cartItems.map(item => ({
-      productId: item.product.id,
-      quantity: item.quantity
-    }));
+    cartItems.filter((item) => item.bundleUnavailable).forEach((item) => {
+      errors.push(`${item.product.name}: wholesale bundle was removed or changed`);
+    });
+    const itemsToValidate = unitsByProduct(cartItems);
     
     const stockValidation = await stockModel.validateStockAvailability(itemsToValidate);
     const unavailableItems = stockValidation.filter(item => !item.available);

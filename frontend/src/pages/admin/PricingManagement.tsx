@@ -12,6 +12,8 @@ import {
   LoadingSpinner,
   EmptyState,
 } from '../../components/ui';
+import { BundleFields, type BundleFieldsValue } from '../../components/products/BundleFields';
+import { validateBundleFields } from '../../lib/bundle';
 import { pricingService } from '../../services';
 import type {
   PriceData,
@@ -71,6 +73,10 @@ export function PricingManagement() {
     minimumMarginPercent: '',
     reason: '',
   });
+  const emptyBundle: BundleFieldsValue = { bundleSize: '', bundlePrice: '', bundleDisplayPrice: '' };
+  const [bundleForm, setBundleForm] = useState<BundleFieldsValue>(emptyBundle);
+  const [initialBundleForm, setInitialBundleForm] = useState<BundleFieldsValue>(emptyBundle);
+  const bundleError = validateBundleFields(bundleForm);
 
   // Computed from form
   const [computed, setComputed] = useState({
@@ -217,6 +223,13 @@ export function PricingManagement() {
       minimumMarginPercent: item.minimumMarginPercent != null ? String(item.minimumMarginPercent) : '',
       reason: '',
     });
+    const loadedBundle: BundleFieldsValue = {
+      bundleSize: item.bundleSize != null ? String(item.bundleSize) : '',
+      bundlePrice: item.bundlePrice != null ? String(item.bundlePrice) : '',
+      bundleDisplayPrice: item.bundleDisplayPrice != null ? String(item.bundleDisplayPrice) : '',
+    };
+    setBundleForm(loadedBundle);
+    setInitialBundleForm(loadedBundle);
     setSuggestedPrice(null);
     setTargetMargin('');
     setFormErrors({});
@@ -225,7 +238,7 @@ export function PricingManagement() {
 
   /* ── Submit price update ── */
   const handleUpdate = async () => {
-    if (!selectedItem || !computed.isValid) return;
+    if (!selectedItem || !computed.isValid || bundleError) return;
 
     const payload: UpdatePricePayload = {};
     if (form.costPrice) payload.costPrice = parseFloat(form.costPrice);
@@ -234,7 +247,18 @@ export function PricingManagement() {
     if (form.minimumMarginPercent) payload.minimumMarginPercent = parseFloat(form.minimumMarginPercent);
     if (form.reason) payload.reason = form.reason;
 
-    if (!payload.sellingPrice && !payload.displayPrice && !payload.costPrice) {
+    // Bundle: only when changed. Emptying every field removes the bundle (null clears it).
+    const bundleChanged = (Object.keys(bundleForm) as (keyof BundleFieldsValue)[]).some(
+      k => bundleForm[k] !== initialBundleForm[k],
+    );
+    if (bundleChanged) {
+      const cleared = !bundleForm.bundleSize && !bundleForm.bundlePrice && !bundleForm.bundleDisplayPrice;
+      payload.bundleSize = cleared ? null : parseInt(bundleForm.bundleSize, 10);
+      payload.bundlePrice = cleared ? null : parseFloat(bundleForm.bundlePrice);
+      payload.bundleDisplayPrice = cleared || !bundleForm.bundleDisplayPrice ? null : parseFloat(bundleForm.bundleDisplayPrice);
+    }
+
+    if (!payload.sellingPrice && !payload.displayPrice && !payload.costPrice && !bundleChanged) {
       setFormErrors({ submit: 'Please enter at least one price to update.' });
       return;
     }
@@ -407,6 +431,24 @@ export function PricingManagement() {
       ),
     },
     {
+      key: 'bundle',
+      label: 'BUNDLE',
+      render: (item: PriceData) =>
+        item.bundle ? (
+          <div>
+            <div className="font-semibold text-ink">
+              {item.bundle.size} × {fmt(item.bundle.price)}
+            </div>
+            <div className="text-xs text-ink-2">{fmt(item.bundle.perUnitPrice)} / unit</div>
+            {item.bundle.belowMarginFloor && (
+              <div className="text-xs text-bad font-medium mt-0.5">⚠ Bundle below min margin</div>
+            )}
+          </div>
+        ) : (
+          <span className="text-ink-3">—</span>
+        ),
+    },
+    {
       key: 'audit',
       label: 'LAST EDIT',
       render: (item: PriceData) => (
@@ -501,7 +543,7 @@ export function PricingManagement() {
         </PageHeader>
 
         {/* Stats */}
-        <div className="grid gap-6 md:grid-cols-4">
+        <div className="grid gap-6 md:grid-cols-5">
           <StatsCard
             title="PRODUCTS MANAGED"
             value={stats?.totalProducts?.toString() || '0'}
@@ -528,6 +570,13 @@ export function PricingManagement() {
             value={stats?.lowMarginProducts?.toString() || '0'}
             subtitle="Below minimum threshold"
             icon={<svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" /></svg>}
+            trend="neutral"
+          />
+          <StatsCard
+            title="LOW MARGIN BUNDLES"
+            value={stats?.lowMarginBundleCount?.toString() || '0'}
+            subtitle="Bundle margin below minimum"
+            icon={<svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" /></svg>}
             trend="neutral"
           />
         </div>
@@ -692,6 +741,14 @@ export function PricingManagement() {
               </div>
             </div>
 
+            <BundleFields
+              value={bundleForm}
+              onChange={setBundleForm}
+              sellingPrice={form.sellingPrice ? parseFloat(form.sellingPrice) : null}
+              costPrice={form.costPrice ? parseFloat(form.costPrice) : null}
+              minimumMarginPercent={form.minimumMarginPercent ? parseFloat(form.minimumMarginPercent) : null}
+            />
+
             {/* Suggest selling price from target margin */}
             <div className="p-4 bg-[#E3ECF3] border border-info/30 rounded-lg">
               <p className="text-xs font-semibold text-info mb-2 uppercase tracking-wide">
@@ -765,7 +822,7 @@ export function PricingManagement() {
               <ActionButton variant="secondary" onClick={() => setIsEditModalOpen(false)} disabled={submitting}>
                 Cancel
               </ActionButton>
-              <ActionButton variant="primary" onClick={handleUpdate} disabled={submitting || !computed.isValid}>
+              <ActionButton variant="primary" onClick={handleUpdate} disabled={submitting || !computed.isValid || !!bundleError}>
                 {submitting ? 'Saving…' : 'Save Pricing'}
               </ActionButton>
             </div>
@@ -851,7 +908,7 @@ export function PricingManagement() {
                 <table className="min-w-full divide-y divide-line">
                   <thead className="bg-paper sticky top-0">
                     <tr>
-                      {['Date', 'Type', 'Cost', 'Display Price', 'Selling Price', 'Changed By'].map(h => (
+                      {['Date', 'Type', 'Cost', 'Display Price', 'Selling Price', 'Bundle', 'Changed By'].map(h => (
                         <th key={h} className="px-3 py-2 text-left text-xs font-medium text-ink-2 uppercase">
                           {h}
                         </th>
@@ -877,6 +934,15 @@ export function PricingManagement() {
                           <span className="text-ink-3 line-through">{fmt(r.previousSellingPrice)}</span>
                           {' → '}
                           <span className="font-medium text-ink">{fmt(r.newSellingPrice)}</span>
+                        </td>
+                        <td className="px-3 py-2 text-xs">
+                          {r.previousBundlePrice != null || r.newBundlePrice != null ? (
+                            <span className="text-ink-2">
+                              {r.previousBundlePrice != null ? `${r.previousBundleSize} × ${fmt(r.previousBundlePrice)}` : 'none'}
+                              {' → '}
+                              {r.newBundlePrice != null ? `${r.newBundleSize} × ${fmt(r.newBundlePrice)}` : 'removed'}
+                            </span>
+                          ) : <span className="text-ink-3">—</span>}
                         </td>
                         <td className="px-3 py-2 text-xs text-ink-2">{r.changedByName || '—'}</td>
                       </tr>

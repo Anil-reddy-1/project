@@ -5,6 +5,7 @@ import { orderService, type Order } from '../../services/order.service';
 import { cartService } from '../../services/cart.service';
 import { useCart } from '../../context/CartContext';
 import { formatINR } from '../ui/PriceBlock';
+import { formatBundleLabel } from '../../lib/bundle';
 import { showErrorToast, showSuccessToast } from '../../utils/toast';
 
 /**
@@ -44,7 +45,7 @@ export function ReorderStrip() {
     let added = 0;
     for (const item of order.items) {
       try {
-        await cartService.addToCart(item.productId, item.quantity);
+        await cartService.addToCart(item.productId, item.quantity, item.purchaseType ?? 'unit');
         added += 1;
       } catch {
         /* unavailable or out of stock: skipped, reported below */
@@ -78,7 +79,11 @@ export function ReorderStrip() {
           <li key={item.id} className="flex items-center gap-3 py-2.5 text-sm">
             <span className="min-w-0 flex-1">
               <span className="block truncate font-medium text-ink">{item.productName}</span>
-              <span className="text-xs text-ink-2">Qty {item.quantity}</span>
+              <span className="text-xs text-ink-2">
+                {item.purchaseType === 'bundle' && item.bundleSize
+                  ? formatBundleLabel(item.bundleSize, item.quantity)
+                  : `Qty ${item.quantity}`}
+              </span>
             </span>
             <span className="font-mono tabular-nums text-ink">{formatINR(item.totalPrice)}</span>
           </li>

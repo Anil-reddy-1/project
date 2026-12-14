@@ -20,6 +20,8 @@ import { showErrorToast, showToast } from '../../utils/toast';
 import { fadeVariants } from '../../utils/animations';
 import type { Address, AddressFormData } from '../../types/address.types';
 import { usePageMeta } from '../../hooks/usePageMeta';
+import { calculateSubtotal, calculateSavings } from '../../utils/cartCalculations';
+import { formatBundleLabel } from '../../lib/bundle';
 
 export function Checkout() {
   usePageMeta({
@@ -47,19 +49,11 @@ export function Checkout() {
 
   // Calculate totals
   const { subtotal, itemCount, hasStockIssues, totalSavings } = useMemo(() => {
-    const subtotal = cartItems.reduce(
-      (sum, item) => sum + ((item.product.sellingPrice ?? item.product.price ?? 0) * item.quantity),
-      0
-    );
-    const totalSavings = cartItems.reduce((sum, item) => {
-      const selling = item.product.sellingPrice ?? item.product.price ?? 0;
-      const display = item.product.displayPrice ?? 0;
-      if (display > selling) {
-        return sum + ((display - selling) * item.quantity);
-      }
-      return sum;
-    }, 0);
-    const itemCount = cartItems.reduce((sum, item) => sum + item.quantity, 0);
+    // Bundle lines are priced at the bundle price (linePrice), not selling price x quantity
+    const subtotal = calculateSubtotal(cartItems);
+    const totalSavings = calculateSavings(cartItems);
+    // Units that will actually be delivered (a bundle line is quantity x pack size)
+    const itemCount = cartItems.reduce((sum, item) => sum + (item.unitsRequired ?? item.quantity), 0);
     const hasStockIssues = cartItems.some(item => item.product.hasStockIssue);
     
     return { subtotal, itemCount, hasStockIssues, totalSavings };
@@ -348,14 +342,24 @@ export function Checkout() {
                       <h3 className="font-display text-[15px] font-medium text-ink truncate">{item.product.name}</h3>
                       <p className="text-[11px] uppercase tracking-[0.14em] text-ink-3 mt-0.5">SKU {item.product.sku}</p>
                       <div className="flex items-center gap-2 mt-2 text-xs text-ink-2 tabular-nums">
-                        <span>Qty {item.quantity}</span>
-                        <span className="text-ink-3">×</span>
-                        <span className="font-medium text-ink">₹{item.product.price.toFixed(2)}</span>
+                        {item.purchaseType === 'bundle' && item.product.bundle ? (
+                          <>
+                            <span>{formatBundleLabel(item.product.bundle.size, item.quantity)}</span>
+                            <span className="text-ink-3">@</span>
+                            <span className="font-medium text-ink">₹{(item.linePrice ?? item.product.bundle.price).toFixed(2)}</span>
+                          </>
+                        ) : (
+                          <>
+                            <span>Qty {item.quantity}</span>
+                            <span className="text-ink-3">×</span>
+                            <span className="font-medium text-ink">₹{(item.linePrice ?? item.product.price).toFixed(2)}</span>
+                          </>
+                        )}
                       </div>
                     </div>
                     <div className="text-right shrink-0">
                       <p className="shop-price text-[15px]">
-                        ₹{(item.product.price * item.quantity).toFixed(2)}
+                        ₹{((item.linePrice ?? item.product.price) * item.quantity).toFixed(2)}
                       </p>
                       {item.product.hasStockIssue && (
                         <span className="inline-flex items-center gap-1 text-[11px] font-medium text-bad mt-1">

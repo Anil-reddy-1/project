@@ -19,6 +19,7 @@ import type {
   RemoveSavedItemResponse,
   MoveToWishlistResponse,
 } from '../types/cart.types';
+import type { PurchaseType } from '../types/product.types';
 
 class CartService {
   private readonly baseUrl = '/cart';
@@ -33,24 +34,33 @@ class CartService {
   /**
    * Add item to cart
    */
-  async addToCart(productId: string, quantity: number = 1): Promise<AddToCartResponse> {
-    const data: AddToCartRequest = { productId, quantity };
+  async addToCart(
+    productId: string,
+    quantity: number = 1,
+    purchaseType: PurchaseType = 'unit',
+  ): Promise<AddToCartResponse> {
+    const data: AddToCartRequest = { productId, quantity, purchaseType };
     return api.post<AddToCartResponse>(this.baseUrl, data);
   }
 
   /**
    * Update cart item quantity
    */
-  async updateCartItem(productId: string, quantity: number): Promise<UpdateCartItemResponse> {
-    const data: UpdateCartItemRequest = { quantity };
+  async updateCartItem(
+    productId: string,
+    quantity: number,
+    purchaseType: PurchaseType = 'unit',
+  ): Promise<UpdateCartItemResponse> {
+    const data: UpdateCartItemRequest = { quantity, purchaseType };
     return api.put<UpdateCartItemResponse>(`${this.baseUrl}/${productId}`, data);
   }
 
   /**
    * Remove item from cart
    */
-  async removeFromCart(productId: string): Promise<RemoveFromCartResponse> {
-    return api.delete<RemoveFromCartResponse>(`${this.baseUrl}/${productId}`);
+  async removeFromCart(productId: string, purchaseType: PurchaseType = 'unit'): Promise<RemoveFromCartResponse> {
+    const query = purchaseType === 'bundle' ? '?purchaseType=bundle' : '';
+    return api.delete<RemoveFromCartResponse>(`${this.baseUrl}/${productId}${query}`);
   }
 
   /**
@@ -105,18 +115,26 @@ class CartService {
   /**
    * Increment cart item quantity
    */
-  async incrementQuantity(productId: string, currentQuantity: number): Promise<UpdateCartItemResponse> {
-    return this.updateCartItem(productId, currentQuantity + 1);
+  async incrementQuantity(
+    productId: string,
+    currentQuantity: number,
+    purchaseType: PurchaseType = 'unit',
+  ): Promise<UpdateCartItemResponse> {
+    return this.updateCartItem(productId, currentQuantity + 1, purchaseType);
   }
 
   /**
    * Decrement cart item quantity (minimum 1)
    */
-  async decrementQuantity(productId: string, currentQuantity: number): Promise<UpdateCartItemResponse | RemoveFromCartResponse> {
+  async decrementQuantity(
+    productId: string,
+    currentQuantity: number,
+    purchaseType: PurchaseType = 'unit',
+  ): Promise<UpdateCartItemResponse | RemoveFromCartResponse> {
     if (currentQuantity <= 1) {
-      return this.removeFromCart(productId);
+      return this.removeFromCart(productId, purchaseType);
     }
-    return this.updateCartItem(productId, currentQuantity - 1);
+    return this.updateCartItem(productId, currentQuantity - 1, purchaseType);
   }
 
   /**

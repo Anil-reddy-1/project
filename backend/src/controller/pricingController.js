@@ -89,7 +89,10 @@ async function getAllPricing(req, res, next) {
 async function updateProductPrice(req, res, next) {
   try {
     const { id } = req.params;
-    const { costPrice, displayPrice, sellingPrice, minimumMarginPercent, reason } = req.validatedBody;
+    const {
+      costPrice, displayPrice, sellingPrice, minimumMarginPercent,
+      bundleSize, bundlePrice, bundleDisplayPrice, reason,
+    } = req.validatedBody;
     const changedBy = req.user.uid;
 
     const product = await productModel.findProductById(id);
@@ -99,7 +102,7 @@ async function updateProductPrice(req, res, next) {
 
     const priceUpdate = await productModel.updateProductPricing(
       id,
-      { costPrice, displayPrice, sellingPrice, minimumMarginPercent },
+      { costPrice, displayPrice, sellingPrice, minimumMarginPercent, bundleSize, bundlePrice, bundleDisplayPrice },
       reason,
       changedBy
     );
@@ -109,6 +112,8 @@ async function updateProductPrice(req, res, next) {
       displayPrice,
       sellingPrice,
       minimumMarginPercent,
+      bundleSize,
+      bundlePrice,
       changedBy,
     });
 
@@ -225,6 +230,9 @@ async function exportPricing(req, res, next) {
       { label: 'Gross Margin %', value: 'grossMarginPercent' },
       { label: 'Markup %', value: 'markupPercent' },
       { label: 'Min Margin %', value: 'minimumMarginPercent' },
+      { label: 'Bundle Size (units)', value: 'bundleSize' },
+      { label: 'Bundle Price (₹)', value: 'bundlePrice' },
+      { label: 'Bundle Margin %', value: 'bundleMarginPercent' },
       { label: 'Below Min Margin', value: 'isBelowMinMargin' },
       { label: 'Last Updated', value: 'lastUpdated' },
       { label: 'Changed By', value: 'changedByName' },

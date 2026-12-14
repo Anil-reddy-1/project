@@ -1,6 +1,8 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import type { ReactNode } from 'react';
 import type { CartItem, SavedItem } from '../types/cart.types';
+import type { PurchaseType } from '../types/product.types';
+import { cartLineKey, findCartLine } from '../lib/bundle';
 import { cartService } from '../services/cart.service';
 import { toast } from '../utils/toast';
 import { handleError, validateQuantity } from '../utils/errorHandler';
@@ -16,11 +18,12 @@ interface CartContextType {
   cartCount: number;
   
   // Cart operations
-  addToCart: (productId: string, quantity?: number) => Promise<void>;
-  updateQuantity: (productId: string, quantity: number) => Promise<void>;
-  incrementQuantity: (productId: string, currentQuantity: number) => Promise<void>;
-  decrementQuantity: (productId: string, currentQuantity: number) => Promise<void>;
-  removeFromCart: (productId: string) => Promise<void>;
+  // purchaseType defaults to 'unit' everywhere; pass 'bundle' to act on the wholesale bundle line
+  addToCart: (productId: string, quantity?: number, purchaseType?: PurchaseType) => Promise<void>;
+  updateQuantity: (productId: string, quantity: number, purchaseType?: PurchaseType) => Promise<void>;
+  incrementQuantity: (productId: string, currentQuantity: number, purchaseType?: PurchaseType) => Promise<void>;
+  decrementQuantity: (productId: string, currentQuantity: number, purchaseType?: PurchaseType) => Promise<void>;
+  removeFromCart: (productId: string, purchaseType?: PurchaseType) => Promise<void>;
   clearCart: () => Promise<void>;
   
   // Saved for later operations
@@ -31,7 +34,7 @@ interface CartContextType {
   // Other operations
   moveToWishlist: (productId: string) => Promise<void>;
   refreshCart: () => Promise<void>;
-  isInCart: (productId: string) => boolean;
+  isInCart: (productId: string, purchaseType?: PurchaseType) => boolean;
 }
 
 // Create context with undefined default
@@ -102,7 +105,7 @@ export const CartProvider: React.FC<CartProviderProps> = ({ children }) => {
   /**
    * Add item to cart
    */
-  const addToCart = useCallback(async (productId: string, quantity: number = 1) => {
+  const addToCart = useCallback(async (productId: string, quantity: number = 1, purchaseType: PurchaseType = 'unit') => {
     // Validate quantity
     const validationError = validateQuantity(quantity);
     if (validationError) {
@@ -111,11 +114,11 @@ export const CartProvider: React.FC<CartProviderProps> = ({ children }) => {
     }
 
     try {
-      await cartService.addToCart(productId, quantity);
+      await cartService.addToCart(productId, quantity, purchaseType);
       await loadCartData();
       toast.success('Product added to cart');
     } catch (err) {
-      handleError(err, 'add-to-cart', { productId, quantity });
+      handleError(err, 'add-to-cart', { productId, quantity, purchaseType });
       throw err;
     }
   }, [loadCartData]);
@@ -123,7 +126,7 @@ export const CartProvider: React.FC<CartProviderProps> = ({ children }) => {
   /**
    * Update cart item quantity (with optimistic update)
    */
-  const updateQuantity = useCallback(async (productId: string, quantity: number) => {
+  const updateQuantity = useCallback(async (productId: string, quantity: number, purchaseType: PurchaseType = 'unit') => {
     // Validate quantity
     const validationError = validateQuantity(quantity);
     if (validationError) {
@@ -137,16 +140,16 @@ export const CartProvider: React.FC<CartProviderProps> = ({ children }) => {
       // Optimistic update
       setCartItems(prev => 
         prev.map(item => 
-          item.product.id === productId ? { ...item, quantity } : item
+          item.product.id === productId && item.purchaseType === purchaseType ? { ...item, quantity } : item
         )
       );
 
-      await cartService.updateCartItem(productId, quantity);
+      await cartService.updateCartItem(productId, quantity, purchaseType);
       await loadCartData();
     } catch (err) {
       // Rollback on error
       setCartItems(previousItems);
-      handleError(err, 'update-quantity', { productId, quantity });
+      handleError(err, 'update-quantity', { productId, quantity, purchaseType });
       throw err;
     }
   }, [cartItems, loadCartData]);
@@ -154,38 +157,38 @@ export const CartProvider: React.FC<CartProviderProps> = ({ children }) => {
   /**
    * Increment quantity by 1
    */
-  const incrementQuantity = useCallback(async (productId: string, currentQuantity: number) => {
-    await updateQuantity(productId, currentQuantity + 1);
+  const incrementQuantity = useCallback(async (productId: string, currentQuantity: number, purchaseType: PurchaseType = 'unit') => {
+    await updateQuantity(productId, currentQuantity + 1, purchaseType);
   }, [updateQuantity]);
 
   /**
    * Decrement quantity by 1 (removes if would be 0)
    */
-  const decrementQuantity = useCallback(async (productId: string, currentQuantity: number) => {
+  const decrementQuantity = useCallback(async (productId: string, currentQuantity: number, purchaseType: PurchaseType = 'unit') => {
     if (currentQuantity <= 1) {
-      await removeFromCart(productId);
+      await removeFromCart(productId, purchaseType);
     } else {
-      await updateQuantity(productId, currentQuantity - 1);
+      await updateQuantity(productId, currentQuantity - 1, purchaseType);
     }
   }, [updateQuantity]);
 
   /**
    * Remove item from cart (with optimistic update)
    */
-  const removeFromCart = useCallback(async (productId: string) => {
+  const removeFromCart = useCallback(async (productId: string, purchaseType: PurchaseType = 'unit') => {
     const previousItems = [...cartItems];
     
     try {
       // Optimistic update
-      setCartItems(prev => prev.filter(item => item.product.id !== productId));
+      setCartItems(prev => prev.filter(item => !(item.product.id === productId && item.purchaseType === purchaseType)));
 
-      await cartService.removeFromCart(productId);
+      await cartService.removeFromCart(productId, purchaseType);
       toast.success('Item removed from cart');
       await loadCartData();
     } catch (err) {
       // Rollback on error
       setCartItems(previousItems);
-      handleError(err, 'remove-from-cart', { productId });
+      handleError(err, 'remove-from-cart', { productId, purchaseType });
       throw err;
     }
   }, [cartItems, loadCartData]);
@@ -220,9 +223,10 @@ export const CartProvider: React.FC<CartProviderProps> = ({ children }) => {
     
     try {
       // Optimistic update - move item from cart to saved
-      const itemToSave = cartItems.find(item => item.product.id === productId);
+      // Only the single-unit line can be saved for later
+      const itemToSave = findCartLine(cartItems, productId, 'unit');
       if (itemToSave) {
-        setCartItems(prev => prev.filter(item => item.product.id !== productId));
+        setCartItems(prev => prev.filter(item => cartLineKey(item) !== cartLineKey(itemToSave)));
         setSavedItems(prev => [...prev, {
           savedItemId: '', // Will be set by API
           quantity: itemToSave.quantity,
@@ -257,12 +261,12 @@ export const CartProvider: React.FC<CartProviderProps> = ({ children }) => {
         setSavedItems(prev => prev.filter(item => item.product.id !== productId));
         
         // Check if item already exists in cart
-        const existingCartItem = cartItems.find(item => item.product.id === productId);
+        const existingCartItem = findCartLine(cartItems, productId, 'unit');
         if (existingCartItem) {
-          // Increment existing item
+          // Increment existing single-unit line
           setCartItems(prev =>
             prev.map(item =>
-              item.product.id === productId
+              item.product.id === productId && item.purchaseType === 'unit'
                 ? { ...item, quantity: item.quantity + itemToMove.quantity }
                 : item
             )
@@ -272,6 +276,10 @@ export const CartProvider: React.FC<CartProviderProps> = ({ children }) => {
           setCartItems(prev => [...prev, {
             cartItemId: '', // Will be set by API
             quantity: itemToMove.quantity,
+            purchaseType: 'unit' as const,
+            unitsRequired: itemToMove.quantity,
+            linePrice: itemToMove.product.sellingPrice,
+            bundleUnavailable: false,
             addedAt: new Date().toISOString(),
             updatedAt: new Date().toISOString(),
             product: { ...itemToMove.product, hasStockIssue: false }
@@ -319,8 +327,8 @@ export const CartProvider: React.FC<CartProviderProps> = ({ children }) => {
     const previousItems = [...cartItems];
     
     try {
-      // Optimistic update
-      setCartItems(prev => prev.filter(item => item.product.id !== productId));
+      // Optimistic update (single-unit line only; the server leaves a bundle line in the cart)
+      setCartItems(prev => prev.filter(item => !(item.product.id === productId && item.purchaseType === 'unit')));
 
       await cartService.moveToWishlist(productId);
       toast.success('Item moved to wishlist');
@@ -343,8 +351,8 @@ export const CartProvider: React.FC<CartProviderProps> = ({ children }) => {
   /**
    * Check if product is in cart
    */
-  const isInCart = useCallback((productId: string): boolean => {
-    return cartItems.some(item => item.product.id === productId);
+  const isInCart = useCallback((productId: string, purchaseType: PurchaseType = 'unit'): boolean => {
+    return findCartLine(cartItems, productId, purchaseType) !== undefined;
   }, [cartItems]);
 
   // Context value

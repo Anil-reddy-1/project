@@ -56,7 +56,7 @@ async function calculateSalesAnalytics(startDate, endDate, filters = {}) {
         p.id,
         p.name,
         p.sku,
-        SUM(oi.quantity) as units_sold,
+        SUM(oi.quantity * COALESCE(oi.bundle_size, 1)) as units_sold,
         COALESCE(SUM(oi.total_price), 0) as revenue
       FROM order_items oi
       JOIN orders o ON oi.order_id = o.id
@@ -108,7 +108,7 @@ async function calculateSalesAnalytics(startDate, endDate, filters = {}) {
       SELECT 
         cat.category as category,
         COUNT(DISTINCT oi.order_id) as orders,
-        SUM(oi.quantity) as units_sold,
+        SUM(oi.quantity * COALESCE(oi.bundle_size, 1)) as units_sold,
         COALESCE(SUM(oi.total_price), 0) as revenue
       FROM order_items oi
       JOIN orders o ON oi.order_id = o.id
@@ -259,9 +259,9 @@ async function calculateStockAnalytics(startDate, endDate, filters = {}) {
         p.sku,
         p.name,
         p.quantity as current_stock,
-        COALESCE(SUM(oi.quantity), 0) as units_sold,
+        COALESCE(SUM(oi.quantity * COALESCE(oi.bundle_size, 1)), 0) as units_sold,
         CASE 
-          WHEN p.quantity > 0 THEN ROUND((COALESCE(SUM(oi.quantity), 0)::numeric / p.quantity), 2)
+          WHEN p.quantity > 0 THEN ROUND((COALESCE(SUM(oi.quantity * COALESCE(oi.bundle_size, 1)), 0)::numeric / p.quantity), 2)
           ELSE 0
         END as turnover_ratio
       FROM products p
@@ -873,9 +873,9 @@ async function calculateFinancialSummaryAnalytics(startDate, endDate, filters = 
     // Cost of Goods Sold (COGS) - based on products sold
     const cogsQuery = `
       SELECT 
-        COALESCE(SUM(oi.quantity * COALESCE(p.cost_price, p.price * 0.6, 0)), 0) as total_cogs,
+        COALESCE(SUM(oi.quantity * COALESCE(oi.bundle_size, 1) * COALESCE(p.cost_price, p.price * 0.6, 0)), 0) as total_cogs,
         COALESCE(SUM(oi.total_price), 0) as total_sales,
-        COALESCE(SUM(oi.total_price) - SUM(oi.quantity * COALESCE(p.cost_price, p.price * 0.6, 0)), 0) as gross_profit
+        COALESCE(SUM(oi.total_price) - SUM(oi.quantity * COALESCE(oi.bundle_size, 1) * COALESCE(p.cost_price, p.price * 0.6, 0)), 0) as gross_profit
       FROM order_items oi
       JOIN orders o ON oi.order_id = o.id
       JOIN products p ON oi.product_id = p.id

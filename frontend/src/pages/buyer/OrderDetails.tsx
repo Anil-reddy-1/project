@@ -26,6 +26,7 @@ import { usePageMeta } from '../../hooks/usePageMeta';
 import { Timeline } from '../../components/ui/Timeline';
 import { TIMELINE_STEPS, getOrderStatus } from '../../lib/status';
 import { formatCoordinatesWithLabels } from '../../utils/geolocation';
+import { formatBundleLabel } from '../../lib/bundle';
 
 // Soft semantic pills for the storefront ("classic & modern")
 const TONE = {
@@ -358,7 +359,9 @@ export function OrderDetails() {
                       <p className="font-display text-[15px] font-medium text-ink">{item.productName}</p>
                       <p className="text-[11px] text-ink-3 font-mono mt-0.5">SKU {item.productSku}</p>
                       <p className="text-xs text-ink-2 mt-1">
-                        {item.quantity} × {money(item.unitPrice)}
+                        {item.purchaseType === 'bundle' && item.bundleSize
+                          ? `${formatBundleLabel(item.bundleSize, item.quantity)} · ${money(item.unitPrice)} per pack`
+                          : `${item.quantity} × ${money(item.unitPrice)}`}
                       </p>
                     </div>
                     <p className="shop-price text-[15px] shrink-0">{money(item.totalPrice)}</p>

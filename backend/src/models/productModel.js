@@ -1,9 +1,30 @@
 const pool = require('../config/db');
+const { computeBundleMetrics, resolveBundleUpdate, toBundleView } = require('../utils/bundlePricing');
 
 /**
  * Product Data Access Layer
  * Comprehensive product management with images, filtering, and statistics
  */
+
+/**
+ * Record a price_history row for a bundle change (no-op when nothing changed).
+ */
+async function recordBundleHistory(client, productId, prev, next, adminId, reason) {
+  const same = (a, b) => (a === null || a === undefined ? null : Number(a)) === (b === null || b === undefined ? null : Number(b));
+  if (same(prev.bundleSize, next.bundleSize) && same(prev.bundlePrice, next.bundlePrice)) return;
+  await client.query(
+    `INSERT INTO price_history (
+       product_id, previous_bundle_price, new_bundle_price,
+       previous_bundle_size, new_bundle_size, change_type, reason, changed_by
+     ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
+    [
+      productId,
+      prev.bundlePrice ?? null, next.bundlePrice ?? null,
+      prev.bundleSize ?? null, next.bundleSize ?? null,
+      'manual', reason || 'Bundle update', adminId || null,
+    ]
+  );
+}
 
 /**
  * Map database row to product object with images
@@ -48,7 +69,20 @@ function mapProductRow(row, includeCost = false) {
     updatedAt: row.updated_at,
     // Computed fields
     stockStatus: row.stock_status,
-    lowStockPercentage: row.low_stock_percentage
+    lowStockPercentage: row.low_stock_percentage,
+    // Wholesale bundle (one per product); null when the product has none
+    bundle: toBundleView(
+      computeBundleMetrics({
+        bundleSize: row.bundle_size,
+        bundlePrice: row.bundle_price,
+        bundleDisplayPrice: row.bundle_display_price,
+        sellingPrice,
+        displayPrice,
+        costPrice: row.cost_price,
+        minimumMarginPercent: row.minimum_margin_percent,
+      }),
+      includeCost
+    )
   };
 
   if (includeCost) {
@@ -74,6 +108,9 @@ async function createProduct(productData, imageUrls = []) {
       sellingPrice, costPrice, displayPrice, minimumMarginPercent
     } = productData;
 
+    // Validates size/price pairing; throws ValidationError (400) if invalid
+    const bundle = resolveBundleUpdate({}, productData);
+
     const effectiveSelling = sellingPrice !== undefined && sellingPrice !== null && sellingPrice !== ''
       ? parseFloat(sellingPrice)
       : (price !== undefined && price !== null && price !== '' ? parseFloat(price) : 0);
@@ -95,9 +132,10 @@ async function createProduct(productData, imageUrls = []) {
       INSERT INTO products (
         sku, name, description, category_tags, quantity, unit,
         min_stock, max_stock, min_order_quantity, price, status, primary_image_url,
-        cost_price, display_price, selling_price, minimum_margin_percent
+        cost_price, display_price, selling_price, minimum_margin_percent,
+        bundle_size, bundle_price, bundle_display_price
       )
-      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16)
+      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19)
       RETURNING *;
     `;
     
@@ -108,28 +146,33 @@ async function createProduct(productData, imageUrls = []) {
       minStock || 0, maxStock || null,
       minOrderQuantity || 1, effectiveSelling,
       status || 'active', primaryImageUrl,
-      effectiveCost, effectiveDisplay, effectiveSelling, effectiveMinMargin
+      effectiveCost, effectiveDisplay, effectiveSelling, effectiveMinMargin,
+      bundle.bundleSize, bundle.bundlePrice, bundle.bundleDisplayPrice
     ];
     
     const productResult = await client.query(productQuery, productValues);
     const product = productResult.rows[0];
 
     // Record initial price history if pricing is set
-    if (effectiveCost !== null || effectiveDisplay !== null || effectiveSelling > 0) {
+    if (effectiveCost !== null || effectiveDisplay !== null || effectiveSelling > 0 || bundle.bundleSize !== null) {
       await client.query(`
         INSERT INTO price_history (
           product_id,
           new_cost,
           new_display_price,
           new_selling_price,
+          new_bundle_price,
+          new_bundle_size,
           change_type,
           reason
-        ) VALUES ($1, $2, $3, $4, $5, $6);
+        ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8);
       `, [
         product.id,
         effectiveCost,
         effectiveDisplay,
         effectiveSelling,
+        bundle.bundlePrice,
+        bundle.bundleSize,
         'create',
         'Initial product creation pricing'
       ]);
@@ -353,7 +396,20 @@ async function updateProduct(id, updates, newImageUrls = []) {
   
   try {
     await client.query('BEGIN');
-    
+
+    // Merge any bundle fields over the current bundle and validate the result
+    const currentBundleRes = await client.query(
+      'SELECT bundle_size, bundle_price, bundle_display_price FROM products WHERE id = $1 FOR UPDATE',
+      [id]
+    );
+    const currentRow = currentBundleRes.rows[0] || {};
+    const currentBundle = {
+      bundleSize: currentRow.bundle_size,
+      bundlePrice: currentRow.bundle_price,
+      bundleDisplayPrice: currentRow.bundle_display_price,
+    };
+    const bundleUpdate = resolveBundleUpdate(currentBundle, updates);
+
     const setClauses = [];
     const queryParams = [];
     
@@ -397,6 +453,15 @@ async function updateProduct(id, updates, newImageUrls = []) {
       setClauses.push(`selling_price = $${queryParams.length}`);
     }
     
+    if (bundleUpdate.changed) {
+      queryParams.push(bundleUpdate.bundleSize);
+      setClauses.push(`bundle_size = $${queryParams.length}`);
+      queryParams.push(bundleUpdate.bundlePrice);
+      setClauses.push(`bundle_price = $${queryParams.length}`);
+      queryParams.push(bundleUpdate.bundleDisplayPrice);
+      setClauses.push(`bundle_display_price = $${queryParams.length}`);
+    }
+
     if (setClauses.length === 0 && newImageUrls.length === 0) {
       await client.query('ROLLBACK');
       return await findProductById(id, true);
@@ -415,6 +480,10 @@ async function updateProduct(id, updates, newImageUrls = []) {
       `;
       
       await client.query(updateQuery, queryParams);
+
+      if (bundleUpdate.changed) {
+        await recordBundleHistory(client, id, currentBundle, bundleUpdate, null, 'Bundle updated via product edit');
+      }
     }
     
     // Add new images if provided
@@ -789,6 +858,9 @@ async function getAllPricingData(filters = {}) {
       p.selling_price   AS "sellingPrice",
       COALESCE(p.selling_price, p.price) AS "effectiveSellingPrice",
       p.minimum_margin_percent AS "minimumMarginPercent",
+      p.bundle_size     AS "bundleSize",
+      p.bundle_price    AS "bundlePrice",
+      p.bundle_display_price AS "bundleDisplayPrice",
       p.last_changed    AS "lastChanged",
       p.changed_by      AS "changedBy",
       p.updated_at      AS "lastUpdated",
@@ -817,6 +889,16 @@ async function getAllPricingData(filters = {}) {
       category = row.category_tags[0];
     }
 
+    const bundleMetrics = computeBundleMetrics({
+      bundleSize: row.bundleSize,
+      bundlePrice: row.bundlePrice,
+      bundleDisplayPrice: row.bundleDisplayPrice,
+      sellingPrice: selling,
+      displayPrice: display,
+      costPrice: cost,
+      minimumMarginPercent: minMarginPct,
+    });
+
     return {
       id: row.id,
       productId: row.id,
@@ -836,6 +918,12 @@ async function getAllPricingData(filters = {}) {
       grossMarginPercent: metrics.grossMarginPercent,
       markupPercent: metrics.markupPercent,
       isBelowMinMargin,
+      // Wholesale bundle: raw admin-entered values (for editing) + derived view (admin, includes margin)
+      bundleSize: row.bundleSize !== null ? parseInt(row.bundleSize, 10) : null,
+      bundlePrice: row.bundlePrice !== null ? parseFloat(row.bundlePrice) : null,
+      bundleDisplayPrice: row.bundleDisplayPrice !== null ? parseFloat(row.bundleDisplayPrice) : null,
+      bundleMarginPercent: bundleMetrics ? bundleMetrics.marginPercent : null,
+      bundle: toBundleView(bundleMetrics, true),
       // Audit
       lastChanged: row.lastChanged,
       lastUpdated: row.lastUpdated,
@@ -885,7 +973,18 @@ async function getPricingStats() {
               < minimum_margin_percent
           THEN 1
         END
-      )                                                               AS low_margin_products
+      )                                                               AS low_margin_products,
+      COUNT(
+        CASE
+          WHEN bundle_price IS NOT NULL
+            AND bundle_size IS NOT NULL
+            AND minimum_margin_percent IS NOT NULL
+            AND cost_price IS NOT NULL
+            AND ((bundle_price - cost_price * bundle_size) / bundle_price) * 100
+              < minimum_margin_percent
+          THEN 1
+        END
+      )                                                               AS low_margin_bundles
     FROM products
     WHERE status != 'inactive';
   `;
@@ -898,16 +997,18 @@ async function getPricingStats() {
     avgMargin: parseFloat(stats.avg_margin || 0),
     productsOnOffer: parseInt(stats.products_on_offer || 0, 10),
     lowMarginProducts: parseInt(stats.low_margin_products || 0, 10),
+    lowMarginBundleCount: parseInt(stats.low_margin_bundles || 0, 10),
   };
 }
 
-async function updateProductPricing(id, { costPrice, displayPrice, sellingPrice, minimumMarginPercent }, reason, changedBy) {
+async function updateProductPricing(id, { costPrice, displayPrice, sellingPrice, minimumMarginPercent, bundleSize, bundlePrice, bundleDisplayPrice }, reason, changedBy) {
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
 
     const getProductQuery = `
-      SELECT cost_price, display_price, selling_price, price
+      SELECT cost_price, display_price, selling_price, price,
+             bundle_size, bundle_price, bundle_display_price
       FROM products WHERE id = $1 FOR UPDATE
     `;
     const productResult = await client.query(getProductQuery, [id]);
@@ -922,6 +1023,14 @@ async function updateProductPricing(id, { costPrice, displayPrice, sellingPrice,
     const prevSelling = current.selling_price
       ? parseFloat(current.selling_price)
       : current.price ? parseFloat(current.price) : null;
+
+    // Merge bundle input over the current bundle; throws ValidationError if the result is invalid
+    const prevBundle = {
+      bundleSize: current.bundle_size,
+      bundlePrice: current.bundle_price,
+      bundleDisplayPrice: current.bundle_display_price,
+    };
+    const nextBundle = resolveBundleUpdate(prevBundle, { bundleSize, bundlePrice, bundleDisplayPrice });
 
     let adminId = null;
     if (changedBy) {
@@ -951,12 +1060,16 @@ async function updateProductPricing(id, { costPrice, displayPrice, sellingPrice,
         selling_price           = COALESCE($3, selling_price),
         price                   = COALESCE($3, selling_price, price),
         minimum_margin_percent  = COALESCE($4, minimum_margin_percent),
+        bundle_size             = $7,
+        bundle_price            = $8,
+        bundle_display_price    = $9,
         last_changed            = CURRENT_TIMESTAMP,
         changed_by              = $5,
         updated_at              = CURRENT_TIMESTAMP
       WHERE id = $6
       RETURNING
-        cost_price, display_price, selling_price, minimum_margin_percent;
+        cost_price, display_price, selling_price, minimum_margin_percent,
+        bundle_size, bundle_price, bundle_display_price;
     `;
     const updateResult = await client.query(updateQuery, [
       costPrice !== undefined ? costPrice : null,
@@ -965,6 +1078,9 @@ async function updateProductPricing(id, { costPrice, displayPrice, sellingPrice,
       minimumMarginPercent !== undefined ? minimumMarginPercent : null,
       adminId,
       id,
+      nextBundle.bundleSize,
+      nextBundle.bundlePrice,
+      nextBundle.bundleDisplayPrice,
     ]);
 
     const updated = updateResult.rows[0];
@@ -981,14 +1097,18 @@ async function updateProductPricing(id, { costPrice, displayPrice, sellingPrice,
         previous_cost, new_cost,
         previous_display_price, new_display_price,
         previous_selling_price, new_selling_price,
+        previous_bundle_price, new_bundle_price,
+        previous_bundle_size, new_bundle_size,
         change_type, reason, changed_by
-      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)
     `;
     await client.query(historyQuery, [
       id,
       prevCost, costPrice !== undefined ? costPrice : prevCost,
       prevDisplay, displayPrice !== undefined ? displayPrice : prevDisplay,
       prevSelling, sellingPrice !== undefined ? sellingPrice : prevSelling,
+      prevBundle.bundlePrice !== null ? parseFloat(prevBundle.bundlePrice) : null, nextBundle.bundlePrice,
+      prevBundle.bundleSize, nextBundle.bundleSize,
       'manual', reason || 'Manual update', adminId,
     ]);
 
@@ -1000,6 +1120,18 @@ async function updateProductPricing(id, { costPrice, displayPrice, sellingPrice,
       displayPrice: updated.display_price ? parseFloat(updated.display_price) : null,
       sellingPrice: updated.selling_price ? parseFloat(updated.selling_price) : null,
       minimumMarginPercent: updated.minimum_margin_percent ? parseFloat(updated.minimum_margin_percent) : null,
+      bundle: toBundleView(
+        computeBundleMetrics({
+          bundleSize: updated.bundle_size,
+          bundlePrice: updated.bundle_price,
+          bundleDisplayPrice: updated.bundle_display_price,
+          sellingPrice: updated.selling_price,
+          displayPrice: updated.display_price,
+          costPrice: updated.cost_price,
+          minimumMarginPercent: updated.minimum_margin_percent,
+        }),
+        true
+      ),
       ...metrics,
       updatedBy: changedBy,
       timestamp: new Date().toISOString(),
@@ -1128,6 +1260,10 @@ async function getPriceHistory(productId, limit = 50) {
       ph.new_display_price       AS "newDisplayPrice",
       ph.previous_selling_price  AS "previousSellingPrice",
       ph.new_selling_price       AS "newSellingPrice",
+      ph.previous_bundle_price   AS "previousBundlePrice",
+      ph.new_bundle_price        AS "newBundlePrice",
+      ph.previous_bundle_size    AS "previousBundleSize",
+      ph.new_bundle_size         AS "newBundleSize",
       ph.change_type             AS "changeType",
       ph.reason,
       u.name                     AS "changedByName",
@@ -1146,6 +1282,10 @@ async function getPriceHistory(productId, limit = 50) {
     newDisplayPrice: row.newDisplayPrice ? parseFloat(row.newDisplayPrice) : null,
     previousSellingPrice: row.previousSellingPrice ? parseFloat(row.previousSellingPrice) : null,
     newSellingPrice: row.newSellingPrice ? parseFloat(row.newSellingPrice) : null,
+    previousBundlePrice: row.previousBundlePrice ? parseFloat(row.previousBundlePrice) : null,
+    newBundlePrice: row.newBundlePrice ? parseFloat(row.newBundlePrice) : null,
+    previousBundleSize: row.previousBundleSize,
+    newBundleSize: row.newBundleSize,
     changeType: row.changeType,
     reason: row.reason,
     changedByName: row.changedByName || null,
@@ -1176,4 +1316,5 @@ module.exports = {
   getPriceHistory,
   calcPricingMetrics,
   suggestSellingPrice,
+  mapProductRow,
 };

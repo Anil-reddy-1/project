@@ -3,12 +3,21 @@
  * TypeScript definitions for shopping cart management
  */
 
-import type { Product } from './product.types';
+import type { Product, PurchaseType } from './product.types';
 
-// Cart item with product details
+// Cart item with product details.
+// A product can appear twice: once as single units, once as bundles.
 export interface CartItem {
   cartItemId: string;
+  /** Units (purchaseType 'unit') or number of bundles (purchaseType 'bundle') */
   quantity: number;
+  purchaseType: PurchaseType;
+  /** Stock units this line consumes (bundles × bundle size) */
+  unitsRequired: number;
+  /** Price of ONE cart quantity: selling price for units, bundle price for bundles */
+  linePrice: number;
+  /** A bundle line whose bundle the admin has since removed; blocks checkout */
+  bundleUnavailable: boolean;
   addedAt: string;
   updatedAt: string;
   product: Product & {
@@ -54,6 +63,7 @@ export interface GetSavedItemsResponse {
 export interface AddToCartRequest {
   productId: string;
   quantity: number;
+  purchaseType?: PurchaseType;
 }
 
 // Add to cart response
@@ -73,6 +83,7 @@ export interface AddToCartResponse {
 // Update cart item request
 export interface UpdateCartItemRequest {
   quantity: number;
+  purchaseType?: PurchaseType;
 }
 
 // Update cart item response

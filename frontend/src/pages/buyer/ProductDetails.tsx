@@ -14,6 +14,8 @@ import { useWishlistStatus } from '../../hooks/useWishlist';
 import { useCart } from '../../context/CartContext';
 import { usePageMeta } from '../../hooks/usePageMeta';
 import { PriceBlock } from '../../components/ui/PriceBlock';
+import { BundleCard } from '../../components/products/BundleCard';
+import { findCartLine } from '../../lib/bundle';
 import type { Product } from '../../types';
 import {
   formatPrice,
@@ -59,7 +61,8 @@ export function ProductDetails() {
   });
 
   // Get current cart quantity for this product
-  const cartQuantity = cartItems.find(item => item.product.id === id)?.quantity || 0;
+  const cartQuantity = findCartLine(cartItems, id || '', 'unit')?.quantity || 0;
+  const bundleCartQuantity = findCartLine(cartItems, id || '', 'bundle')?.quantity || 0;
   const productIsInCart = isInCart(id || '');
 
   // Fetch product details
@@ -402,6 +405,16 @@ export function ProductDetails() {
                     Added {quantity} {product.unit} to cart
                   </p>
                 </div>
+              )}
+
+              {/* Wholesale bundle */}
+              {product.bundle && (
+                <BundleCard
+                  bundle={product.bundle}
+                  onAdd={() => addToCart(product.id, 1, 'bundle')}
+                  disabled={product.quantity < product.bundle.size}
+                  inCartQuantity={bundleCartQuantity}
+                />
               )}
 
               {/* Button Group */}

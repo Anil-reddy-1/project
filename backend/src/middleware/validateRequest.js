@@ -105,6 +105,10 @@ const schemas = {
     displayPrice: Joi.number().positive().precision(2).optional(),
     sellingPrice: Joi.number().positive().precision(2).optional(),
     minimumMarginPercent: Joi.number().min(0).max(100).precision(2).optional(),
+    // Wholesale bundle: send size and price together; null for both clears the bundle
+    bundleSize: Joi.number().integer().min(2).allow(null).optional(),
+    bundlePrice: Joi.number().positive().precision(2).allow(null).optional(),
+    bundleDisplayPrice: Joi.number().positive().precision(2).allow(null).optional(),
     reason: Joi.string().max(500).optional(),
   }).min(1),
 
